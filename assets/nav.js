@@ -99,10 +99,6 @@ window.SITE_NAV = [
         "path": "spec-1-5/focus-15-sku-price-dataset.html"
       },
       {
-        "label": "Why Recommendations Need a Shape (proposal, not in 1.5)",
-        "path": "spec-1-5/focus-15-recommendation-dataset.html"
-      },
-      {
         "label": "AI Model Identity",
         "path": "spec-1-5/focus-15-ai-model-identity.html"
       },
@@ -111,20 +107,12 @@ window.SITE_NAV = [
         "path": "spec-1-5/focus-15-conditions.html"
       },
       {
-        "label": "Who, or What, Actually Spent This",
-        "path": "spec-1-5/focus-15-actor-identity.html"
-      },
-      {
         "label": "When Most of Your Spend Is “Other”",
         "path": "spec-1-5/focus-15-service-category.html"
       },
       {
         "label": "When “Savings” Is a Reporting Choice",
         "path": "spec-1-5/focus-15-pricing-columns.html"
-      },
-      {
-        "label": "A Token Is Not a Token",
-        "path": "spec-1-5/focus-15-ai-pricing-dimensions.html"
       }
     ]
   },
