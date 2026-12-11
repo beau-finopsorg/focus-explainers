@@ -85,6 +85,7 @@
 
   .reveal{opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease}
   .reveal.in{opacity:1; transform:none}
+  @media print{.reveal{opacity:1; transform:none}}
   footer{background:var(--f2-dark); color:rgba(255,255,255,.86); padding:48px 24px 40px; text-align:center; font-size:.92rem}
   footer .wrap{max-width:760px}
   footer a{color:#fff}
