@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON Object Format — FOCUS 1.3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --focus-purple:#bd3bfd;
+    --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --focus-green-ring:#009e76;
+    --focus-dark:#2B3F50;
+    --ink-92: rgba(0,0,0,.92);
+    --ink-72: rgba(0,0,0,.72);
+    --ink-56: rgba(0,0,0,.56);
+    --line-08: rgba(0,0,0,.08);
+    --line-12: rgba(0,0,0,.12);
+    --line-24: rgba(0,0,0,.24);
+    --bg-tint: rgba(0,0,0,.02);
+    --bg-panel:#f9fafa;
+    --bg-table-head:#f5f5f5;
+    --border-table:#e0e0e0;
+    --row-even:#f9f9f9;
+    --series-a:#2a78d6;
+    --series-b:#eb6834;
+    --series-c:#1baf7a;
+    --series-d:#8a5cd6;
+    --series-muted:#a9a79f;
+    --chart-surface:#fcfcfb;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:16px;}
+  body{
+    margin:0;
+    font-family:"IBM Plex Sans", sans-serif;
+    color:var(--ink-92);
+    background:#fff;
+    line-height:1.6;
+  }
+  .font-mono{font-family:"IBM Plex Mono", monospace;}
+  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
+  code{font-size:.9em;}
+
+  .site-content a{color:var(--focus-purple);}
+  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
+  h2{font-size:1.6rem; letter-spacing:-.01em;}
+  h3{font-size:1.1rem; margin-bottom:.4em;}
+  p{margin:0 0 1em;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+  section{padding:56px 0;}
+  section + section{border-top:1px solid var(--line-08);}
+  section[id]{scroll-margin-top:70px;}
+  h2,h3{scroll-margin-top:70px;}
+  .eyebrow{
+    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--focus-purple); margin-bottom:.6em;
+  }
+
+  /* ---------- doc header ---------- */
+  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
+  .doc-lede strong{color:var(--ink-92); font-weight:600;}
+  .doc-lede code{background:var(--focus-purple-tint); color:var(--focus-purple);
+    padding:1px 5px; border-radius:4px; font-size:.9em;}
+  .status-strip{
+    display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;
+  }
+  .status-chip{
+    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
+    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
+  }
+  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
+  .status-chip.draft{border-color:var(--focus-purple); color:#9b2fd6; background:var(--focus-purple-tint);}
+  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
+
+  /* ---------- generic components ---------- */
+  .callout{
+    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
+    padding:20px 24px; margin:20px 0;
+  }
+  .callout.rules{border-left:3px solid var(--focus-purple);}
+  .callout.warn{border-left:3px solid #eb6834;}
+  .callout.good{border-left:3px solid var(--focus-green);}
+  .callout ul{margin:0; padding-left:1.1em;}
+  .callout li{margin-bottom:.5em;}
+  .callout li:last-child{margin-bottom:0;}
+  .callout p:last-child{margin-bottom:0;}
+
+  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
+  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
+  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
+  thead th{background:var(--bg-table-head); font-weight:600;}
+  tbody tr:nth-child(even){background:var(--row-even);}
+  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
+
+  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
+  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
+  table.data-table th, table.data-table td{
+    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
+    border:1px solid var(--border-table); border-top:none; border-left:none;
+  }
+  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
+  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
+  table.data-table tr:last-child td{border-bottom:none;}
+  table.data-table tbody tr:nth-child(even){background:var(--row-even);}
+  .nullval{color:var(--ink-56); font-style:italic;}
+
+  .col-card{
+    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  }
+  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
+  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
+  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
+    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
+  }
+  .tag.grey{background:rgba(0,0,0,.05); color:var(--ink-56);}
+  .tag.green{background:rgba(31,163,130,.12); color:#14795f;}
+
+  pre.jsonblock{
+    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
+    white-space:pre;
+  }
+  .jsonblock .k{color:#8a3d99;}
+  .jsonblock .v-num{color:#0d6b3c;}
+  .jsonblock .v-str{color:#1c5cab;}
+  .jsonblock .cmt{color:var(--ink-56); font-style:italic;}
+  .jsonblock .hl{background:var(--focus-purple-tint); border-radius:3px; padding:1px 2px;}
+
+  /* ---------- diagrams ---------- */
+  .diagram{margin:28px 0;}
+  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
+  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
+
+  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
+  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
+  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
+  .legend-item .stat{color:var(--ink-56);}
+  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
+
+  .tooltip{
+    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
+    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:250px;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip .t-em{color:#ffd7a8;}
+
+  /* ---------- interactive toy chrome ---------- */
+  .toy{
+    border:1px solid var(--line-12); border-radius:10px; background:var(--chart-surface);
+    padding:0; margin:28px 0; overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  }
+  .toy-head{
+    padding:12px 18px; border-bottom:1px solid var(--line-08); background:#fff;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .toy-title{font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56);}
+  .toy-body{padding:20px 18px;}
+  .toy-foot{
+    padding:12px 18px; border-top:1px solid var(--line-08); background:#fff;
+    font-size:.84rem; color:var(--ink-72);
+  }
+
+  .seg{display:inline-flex; border:1px solid var(--line-12); border-radius:8px; overflow:hidden; background:#fff; flex-wrap:wrap;}
+  .seg button{
+    font-family:inherit; font-size:.85rem; font-weight:500; padding:7px 14px; border:none;
+    background:#fff; color:var(--ink-72); cursor:pointer; border-right:1px solid var(--line-08);
+    transition:background .12s ease, color .12s ease;
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button:hover{background:var(--bg-tint);}
+  .seg button[aria-pressed="true"]{background:var(--focus-purple-tint); color:var(--focus-purple); font-weight:600;}
+  .seg button:focus-visible{outline:2px solid var(--focus-green-ring); outline-offset:-2px;}
+
+  .switch-list{display:grid; gap:2px;}
+  .switch{
+    display:flex; align-items:flex-start; gap:12px; padding:10px 12px; border-radius:8px;
+    cursor:pointer; border:1px solid transparent; transition:background .12s ease;
+  }
+  .switch:hover{background:var(--bg-tint);}
+  .switch input{position:absolute; opacity:0; width:0; height:0;}
+  .switch .track{
+    flex:none; width:38px; height:21px; border-radius:999px; background:rgba(0,0,0,.16);
+    position:relative; transition:background .15s ease; margin-top:2px;
+  }
+  .switch .track::after{
+    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s ease;
+  }
+  .switch input:checked + .track{background:var(--focus-purple);}
+  .switch input:checked + .track::after{transform:translateX(17px);}
+  .switch input:focus-visible + .track{outline:2px solid var(--focus-green-ring); outline-offset:2px;}
+  .switch .sw-label{font-size:.9rem; line-height:1.4;}
+  .switch .sw-label .sw-id{font-family:"IBM Plex Mono", monospace; font-size:.84rem; font-weight:500;}
+  .switch .sw-label .sw-desc{display:block; color:var(--ink-56); font-size:.82rem; margin-top:1px;}
+
+  .slider-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
+  .slider-row label{font-size:.88rem; font-weight:500; min-width:190px;}
+  .slider-row input[type=range]{
+    flex:1; min-width:160px; accent-color:var(--focus-purple); height:4px;
+  }
+  .slider-row .val{
+    font-family:"IBM Plex Mono", monospace; font-size:.88rem; font-weight:600;
+    min-width:72px; text-align:right; color:var(--focus-purple);
+  }
+
+  .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;}
+  .kpi{
+    flex:1 1 150px; border:1px solid var(--line-12); border-radius:8px; padding:12px 14px; background:#fff;
+  }
+  .kpi .kpi-label{font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-56); margin-bottom:4px;}
+  .kpi .kpi-val{font-family:"IBM Plex Mono", monospace; font-size:1.28rem; font-weight:600; line-height:1.2;}
+  .kpi .kpi-sub{font-size:.78rem; color:var(--ink-56); margin-top:3px;}
+  .kpi.accent .kpi-val{color:var(--focus-purple);}
+  .kpi.good .kpi-val{color:#14795f;}
+  .kpi.bad .kpi-val{color:#c14a1c;}
+
+  .pill-list{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0;}
+  .pill{
+    font-size:.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line-12);
+    background:#fff; color:var(--ink-72); font-family:"IBM Plex Mono", monospace;
+  }
+  .pill.on{background:var(--focus-purple-tint); border-color:var(--focus-purple); color:var(--focus-purple); font-weight:600;}
+  .pill.off{opacity:.4; text-decoration:line-through;}
+  .pill.new{background:rgba(31,163,130,.1); border-color:var(--focus-green); color:#14795f; font-weight:600;}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0;}
+  .panel{
+    border:1px solid var(--line-12); border-radius:8px; background:#fff; padding:16px 18px;
+  }
+  .panel h4{margin:0 0 .5em; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); font-weight:600;}
+  .panel.bad{border-top:3px solid #eb6834;}
+  .panel.good{border-top:3px solid var(--focus-green);}
+
+  .steps{counter-reset:step; margin:20px 0; padding:0; list-style:none;}
+  .steps li{
+    counter-increment:step; position:relative; padding-left:40px; margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step); position:absolute; left:0; top:1px;
+    width:26px; height:26px; border-radius:50%; background:var(--focus-purple-tint);
+    color:var(--focus-purple); font-weight:700; font-size:.82rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+
+  footer.doc-footer{padding:30px 0 0; font-size:.84rem; color:var(--ink-56); border-top:1px solid var(--line-08);}
+  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
+  footer.doc-footer .attn{color:var(--ink-72);}
+  footer.doc-footer .draft-note{
+    border-left:3px solid var(--focus-purple); padding:2px 0 2px 14px; margin-bottom:16px; color:var(--ink-72);
+  }
+
+  @media (max-width: 1023px){
+    .two-col{grid-template-columns:1fr;}
+  }
+  @media (max-width: 767px){
+    html{font-size:12px;}
+    table{font-size:1rem;}
+    .slider-row label{min-width:100%;}
+    /* prose tables scroll rather than pushing the page wide */
+    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
+    .seg{max-width:100%;}
+    .seg button{padding:7px 10px;}
+  }
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+
+<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.3 <span class="sep">/</span> JSON Object Format</p>
+<h1 class="doc-title">When one cell has to hold a list</h1>
+<p class="doc-lede">A charge can draw on two commitments at once, and a flat bag of key-value pairs has nowhere to put the second. <strong>JSON Object Format</strong> is how FOCUS lets a single row carry repeating structure &mdash; with array rules stricter than JSON's own.</p>
+<div class="status-strip"><span class="status-chip live">Ratified · FOCUS v1.3</span><span class="status-chip ">§4.6 attribute</span><span class="status-chip ">4 columns use it</span><span class="status-chip ">Real schemas came in 1.4</span></div>
+<hr class="doc-rule">
+
+
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The problem</div>
+    <h2>One charge, several answers, one cell</h2>
+
+    <p>FOCUS already had a way to put structured data in a column. <strong>Key-Value Format</strong> handles
+    <code class="font-mono">Tags</code> perfectly well: a flat bag of names and values attached to a charge.</p>
+
+    <p>It falls over the moment a charge needs to say the same kind of thing more than once. A single charge
+    can draw down <em>two</em> contract commitments, each with its own applied amount. A split cost allocation
+    can involve several method elements. A flat key-value bag has nowhere to put the second one.</p>
+
+    <p>The v1.3 preamble states the case exactly:</p>
+
+    <div class="callout rules">
+      <p><em>&ldquo;JSON Objects extend the Key-Value Format to add support for complex data types like arrays
+      and nested key-value pairs. This format is used when the Key-Value Format is insufficient to represent
+      the complexity, such as when multiple sets of key-value pairs apply to the same charge record.&rdquo;</em></p>
+      <p style="margin-top:.7em; font-size:.86rem; color:var(--ink-56);">&mdash; FOCUS v1.3 &sect;4.6</p>
+    </div>
+
+    <p>Hence <strong>JSON Object Format</strong>, new in v1.3, and the reason the first cross-dataset join
+    FOCUS ever defined runs through an array rather than a foreign-key column.</p>
+  </div>
+</section>
+
+<section id="notthesame">
+  <div class="wrap">
+    <div class="eyebrow">First, a distinction</div>
+    <h2>Not every JSON column is a JSON Object column</h2>
+
+    <p>This trips up nearly everyone, including people writing validators. FOCUS has <em>two</em> structured
+    formats, and several columns that look like JSON conform to the other one.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">Which format does this column use?</span>
+        <div class="seg" id="f-seg">
+          <button data-seg="kv">Key-Value Format</button>
+          <button data-seg="jo">JSON Object Format</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <div class="pill-list" id="f-cols" style="margin:0 0 16px;"></div>
+        <pre class="jsonblock" id="f-ex" style="margin:0;"></pre>
+      </div>
+      <div class="toy-foot" id="f-foot"></div>
+    </div>
+
+    <div class="callout warn">
+      <p><strong>Yes, <code class="font-mono">SkuPriceDetails</code> is Key-Value, not JSON Object.</strong>
+      So are <code class="font-mono">Tags</code> and <code class="font-mono">AllocatedTags</code>. Only six
+      columns across v1.3 and v1.4 actually carry <em>&ldquo;MUST conform to JsonObjectFormat&rdquo;</em>. If
+      you are validating nesting depth or array-element rules against Tags, you are applying the wrong
+      attribute.</p>
+    </div>
+  </div>
+</section>
+
+<section id="rules">
+  <div class="wrap">
+    <div class="eyebrow">The rules</div>
+    <h2>Six requirements, and three of them are about arrays</h2>
+
+    <p>The complete normative requirement set from &sect;4.6.4, verbatim. It is short, and the array rules are
+    stricter than general JSON:</p>
+
+    <div class="callout rules">
+      <ul style="font-size:.94rem;">
+        <li>JsonObjectFormat columns MUST contain a serialized JSON string, consistent with the ECMA 404
+        definition of an object.</li>
+        <li>Objects used within JsonObjectFormat adhere to the following additional requirements:
+          <ul style="margin-top:.4em;">
+            <li>Object keys MUST be unique within an object.</li>
+            <li>Object values MUST be one of the following types: number, string, true, false, array, object,
+            or null.</li>
+          </ul>
+        </li>
+        <li>Arrays used within JsonObjectFormat adhere to the following additional requirements:
+          <ul style="margin-top:.4em;">
+            <li>Array elements MUST all use the same, consistent type.</li>
+            <li>Array elements MUST NOT be repeated.</li>
+            <li>Array elements MUST NOT be null.</li>
+          </ul>
+        </li>
+        <li>JsonObjectFormat columns MUST conform to all requirements of the corresponding column definition,
+        which may specify or restrict the shape or contents of the Object.</li>
+        <li>Data Generator-defined custom columns whose contents contain a JSON object MUST have their object
+        schema documented by the data generator.</li>
+        <li>JsonObjectFormat objects SHOULD NOT exceed 3 levels of nesting.</li>
+      </ul>
+    </div>
+
+    <p>Try them. Each candidate below is valid JSON; only some are valid <em>FOCUS</em> JSON.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">Does this pass?</span>
+        <div class="seg" id="v-seg">
+          <button data-seg="0">Valid</button>
+          <button data-seg="1">Mixed array</button>
+          <button data-seg="2">Repeated element</button>
+          <button data-seg="3">Null in array</button>
+          <button data-seg="4">Deep nesting</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <pre class="jsonblock" id="v-json" style="margin:0 0 16px;"></pre>
+        <div id="v-checks"></div>
+      </div>
+      <div class="toy-foot" id="v-foot"></div>
+    </div>
+
+    <div class="callout">
+      <p><strong>Why "no repeated elements" is stricter than it sounds.</strong> Plain JSON is perfectly happy
+      with a duplicated array element. FOCUS forbids it, which means an array in a FOCUS JSON column is
+      effectively a <em>set</em>. That is what makes it safe to unnest and join without accidentally
+      double-counting a charge against the same commitment twice &mdash; the constraint is doing real
+      analytical work, not tidiness.</p>
+    </div>
+
+    <p>Note also that the nesting limit is a <strong>SHOULD</strong>, not a MUST. Three levels is guidance.
+    A conformant generator can go deeper, so a parser that assumes a maximum depth will eventually meet data
+    it cannot handle.</p>
+  </div>
+</section>
+
+<section id="extension">
+  <div class="wrap">
+    <div class="eyebrow">The extension point</div>
+    <h2>FOCUS-defined properties, and everything else</h2>
+
+    <p>&sect;4.6 itself says nothing about custom properties. The rules live per column, and they follow a
+    consistent shape. From <code class="font-mono">AllocatedMethodDetails</code> in v1.3, verbatim:</p>
+
+    <div class="callout rules">
+      <ul style="font-size:.94rem;">
+        <li>FOCUS-defined allocation properties adhere to the following additional requirements: Allocation
+        property key MUST match the spelling and casing specified for the FOCUS-defined property. Allocation
+        property value MUST be of the type specified for that property.</li>
+        <li>Data generator-defined allocation properties MAY be included in "Elements". Allocation property
+        keys MUST begin with the string "x_" unless it is a FOCUS-defined allocation property.</li>
+        <li>AllocatedMethodDetails root object MAY contain additional data generator-defined items, in
+        addition to "Elements".</li>
+      </ul>
+    </div>
+
+    <p><code class="font-mono">ContractApplied</code> adds that custom pairs <em>&ldquo;MUST be
+    documented by the data generator&rdquo;</em> and <em>&ldquo;MUST NOT be nested&rdquo;</em>.</p>
+
+    <div class="diagram" id="dg-anatomy"></div>
+    <p class="diagram-caption">The shape both v1.3 JSON Object columns share: a named root key holding an
+    array, FOCUS-defined properties inside each element, and an <code class="font-mono">x_</code> namespace
+    for the provider.</p>
+
+    <div class="callout warn">
+      <p><strong>What this does and does not let FOCUS do.</strong> It is tempting to describe JSON Object
+      Format as a strategy for growing the specification without adding columns. <strong>The spec never claims
+      that.</strong> What it actually says is narrower: the format exists for when key-value is
+      <em>&ldquo;insufficient to represent the complexity&rdquo;</em> of multiple sets of pairs on one charge.</p>
+      <p style="margin-top:.7em;">And the evidence cuts both ways &mdash; when v1.4 needed to express new
+      things, it added a JSON column <em>and</em> two entire datasets. The defensible claim is the modest one:
+      it lets a single charge row carry repeating, multi-valued structure, and gives generators a documented
+      place to put their own data inside a FOCUS column. That is worth a lot. It is not a substitute for
+      schema growth.</p>
+    </div>
+  </div>
+</section>
+
+<section id="schemas">
+  <div class="wrap">
+    <div class="eyebrow">Validation</div>
+    <h2>From “an approximation” to a real schema</h2>
+
+    <p>v1.3 shipped the format without a machine-readable way to check conformance. It offered a JSON Type
+    Definition per column and was unusually candid about its status:</p>
+
+    <div class="callout rules">
+      <p><em>&ldquo;NOTE: The above JSON Type Definition (JTD) is an approximation of the expected contents of
+      this column, but it should not be considered normative because it cannot accurately describe the
+      normative requirements (above) for AllocatedMethodDetails. Where there are discrepancies, deference will
+      be given to the normative requirements.&rdquo;</em></p>
+    </div>
+
+    <p>So in v1.3 the requirements are prose, the JTD is a hint, and object schemas for <em>custom</em>
+    columns are delegated to the generator's own documentation.</p>
+
+    <p>v1.4 closes that gap. A new <strong>&sect;6 Schemas</strong> section &mdash; the slot previously
+    occupied by the Use Case Library &mdash; publishes real JSON Schema, draft 2020-12, each with a stable
+    <code class="font-mono">$id</code> under <code class="font-mono">focus.finops.org/schemas/</code> and a
+    download link.</p>
+
+    <table>
+      <caption>The v1.4 &sect;6 object schemas</caption>
+      <thead><tr><th style="width:44%">Schema</th><th>Column it validates</th></tr></thead>
+      <tbody>
+        <tr><td>Contract Commitment Applicability Object</td><td class="mono">ContractCommitmentApplicability</td></tr>
+        <tr><td>Allocated Method Details Object</td><td class="mono">AllocatedMethodDetails</td></tr>
+        <tr><td>Commitment Program Eligibility Details Object</td><td class="mono">CommitmentProgramEligibilityDetails</td></tr>
+        <tr><td>Contract Applied Object</td><td class="mono">ContractApplied</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn">
+      <p><strong>Two things to know about &sect;6.</strong> First, its normative status is not stated &mdash;
+      unlike &sect;8, which explicitly labels itself informative and non-normative, &sect;6 carries no such
+      header. Whether a schema violation is a conformance failure is therefore ambiguous. Second, v1.4's
+      restatement of the attribute <strong>drops</strong> the v1.3 requirement that custom JSON columns must
+      have their object schema documented. If you relied on that clause, check whether your provider still
+      considers itself bound by it.</p>
+    </div>
+  </div>
+</section>
+
+<section id="practice">
+  <div class="wrap">
+    <div class="eyebrow">In practice</div>
+    <h2>Working with FOCUS JSON columns</h2>
+
+    <ol class="steps">
+      <li><strong>Unnest before you join, always.</strong> Every JSON Object column in FOCUS holds an array
+      for a reason: the thing it describes can happen more than once per charge. Treating it as a scalar is
+      correct for the common case and silently wrong for exactly the rows you most want to analyse.</li>
+      <li><strong>Rely on set semantics.</strong> No repeats and no nulls are guaranteed by the format, so an
+      unnest cannot introduce a duplicate. That is a real guarantee worth using rather than defending
+      against.</li>
+      <li><strong>Do not assume a nesting depth.</strong> Three levels is a SHOULD. Write parsers that
+      degrade rather than fail.</li>
+      <li><strong>Check which format a column actually uses.</strong> Six columns are JSON Object;
+      <code class="font-mono">Tags</code>, <code class="font-mono">AllocatedTags</code> and
+      <code class="font-mono">SkuPriceDetails</code> are Key-Value and play by different rules.</li>
+      <li><strong>Validate against &sect;6 where it exists, prose where it does not.</strong> And remember the
+      v1.3 note: where a schema and the normative requirements disagree, the requirements win.</li>
+    </ol>
+  </div>
+</section>
+
+
+<footer class="doc-footer">
+  <div class="wrap">
+
+    <p class="attn">JSON Object Format (&sect;4.6) shipped in <strong>FOCUS v1.3</strong>, ratified
+    5 December 2025. Requirements, the JTD note and the per-column property rules on this page are read
+    verbatim from the ratified v1.3 specification; the &sect;6 schema list is from v1.4. Two cautions carried
+    from the source: the normative status of v1.4 &sect;6 is not stated in the spec, and v1.4's restatement of
+    the attribute drops v1.3's requirement that custom JSON columns document their object schema. Contract
+    and commitment identifiers in the examples are fictional.</p>
+    <p>Sources: <a href="https://focus.finops.org/focus-specification/v1-3/" target="_blank" rel="noopener">FOCUS Specification v1.3</a>
+    &sect;4.6, &sect;3.1.2 (Allocated Method Details), &sect;3.1.31 (Contract Applied); and
+    <a href="https://focus.finops.org/focus-specification/v1-4/" target="_blank" rel="noopener">v1.4</a> &sect;4.10, &sect;6.
+    Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under CC BY 4.0.</p>
+
+  </div>
+</footer>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+
+/* ---- tiny helpers shared by every FOCUS explainer ---- */
+var NS='http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){
+  var isSvg = ['svg','g','rect','text','line','path','circle','polygon','polyline','tspan','defs','marker','ellipse'].indexOf(tag)>-1;
+  var n = isSvg ? document.createElementNS(NS, tag) : document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==='text'){ n.textContent = attrs[k]; }
+    else if(k==='html'){ n.innerHTML = attrs[k]; }
+    else { n.setAttribute(k, attrs[k]); }
+  }
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function money(n, dp){ dp = (dp===undefined)?2:dp;
+  return '$' + n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+function num(n, dp){ dp = (dp===undefined)?0:dp;
+  return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+
+var TIP = document.getElementById('tooltip');
+function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('show'); tipMove(evt); }
+function tipMove(evt){
+  if(!TIP) return;
+  var x = (evt.clientX!==undefined) ? evt.clientX : 0, y = (evt.clientY!==undefined) ? evt.clientY : 0;
+  if(evt.type==='focus' && evt.target.getBoundingClientRect){
+    var r = evt.target.getBoundingClientRect(); x = r.left + r.width/2; y = r.top;
+  }
+  var w = TIP.offsetWidth, h = TIP.offsetHeight;
+  var left = Math.min(Math.max(8, x + 14), window.innerWidth - w - 8);
+  var top  = Math.max(8, y - h - 12);
+  TIP.style.left = left+'px'; TIP.style.top = top+'px';
+}
+function tipOff(){ if(TIP) TIP.classList.remove('show'); }
+function bindTip(node, htmlFn){
+  node.addEventListener('mouseenter', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('mousemove', tipMove);
+  node.addEventListener('mouseleave', tipOff);
+  node.addEventListener('focus', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('blur', tipOff);
+  if(!node.hasAttribute('tabindex')) node.setAttribute('tabindex','0');
+}
+/* segmented control: container with [data-seg] buttons */
+function segment(container, onChange){
+  var btns = container.querySelectorAll('button');
+  function set(v){
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed', btns[i].dataset.seg===v ? 'true':'false'); }
+    onChange(v);
+  }
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click', function(){ set(b.dataset.seg); }); })(btns[i]);
+  }
+  set(container.querySelector('button').dataset.seg);
+  return set;
+}
+
+
+/* -------------- KV vs JO -------------- */
+var FMT={
+  kv:{cols:['Tags','AllocatedTags','SkuPriceDetails'],
+      ex:'<span class="cmt">// Tags — a flat bag of pairs, one set per charge</span>\n'+
+         '{<span class="k">"team"</span>: <span class="v-str">"platform"</span>, '+
+         '<span class="k">"env"</span>: <span class="v-str">"prod"</span>, '+
+         '<span class="k">"cost-centre"</span>: <span class="v-str">"CC-4471"</span>}',
+      foot:'<strong>Key-Value Format.</strong> Flat pairs, no arrays, no nesting. Sufficient whenever exactly '+
+        'one set of attributes applies to the charge. Three columns use it.'},
+  jo:{cols:['ContractApplied','AllocatedMethodDetails','CommitmentProgramEligibilityDetails','ContractCommitmentApplicability'],
+      ex:'<span class="cmt">// ContractApplied — an array, because one charge can draw on two commitments</span>\n'+
+         '{<span class="k">"Elements"</span>: [\n'+
+         '  {<span class="k">"ContractId"</span>: <span class="v-str">"ctr-4471"</span>, '+
+         '<span class="k">"ContractCommitmentId"</span>: <span class="v-str">"cc-88120"</span>,\n'+
+         '   <span class="k">"ContractCommitmentAppliedCost"</span>: <span class="v-num">412.50</span>},\n'+
+         '  {<span class="k">"ContractId"</span>: <span class="v-str">"ctr-4471"</span>, '+
+         '<span class="k">"ContractCommitmentId"</span>: <span class="v-str">"cc-88144"</span>,\n'+
+         '   <span class="k">"ContractCommitmentAppliedCost"</span>: <span class="v-num">88.00</span>}\n'+
+         ']}',
+      foot:'<strong>JSON Object Format.</strong> Arrays and nesting permitted, with extra constraints. Four '+
+        'columns use it — two introduced in v1.3, two more in v1.4.'}
+};
+(function(){
+  var cols=document.getElementById('f-cols'), ex=document.getElementById('f-ex'), foot=document.getElementById('f-foot');
+  segment(document.getElementById('f-seg'), function(k){
+    var F=FMT[k];
+    cols.innerHTML='';
+    F.cols.forEach(function(c){ el('span',{class:'pill '+(k==='jo'?'on':''),text:c},cols); });
+    ex.innerHTML=F.ex;
+    foot.innerHTML=F.foot;
+  });
+})();
+
+/* -------------- validator -------------- */
+var RULES=['Object keys unique within an object','Array elements all the same type',
+           'Array elements not repeated','Array elements not null','SHOULD NOT exceed 3 levels of nesting'];
+var CASES=[
+  {name:'Valid',
+   json:'{<span class="k">"Elements"</span>: [\n'+
+        '  {<span class="k">"ContractCommitmentId"</span>: <span class="v-str">"cc-88120"</span>, '+
+        '<span class="k">"ContractCommitmentAppliedCost"</span>: <span class="v-num">412.50</span>},\n'+
+        '  {<span class="k">"ContractCommitmentId"</span>: <span class="v-str">"cc-88144"</span>, '+
+        '<span class="k">"ContractCommitmentAppliedCost"</span>: <span class="v-num">88.00</span>}\n]}',
+   fail:[], foot:'Two distinct objects of the same type, no nulls, two levels deep. Conformant.'},
+  {name:'Mixed array',
+   json:'{<span class="k">"Elements"</span>: [\n'+
+        '  {<span class="k">"ContractCommitmentId"</span>: <span class="v-str">"cc-88120"</span>},\n'+
+        '  <span class="v-str hl">"cc-88144"</span>\n]}',
+   fail:[1], foot:'An object and a bare string in the same array. Valid JSON, rejected by FOCUS: '+
+     '<em>“Array elements MUST all use the same, consistent type.”</em>'},
+  {name:'Repeated element',
+   json:'{<span class="k">"Elements"</span>: [\n'+
+        '  {<span class="k">"ContractCommitmentId"</span>: <span class="v-str hl">"cc-88120"</span>, '+
+        '<span class="k">"ContractCommitmentAppliedCost"</span>: <span class="v-num">412.50</span>},\n'+
+        '  {<span class="k">"ContractCommitmentId"</span>: <span class="v-str hl">"cc-88120"</span>, '+
+        '<span class="k">"ContractCommitmentAppliedCost"</span>: <span class="v-num">412.50</span>}\n]}',
+   fail:[2], foot:'Identical elements. <em>“Array elements MUST NOT be repeated.”</em> This is the rule that '+
+     'makes unnesting safe — without it, a join could double-count the same commitment.'},
+  {name:'Null in array',
+   json:'{<span class="k">"Elements"</span>: [\n'+
+        '  {<span class="k">"ContractCommitmentId"</span>: <span class="v-str">"cc-88120"</span>},\n'+
+        '  <span class="v-num hl">null</span>\n]}',
+   fail:[1,3], foot:'A null element breaks two rules at once — it is not the same type as its sibling, and '+
+     '<em>“Array elements MUST NOT be null.”</em> Note the object <em>value</em> rules do permit null; it is '+
+     'specifically array <em>elements</em> that may not be.'},
+  {name:'Deep nesting',
+   json:'{<span class="k">"Elements"</span>: [\n'+
+        '  {<span class="k">"Detail"</span>: {<span class="k">"Breakdown"</span>: '+
+        '{<span class="k">"Inner"</span>: <span class="hl">{<span class="k">"Value"</span>: <span class="v-num">1</span>}</span>}}}\n]}',
+   fail:[4], foot:'Five levels deep. This is a <strong>SHOULD NOT</strong>, not a MUST — so it is discouraged '+
+     'but still conformant. A parser that hard-codes a depth limit of three will break on data the spec permits.'}
+];
+(function(){
+  var json=document.getElementById('v-json'), checks=document.getElementById('v-checks'), foot=document.getElementById('v-foot');
+  segment(document.getElementById('v-seg'), function(i){
+    var C=CASES[+i];
+    json.innerHTML=C.json;
+    checks.innerHTML='';
+    RULES.forEach(function(r,idx){
+      var failed=C.fail.indexOf(idx)>-1;
+      var soft = idx===4;
+      var row=el('div',{},checks);
+      row.style.cssText='display:flex;gap:12px;align-items:flex-start;padding:8px 4px;border-bottom:1px solid var(--line-08);';
+      var m=el('span',{},row);
+      m.style.cssText='flex:none;width:20px;text-align:center;font-weight:700;'+
+        (failed ? (soft?'color:#eb6834;':'color:#c14a1c;') : 'color:var(--focus-green);');
+      m.textContent = failed ? (soft?'!':'✕') : '✓';
+      var t=el('span',{},row);
+      t.innerHTML = r + (failed ? ' <strong style="color:'+(soft?'#c14a1c':'#c14a1c')+';">— '+
+        (soft?'discouraged':'violated')+'</strong>' : '');
+      t.style.cssText='font-size:.93rem;'+(failed?'':'color:var(--ink-56);');
+    });
+    var hard=C.fail.filter(function(x){return x!==4;}).length;
+    foot.innerHTML=(hard? '<span style="color:#c14a1c;font-weight:600;">Rejected.</span> '
+                   : (C.fail.length? '<span style="color:#eb6834;font-weight:600;">Permitted, but discouraged.</span> '
+                                   : '<span style="color:var(--focus-green);font-weight:600;">Conformant.</span> '))+C.foot;
+  });
+})();
+
+/* -------------- anatomy -------------- */
+(function(){
+  var host=document.getElementById('dg-anatomy'); if(!host) return;
+  var W=900,H=270;
+  var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img',
+    'aria-label':'A FOCUS JSON object column: a named root key holding an array of elements, each with FOCUS-defined properties and optional x_ custom properties.'},host);
+  el('rect',{x:0,y:0,width:W,height:H,fill:'var(--chart-surface)',rx:10},svg);
+
+  el('rect',{x:40,y:30,width:820,height:200,rx:9,fill:'#fff',stroke:'var(--line-24)'},svg);
+  var r=el('text',{x:60,y:56,'font-size':12.5,'font-weight':700,'font-family':'IBM Plex Mono, monospace'},svg);
+  r.textContent='{ "Elements": [ … ] }';
+  var rn=el('text',{x:250,y:56,'font-size':11.5,fill:'var(--ink-56)','font-style':'italic'},svg);
+  rn.textContent='the root key is named by the column definition, not by §4.6';
+
+  el('rect',{x:70,y:78,width:760,height:64,rx:7,fill:'#f3e8ff',stroke:'var(--focus-purple)'},svg);
+  var e1=el('text',{x:88,y:100,'font-size':12,'font-weight':600,fill:'#9b2fd6','font-family':'IBM Plex Mono, monospace'},svg);
+  e1.textContent='FOCUS-defined properties';
+  var e1b=el('text',{x:88,y:120,'font-size':11,fill:'var(--ink-72)'},svg);
+  e1b.textContent='key MUST match the spec’s spelling and casing · value MUST be the specified type';
+  var e1c=el('text',{x:88,y:136,'font-size':10.5,fill:'var(--ink-56)','font-family':'IBM Plex Mono, monospace'},svg);
+  e1c.textContent='ContractId · ContractCommitmentId · ContractCommitmentAppliedCost …';
+
+  el('rect',{x:70,y:154,width:760,height:58,rx:7,fill:'#fff',stroke:'var(--series-c)','stroke-dasharray':'5 3'},svg);
+  var e2=el('text',{x:88,y:176,'font-size':12,'font-weight':600,fill:'#14795f','font-family':'IBM Plex Mono, monospace'},svg);
+  e2.textContent='x_ custom properties';
+  var e2b=el('text',{x:88,y:196,'font-size':11,fill:'var(--ink-72)'},svg);
+  e2b.textContent='MAY be included · MUST begin with "x_" · MUST be documented · MUST NOT be nested';
+
+  var f=el('text',{x:40,y:252,'font-size':11.5,fill:'var(--ink-56)'},svg);
+  f.textContent='Both v1.3 JSON Object columns share this shape. The root object MAY also carry generator-defined items alongside "Elements".';
+})();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOCUS in 5 Minutes</title>
+<meta name="description" content="A plain-language, no-jargon introduction to FOCUS — the open standard that turns every cloud and software bill into one common format.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --f2-dark:#2B3F50; --f2-navy:#1A2B3C; --f2-white:#FFFFFF;
+    --focus-purple:#BD3BFD; --focus-purple-dk:#9b2fd6; --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --ink:rgba(0,0,0,.92); --ink-2:rgba(0,0,0,.72); --ink-3:rgba(0,0,0,.56);
+    --line:rgba(0,0,0,.12); --line-soft:rgba(0,0,0,.08);
+    --bg:#fff; --bg-tint:rgba(0,0,0,.02); --panel:#f9fafa;
+    --shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+    --maxw:920px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:"IBM Plex Sans",sans-serif; color:var(--ink);
+    background:var(--bg); line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:"IBM Plex Mono",monospace}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px}
+
+  /* ---- top nav ---- */
+  .nav{
+    position:sticky; top:0; z-index:50; display:flex; align-items:center;
+    justify-content:space-between; padding:14px 24px;
+    background:rgba(26,43,60,.72); backdrop-filter:blur(10px);
+    transition:background .25s ease;
+  }
+  .nav .brand{display:flex; align-items:center; gap:12px}
+  .nav .brand svg{height:26px; width:auto}
+  .nav .tag{
+    color:#fff; font-size:.72rem; font-weight:600; letter-spacing:.04em;
+    text-transform:uppercase; padding:4px 9px; border-radius:999px;
+    background:rgba(189,59,253,.22); border:1px solid rgba(189,59,253,.5);
+  }
+  .nav .cta{
+    color:#fff; text-decoration:none; font-weight:600; font-size:.9rem;
+    padding:8px 16px; border-radius:8px; background:var(--focus-purple);
+    transition:background .2s ease;
+  }
+  .nav .cta:hover{background:var(--focus-purple-dk)}
+
+  /* ---- hero ---- */
+  .hero{
+    background:linear-gradient(160deg,#1A2B3C 0%,#2B3F50 100%);
+    color:#fff; padding:78px 0 70px; text-align:center;
+  }
+  .hero .kicker{
+    color:var(--focus-purple); font-weight:600; letter-spacing:.08em;
+    text-transform:uppercase; font-size:.8rem; margin:0 0 14px;
+  }
+  .hero h1{font-size:3rem; line-height:1.1; margin:0 0 18px; font-weight:700}
+  .hero p{font-size:1.2rem; color:rgba(255,255,255,.82); max-width:640px; margin:0 auto}
+  .hero .meta{margin-top:26px; font-size:.85rem; color:rgba(255,255,255,.5)}
+
+  /* ---- sections ---- */
+  section{padding:64px 0}
+  section.tint{background:var(--bg-tint)}
+  h2{font-size:1.9rem; line-height:1.2; margin:0 0 10px; font-weight:700}
+  h2 .num{color:var(--focus-purple); font-weight:700; margin-right:10px}
+  .lede{font-size:1.12rem; color:var(--ink-2); max-width:680px; margin:0 0 28px}
+  p{margin:0 0 16px}
+  a{color:var(--focus-purple-dk); text-decoration:none; font-weight:500; border-bottom:1px solid rgba(189,59,253,.35)}
+  a:hover{color:var(--focus-purple)}
+  .define{
+    background:var(--focus-purple-tint); border-left:3px solid var(--focus-purple);
+    border-radius:0 8px 8px 0; padding:14px 18px; margin:0 0 22px; font-size:.98rem;
+  }
+  .define b{color:var(--focus-purple-dk)}
+
+  /* the 30-second box */
+  .nutshell{
+    border:1px solid var(--line); border-radius:12px; padding:26px 28px;
+    background:#fff; box-shadow:var(--shadow); font-size:1.18rem; line-height:1.55;
+  }
+  .nutshell strong{color:var(--focus-purple-dk)}
+
+  /* ---- before / after visual ---- */
+  .ba{display:grid; grid-template-columns:1fr auto 1fr; gap:22px; align-items:center; margin-top:18px}
+  .ba .col-title{font-weight:700; font-size:.82rem; text-transform:uppercase; letter-spacing:.06em; margin:0 0 12px}
+  .ba .before .col-title{color:var(--ink-3)}
+  .ba .after .col-title{color:var(--focus-purple-dk)}
+  .bill{
+    background:var(--panel); border:1px solid var(--line-soft); border-radius:8px;
+    padding:12px 14px; margin-bottom:12px; font-family:"IBM Plex Mono",monospace; font-size:.78rem;
+  }
+  .bill .src{display:block; font-family:"IBM Plex Sans",sans-serif; font-weight:600; font-size:.72rem; color:var(--ink-3); margin-bottom:6px; text-transform:uppercase; letter-spacing:.04em}
+  .bill .row{color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .arrow{font-size:2rem; color:var(--focus-purple); text-align:center; line-height:1}
+  .focus-table{
+    border:2px solid var(--focus-purple); border-radius:8px; overflow:hidden; box-shadow:var(--shadow);
+  }
+  .focus-table .ft-head{background:var(--focus-purple); color:#fff; font-weight:600; font-size:.74rem; padding:8px 12px; letter-spacing:.03em}
+  table.ft{width:100%; border-collapse:collapse; font-family:"IBM Plex Mono",monospace; font-size:.74rem}
+  table.ft th{background:#f5f5f5; text-align:left; padding:7px 10px; border-bottom:1px solid #e0e0e0; color:var(--ink); font-weight:600}
+  table.ft td{padding:7px 10px; border-bottom:1px solid #eee; color:var(--ink-2); white-space:nowrap}
+  table.ft tr:nth-child(even) td{background:#f9f9f9}
+
+  /* ---- anatomy column cards ---- */
+  .cols{display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:8px}
+  .colcard{border:1px solid var(--line-soft); border-radius:10px; padding:18px 20px; background:#fff; box-shadow:var(--shadow)}
+  .colcard .name{font-family:"IBM Plex Mono",monospace; font-weight:600; color:var(--focus-purple-dk); font-size:.95rem; margin:0 0 6px}
+  .colcard p{font-size:.95rem; color:var(--ink-2); margin:0}
+
+  /* ---- audience split ---- */
+  .who{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:8px}
+  .who .card{border:1px solid var(--line-soft); border-radius:12px; padding:22px 24px; background:#fff; box-shadow:var(--shadow)}
+  .who .card h3{margin:0 0 8px; font-size:1.15rem}
+  .who .card .who-tag{font-size:.72rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--focus-purple-dk)}
+  .who .card p{font-size:.96rem; color:var(--ink-2); margin:6px 0 0}
+
+  /* ---- benefits ---- */
+  ul.benefits{list-style:none; padding:0; margin:8px 0 0; display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  ul.benefits li{padding-left:30px; position:relative; font-size:.98rem; color:var(--ink-2)}
+  ul.benefits li::before{content:"✓"; position:absolute; left:0; top:0; color:var(--focus-green); font-weight:700}
+  ul.benefits li b{color:var(--ink)}
+
+  /* ---- next steps ---- */
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:8px}
+  .step{
+    border:1px solid var(--line-soft); border-radius:12px; padding:22px; background:#fff;
+    box-shadow:var(--shadow); text-align:center; display:flex; flex-direction:column;
+  }
+  .step .n{width:34px; height:34px; border-radius:50%; background:var(--focus-purple-tint); color:var(--focus-purple-dk); font-weight:700; display:flex; align-items:center; justify-content:center; margin:0 auto 12px}
+  .step h3{margin:0 0 8px; font-size:1.05rem}
+  .step p{font-size:.92rem; color:var(--ink-2); margin:0 0 16px; flex:1}
+  .step a.btn{
+    display:inline-block; background:var(--focus-purple); color:#fff; border:none;
+    padding:9px 16px; border-radius:8px; font-weight:600; font-size:.9rem; text-decoration:none;
+  }
+  .step a.btn:hover{background:var(--focus-purple-dk)}
+
+  /* reveal animation */
+  .reveal{opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease}
+  .reveal.in{opacity:1; transform:none}
+
+  /* ---- footer ---- */
+  footer{background:var(--f2-dark); color:rgba(255,255,255,.86); padding:48px 24px 40px; text-align:center; font-size:.92rem}
+  footer .wrap{max-width:760px}
+  footer a{color:#fff; border-bottom-color:rgba(255,255,255,.4)}
+  footer .fine{font-size:.78rem; color:rgba(255,255,255,.5); margin-top:14px}
+
+  @media (max-width:1023px){
+    .hero h1{font-size:2.5rem}
+    .cols,.who,ul.benefits{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr}
+  }
+  @media (max-width:767px){
+    html{font-size:12px}
+    .ba{grid-template-columns:1fr}
+    .arrow{transform:rotate(90deg); padding:6px 0}
+    .nav .cta{display:none}
+  }
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+<div class="wrap">
+<p class="doc-eyebrow">Start here · no experience needed</p>
+<h1 class="doc-title">FOCUS in 5 minutes</h1>
+<p class="doc-lede">Every cloud and software company sends you a bill. They all look different. FOCUS makes them all look the same. That is the whole idea — here is how it works.</p>
+</div>
+
+
+<!-- 30-second version -->
+<section>
+  <div class="wrap reveal">
+    <h2><span class="num">①</span>The 30-second version</h2>
+    <div class="nutshell">
+      <strong>FOCUS</strong> is a free, open <strong>standard format</strong> for technology bills.
+      When a cloud provider, software company, or AI service writes your bill in the FOCUS format,
+      it uses the <strong>same column names and the same meanings</strong> as everyone else who uses FOCUS.
+      So instead of learning a new spreadsheet for every vendor, you learn it <strong>once</strong>.
+    </div>
+    <div class="define" style="margin-top:22px">
+      <b>New here?</b> &ldquo;FinOps&rdquo; just means the practice of understanding and managing what your
+      organization spends on technology. A &ldquo;billing dataset&rdquo; is the detailed file behind your bill —
+      every charge, line by line. FOCUS is the agreed shape of that file.
+    </div>
+  </div>
+</section>
+
+<!-- The problem -->
+<section class="tint">
+  <div class="wrap reveal">
+    <h2><span class="num">②</span>The problem FOCUS solves</h2>
+    <p class="lede">
+      Most organizations buy from many technology vendors. Each one describes the same things —
+      what you bought, when, and how much it cost — using <em>different words</em>. Lining them up by hand
+      is slow, error-prone work, and it has to be redone every time you add a vendor.
+    </p>
+
+    <div class="ba">
+      <div class="before">
+        <p class="col-title">Before FOCUS — three vendors, three formats</p>
+        <div class="bill">
+          <span class="src">Cloud vendor A</span>
+          <div class="row">lineItem/ProductCode · pricing/cost</div>
+          <div class="row">"AmazonEC2" · 412.55</div>
+        </div>
+        <div class="bill">
+          <span class="src">Cloud vendor B</span>
+          <div class="row">Meter/Service · CostInBillingCurrency</div>
+          <div class="row">"Virtual Machines" · 388,10</div>
+        </div>
+        <div class="bill">
+          <span class="src">Software vendor C</span>
+          <div class="row">product_name · charge_amount</div>
+          <div class="row">"Compute" · 401.00 USD</div>
+        </div>
+      </div>
+
+      <div class="arrow" aria-hidden="true">&rarr;</div>
+
+      <div class="after">
+        <p class="col-title">With FOCUS — one shared format</p>
+        <div class="focus-table">
+          <div class="ft-head">Same columns, every vendor</div>
+          <table class="ft">
+            <thead><tr><th>ServiceName</th><th>BilledCost</th><th>BillingCurrency</th></tr></thead>
+            <tbody>
+              <tr><td>Compute</td><td>412.55</td><td>USD</td></tr>
+              <tr><td>Compute</td><td>388.10</td><td>USD</td></tr>
+              <tr><td>Compute</td><td>401.00</td><td>USD</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:.82rem; color:var(--ink-3); margin-top:18px">
+      Column names on the left are illustrative examples of how vendors differ; the FOCUS columns on the right are real.
+    </p>
+  </div>
+</section>
+
+<!-- What FOCUS actually is -->
+<section>
+  <div class="wrap reveal">
+    <h2><span class="num">③</span>So what <em>is</em> FOCUS, really?</h2>
+    <p class="lede">
+      Think of FOCUS as a shared dictionary. It does not change what you bought or what you paid.
+      It just agrees on the <strong>names of the columns</strong> in the bill and exactly what each one means,
+      so a bill from one vendor reads the same way as a bill from any other.
+    </p>
+    <p>
+      FOCUS stands for the <strong>FinOps Open Cost and Usage Specification</strong>. &ldquo;Open&rdquo; means it is free
+      for anyone to read and use — no license fee, no permission needed. A community of practitioners, cloud
+      providers, and software vendors writes and improves it together in the open.
+    </p>
+    <div class="define">
+      <b>Why &ldquo;specification&rdquo;?</b> A specification is just a rulebook. FOCUS&rsquo;s rulebook tells a vendor:
+      &ldquo;if you want to say you support FOCUS, here are the exact columns your bill must contain and what each must mean.&rdquo;
+      That is what makes every FOCUS bill consistent.
+    </div>
+  </div>
+</section>
+
+<!-- Anatomy -->
+<section class="tint">
+  <div class="wrap reveal">
+    <h2><span class="num">④</span>What&rsquo;s inside a FOCUS bill</h2>
+    <p class="lede">
+      A FOCUS file is just a table — rows and columns, like a spreadsheet. Each row is one charge.
+      You do not need to memorize all of it. These four columns get you surprisingly far:
+    </p>
+    <div class="cols">
+      <div class="colcard">
+        <p class="name">ServiceName</p>
+        <p>What you were charged for, in plain terms — for example a database, storage, or compute.</p>
+      </div>
+      <div class="colcard">
+        <p class="name">BilledCost</p>
+        <p>The amount that actually landed on your invoice for that charge — the &ldquo;cash&rdquo; number your finance team sees.</p>
+      </div>
+      <div class="colcard">
+        <p class="name">EffectiveCost</p>
+        <p>The &ldquo;true&rdquo; cost after spreading out prepaid discounts over time, so a big upfront payment is shared across the months it covers.</p>
+      </div>
+      <div class="colcard">
+        <p class="name">ChargePeriodStart / End</p>
+        <p>The window of time a charge applies to — so you can line costs up by day, week, or month.</p>
+      </div>
+    </div>
+    <div class="define" style="margin-top:24px">
+      <b>The one distinction worth remembering:</b> <span class="mono">BilledCost</span> is what you were billed
+      (cash basis). <span class="mono">EffectiveCost</span> smooths out prepayments and discounts so you can compare
+      months fairly. Two numbers, two honest answers to two different questions.
+    </div>
+  </div>
+</section>
+
+<!-- Who it's for -->
+<section>
+  <div class="wrap reveal">
+    <h2><span class="num">⑤</span>Who FOCUS is for</h2>
+    <p class="lede">There are two sides, and FOCUS connects them with one shared language.</p>
+    <div class="who">
+      <div class="card">
+        <span class="who-tag">Generators</span>
+        <h3>The vendors who make the bill</h3>
+        <p>
+          Cloud providers, AI services, and software companies that send you a bill. When they
+          <em>produce</em> their billing data in the FOCUS format, their customers can read it instantly.
+        </p>
+      </div>
+      <div class="card">
+        <span class="who-tag">Consumers</span>
+        <h3>The people who read the bill</h3>
+        <p>
+          The practitioners and teams who <em>use</em> that data to understand spend, report it, and make
+          decisions. With FOCUS they learn one format instead of dozens.
+        </p>
+      </div>
+    </div>
+    <p style="margin-top:22px; color:var(--ink-2)">
+      A FinOps tooling vendor can be both at once — reading FOCUS data in, and handing FOCUS data back out.
+    </p>
+  </div>
+</section>
+
+<!-- Why bother -->
+<section class="tint">
+  <div class="wrap reveal">
+    <h2><span class="num">⑥</span>Why anyone bothers</h2>
+    <p class="lede">The payoff is mostly about time and trust.</p>
+    <ul class="benefits">
+      <li><b>Less busywork.</b> No more re-formatting every vendor&rsquo;s file before you can use it.</li>
+      <li><b>One picture.</b> Add up spend across every vendor in a single, consistent view.</li>
+      <li><b>Fewer mistakes.</b> Shared definitions mean fewer &ldquo;wait, what does this column mean?&rdquo; errors.</li>
+      <li><b>Portable skills.</b> What you learn on one tool or vendor carries to the next.</li>
+      <li><b>Easy onboarding.</b> A new vendor that supports FOCUS already fits your existing reports.</li>
+      <li><b>A common language.</b> You and your peers describe costs the same way, everywhere.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- Next steps -->
+<section>
+  <div class="wrap reveal">
+    <h2><span class="num">⑦</span>Your next three steps</h2>
+    <p class="lede">You now know enough to start. Pick whichever fits where you are.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>Get your own data</h3>
+        <p>See how to download your bill in the FOCUS format from your cloud or software provider.</p>
+        <a class="btn" href="https://focus.finops.org/get-started/" target="_blank" rel="noopener">Get started</a>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>Try it hands-on</h3>
+        <p>Run a real query against example FOCUS data in the Sandbox — no setup, nothing to install.</p>
+        <a class="btn" href="https://focus.finops.org/sandbox/" target="_blank" rel="noopener">Open the Sandbox</a>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3>Go a little deeper</h3>
+        <p>Browse the full list of columns and what each one means, at your own pace.</p>
+        <a class="btn" href="https://focus.finops.org/focus-columns/" target="_blank" rel="noopener">Column Library</a>
+      </div>
+    </div>
+  </div>
+</section>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+<footer>
+  <div class="wrap">
+    <p>This is a plain-language introduction to <strong>FOCUS</strong>, the FinOps Open Cost and Usage Specification.</p>
+    <p style="margin-top:14px">Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. </p>
+    <p class="fine">Provider column names in &ldquo;The problem&rdquo; are illustrative; FOCUS column descriptions are simplified for newcomers.</p>
+  </div>
+</footer>
+
+<script>
+  const obs=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});},{threshold:0.14,rootMargin:"0px 0px -8% 0px"});
+  document.querySelectorAll('.reveal:not(.in)').forEach(el=>obs.observe(el));
+</script>
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

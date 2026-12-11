@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Who or what spent this? — FOCUS 1.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --focus-purple:#bd3bfd;
+    --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --focus-green-ring:#009e76;
+    --focus-dark:#2B3F50;
+    --ink-92: rgba(0,0,0,.92);
+    --ink-72: rgba(0,0,0,.72);
+    --ink-56: rgba(0,0,0,.56);
+    --line-08: rgba(0,0,0,.08);
+    --line-12: rgba(0,0,0,.12);
+    --line-24: rgba(0,0,0,.24);
+    --bg-tint: rgba(0,0,0,.02);
+    --bg-panel:#f9fafa;
+    --bg-table-head:#f5f5f5;
+    --border-table:#e0e0e0;
+    --row-even:#f9f9f9;
+    --series-a:#2a78d6;
+    --series-b:#eb6834;
+    --series-c:#1baf7a;
+    --series-d:#8a5cd6;
+    --series-muted:#a9a79f;
+    --chart-surface:#fcfcfb;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:16px;}
+  body{
+    margin:0;
+    font-family:"IBM Plex Sans", sans-serif;
+    color:var(--ink-92);
+    background:#fff;
+    line-height:1.6;
+  }
+  .font-mono{font-family:"IBM Plex Mono", monospace;}
+  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
+  code{font-size:.9em;}
+
+  .site-content a{color:var(--focus-purple);}
+  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
+  h2{font-size:1.6rem; letter-spacing:-.01em;}
+  h3{font-size:1.1rem; margin-bottom:.4em;}
+  p{margin:0 0 1em;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+  section{padding:56px 0;}
+  section + section{border-top:1px solid var(--line-08);}
+  section[id]{scroll-margin-top:70px;}
+  h2,h3{scroll-margin-top:70px;}
+  .eyebrow{
+    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--focus-purple); margin-bottom:.6em;
+  }
+
+  /* ---------- doc header ---------- */
+  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
+  .doc-lede strong{color:var(--ink-92); font-weight:600;}
+  .doc-lede code{background:var(--focus-purple-tint); color:var(--focus-purple);
+    padding:1px 5px; border-radius:4px; font-size:.9em;}
+  .status-strip{
+    display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;
+  }
+  .status-chip{
+    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
+    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
+  }
+  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
+  .status-chip.draft{border-color:var(--focus-purple); color:#9b2fd6; background:var(--focus-purple-tint);}
+  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
+
+  /* ---------- generic components ---------- */
+  .callout{
+    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
+    padding:20px 24px; margin:20px 0;
+  }
+  .callout.rules{border-left:3px solid var(--focus-purple);}
+  .callout.warn{border-left:3px solid #eb6834;}
+  .callout.good{border-left:3px solid var(--focus-green);}
+  .callout ul{margin:0; padding-left:1.1em;}
+  .callout li{margin-bottom:.5em;}
+  .callout li:last-child{margin-bottom:0;}
+  .callout p:last-child{margin-bottom:0;}
+
+  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
+  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
+  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
+  thead th{background:var(--bg-table-head); font-weight:600;}
+  tbody tr:nth-child(even){background:var(--row-even);}
+  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
+
+  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
+  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
+  table.data-table th, table.data-table td{
+    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
+    border:1px solid var(--border-table); border-top:none; border-left:none;
+  }
+  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
+  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
+  table.data-table tr:last-child td{border-bottom:none;}
+  table.data-table tbody tr:nth-child(even){background:var(--row-even);}
+  .nullval{color:var(--ink-56); font-style:italic;}
+
+  .col-card{
+    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  }
+  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
+  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
+  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
+    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
+  }
+  .tag.grey{background:rgba(0,0,0,.05); color:var(--ink-56);}
+  .tag.green{background:rgba(31,163,130,.12); color:#14795f;}
+
+  pre.jsonblock{
+    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
+    white-space:pre;
+  }
+  .jsonblock .k{color:#8a3d99;}
+  .jsonblock .v-num{color:#0d6b3c;}
+  .jsonblock .v-str{color:#1c5cab;}
+  .jsonblock .cmt{color:var(--ink-56); font-style:italic;}
+  .jsonblock .hl{background:var(--focus-purple-tint); border-radius:3px; padding:1px 2px;}
+
+  /* ---------- diagrams ---------- */
+  .diagram{margin:28px 0;}
+  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
+  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
+
+  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
+  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
+  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
+  .legend-item .stat{color:var(--ink-56);}
+  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
+
+  .tooltip{
+    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
+    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:250px;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip .t-em{color:#ffd7a8;}
+
+  /* ---------- interactive toy chrome ---------- */
+  .toy{
+    border:1px solid var(--line-12); border-radius:10px; background:var(--chart-surface);
+    padding:0; margin:28px 0; overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  }
+  .toy-head{
+    padding:12px 18px; border-bottom:1px solid var(--line-08); background:#fff;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .toy-title{font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56);}
+  .toy-body{padding:20px 18px;}
+  .toy-foot{
+    padding:12px 18px; border-top:1px solid var(--line-08); background:#fff;
+    font-size:.84rem; color:var(--ink-72);
+  }
+
+  .seg{display:inline-flex; border:1px solid var(--line-12); border-radius:8px; overflow:hidden; background:#fff; flex-wrap:wrap;}
+  .seg button{
+    font-family:inherit; font-size:.85rem; font-weight:500; padding:7px 14px; border:none;
+    background:#fff; color:var(--ink-72); cursor:pointer; border-right:1px solid var(--line-08);
+    transition:background .12s ease, color .12s ease;
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button:hover{background:var(--bg-tint);}
+  .seg button[aria-pressed="true"]{background:var(--focus-purple-tint); color:var(--focus-purple); font-weight:600;}
+  .seg button:focus-visible{outline:2px solid var(--focus-green-ring); outline-offset:-2px;}
+
+  .switch-list{display:grid; gap:2px;}
+  .switch{
+    display:flex; align-items:flex-start; gap:12px; padding:10px 12px; border-radius:8px;
+    cursor:pointer; border:1px solid transparent; transition:background .12s ease;
+  }
+  .switch:hover{background:var(--bg-tint);}
+  .switch input{position:absolute; opacity:0; width:0; height:0;}
+  .switch .track{
+    flex:none; width:38px; height:21px; border-radius:999px; background:rgba(0,0,0,.16);
+    position:relative; transition:background .15s ease; margin-top:2px;
+  }
+  .switch .track::after{
+    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s ease;
+  }
+  .switch input:checked + .track{background:var(--focus-purple);}
+  .switch input:checked + .track::after{transform:translateX(17px);}
+  .switch input:focus-visible + .track{outline:2px solid var(--focus-green-ring); outline-offset:2px;}
+  .switch .sw-label{font-size:.9rem; line-height:1.4;}
+  .switch .sw-label .sw-id{font-family:"IBM Plex Mono", monospace; font-size:.84rem; font-weight:500;}
+  .switch .sw-label .sw-desc{display:block; color:var(--ink-56); font-size:.82rem; margin-top:1px;}
+
+  .slider-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
+  .slider-row label{font-size:.88rem; font-weight:500; min-width:190px;}
+  .slider-row input[type=range]{
+    flex:1; min-width:160px; accent-color:var(--focus-purple); height:4px;
+  }
+  .slider-row .val{
+    font-family:"IBM Plex Mono", monospace; font-size:.88rem; font-weight:600;
+    min-width:72px; text-align:right; color:var(--focus-purple);
+  }
+
+  .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;}
+  .kpi{
+    flex:1 1 150px; border:1px solid var(--line-12); border-radius:8px; padding:12px 14px; background:#fff;
+  }
+  .kpi .kpi-label{font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-56); margin-bottom:4px;}
+  .kpi .kpi-val{font-family:"IBM Plex Mono", monospace; font-size:1.28rem; font-weight:600; line-height:1.2;}
+  .kpi .kpi-sub{font-size:.78rem; color:var(--ink-56); margin-top:3px;}
+  .kpi.accent .kpi-val{color:var(--focus-purple);}
+  .kpi.good .kpi-val{color:#14795f;}
+  .kpi.bad .kpi-val{color:#c14a1c;}
+
+  .pill-list{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0;}
+  .pill{
+    font-size:.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line-12);
+    background:#fff; color:var(--ink-72); font-family:"IBM Plex Mono", monospace;
+  }
+  .pill.on{background:var(--focus-purple-tint); border-color:var(--focus-purple); color:var(--focus-purple); font-weight:600;}
+  .pill.off{opacity:.4; text-decoration:line-through;}
+  .pill.new{background:rgba(31,163,130,.1); border-color:var(--focus-green); color:#14795f; font-weight:600;}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0;}
+  .panel{
+    border:1px solid var(--line-12); border-radius:8px; background:#fff; padding:16px 18px;
+  }
+  .panel h4{margin:0 0 .5em; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); font-weight:600;}
+  .panel.bad{border-top:3px solid #eb6834;}
+  .panel.good{border-top:3px solid var(--focus-green);}
+
+  .steps{counter-reset:step; margin:20px 0; padding:0; list-style:none;}
+  .steps li{
+    counter-increment:step; position:relative; padding-left:40px; margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step); position:absolute; left:0; top:1px;
+    width:26px; height:26px; border-radius:50%; background:var(--focus-purple-tint);
+    color:var(--focus-purple); font-weight:700; font-size:.82rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+
+  footer.doc-footer{padding:30px 0 0; font-size:.84rem; color:var(--ink-56); border-top:1px solid var(--line-08);}
+  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
+  footer.doc-footer .attn{color:var(--ink-72);}
+  footer.doc-footer .draft-note{
+    border-left:3px solid var(--focus-purple); padding:2px 0 2px 14px; margin-bottom:16px; color:var(--ink-72);
+  }
+
+  @media (max-width: 1023px){
+    .two-col{grid-template-columns:1fr;}
+  }
+  @media (max-width: 767px){
+    html{font-size:12px;}
+    table{font-size:1rem;}
+    .slider-row label{min-width:100%;}
+    /* prose tables scroll rather than pushing the page wide */
+    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
+    .seg{max-width:100%;}
+    .seg button{padding:7px 10px;}
+  }
+#a-table{min-width:0;} #a-table th,#a-table td{padding:8px 10px; font-size:.75rem;}</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+
+<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.5 <span class="sep">/</span> Actor &amp; Identity</p>
+<h1 class="doc-title">Who, or what, actually spent this</h1>
+<p class="doc-lede">A shared platform runs on one credential and serves four hundred people. FOCUS records the credential. <strong>Actor and identity attribution</strong> is the working group's attempt to record the rest &mdash; without putting personal data on the invoice.</p>
+<div class="status-strip"><span class="status-chip live">Ratified · FOCUS 1.5</span><span class="status-chip ">PrincipalId · CredentialId · RequesterDetails</span><span class="status-chip ">Includes Requester Attribution</span></div>
+<hr class="doc-rule">
+<aside class="ratified-note" role="note"><p><strong>What ratified in FOCUS 1.5 (December 3, 2026).</strong> This page was first written against the working draft in August and September 2026. The body below keeps that account, including FR and PR numbers, as history. Where it differs from this note, this note and the <a href="https://focus.finops.org/docs/specification/v1-5/">ratified specification</a> are right.</p><ul><li>Requester attribution ratified as three new Conditional Cost and Usage columns, all gated by the <strong>Includes Requester Attribution</strong> condition. <code>PrincipalId</code> identifies the principal granted access. <code>CredentialId</code> identifies the credential presented on the request. <code>RequesterDetails</code> is a JSON array whose <code>Principal</code> and <code>Credential</code> entries carry descriptive attributes such as display name, email, and type.</li><li>Neither ID may contain a value that authenticates a request, such as an API key, token, or password.</li><li>Not in 1.5: <code>IdentityDetails</code>, <code>CredentialDetails</code>, <code>ConsumerId</code>, and <code>IncludesPrincipals</code>. The proposal below describes those names; read them as <code>RequesterDetails</code> and Includes Requester Attribution.</li></ul></aside>
+
+
+
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The problem</div>
+    <h2>One service account, four hundred humans</h2>
+
+    <p>Your company runs an internal assistant. Everyone in the org uses it. It calls a model API on their
+    behalf, using one service credential, because that is how you build a service.</p>
+
+    <p>The bill arrives. It has one line. It is large.</p>
+
+    <p>Every FOCUS column that could attribute that cost points at the platform, not the people:
+    <code class="font-mono">SubAccountId</code> is the platform's account,
+    <code class="font-mono">ResourceId</code> is the platform's deployment,
+    <code class="font-mono">Tags</code> were set by the platform team. The finance question &mdash; which
+    department drove this spend, and is any of it worth what it cost? &mdash; has no answer in the data.</p>
+
+    <p>The FOCUS working group calls this the <strong>multiplexer problem</strong>: a shared platform masks
+    individual consumption behind a single system identity. It is not new &mdash; shared CI runners and
+    internal API gateways have always had it &mdash; but agentic AI has made it acute, because the whole
+    point of an agent platform is that one credential does work on behalf of many principals.</p>
+
+    <div class="diagram" id="dg-mux"></div>
+    <p class="diagram-caption">Cost flows right to left. Everything the provider can see stops at the service
+    account. Everything you need to know is on the other side of it.</p>
+
+    <div class="callout warn">
+      <p><strong>The attribution gap, stated precisely:</strong> the entity <em>authorized</em> to call a
+      service is frequently not the entity <em>benefiting</em> from the call. FOCUS today records the former
+      and has no column for the latter.</p>
+    </div>
+  </div>
+</section>
+
+<section id="workarounds">
+  <div class="wrap">
+    <div class="eyebrow">Why the obvious fixes fail</div>
+    <h2>Three things people try, and what breaks</h2>
+
+    <table>
+      <caption>Current approaches to per-consumer attribution on a shared platform</caption>
+      <thead><tr><th style="width:26%">Approach</th><th>How it works</th><th style="width:34%">Why it doesn't hold</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>One credential per team</strong></td>
+          <td>Split the service account into N accounts, one per consuming team, so the provider's own
+          attribution does the work.</td>
+          <td>Scales to teams, not to users or agents. Multiplies operational and security surface. Falls apart
+          the moment one workflow spans two teams, which is most of them.</td>
+        </tr>
+        <tr>
+          <td><strong>Application-side metering</strong></td>
+          <td>The platform logs its own per-user token counts and you reconcile against the bill.</td>
+          <td>Two sources of truth that never quite agree. Your numbers are estimates; the provider's are the
+          invoice. Every reconciliation gap becomes an argument.</td>
+        </tr>
+        <tr>
+          <td><strong>Pass the user ID through</strong></td>
+          <td>Send the end user's identifier to the provider so it lands in billing data.</td>
+          <td>Puts personal data in a billing dataset that gets copied into warehouses, dashboards and CSV
+          exports. This is exactly the trade the proposal is trying to avoid forcing.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>That third row is the crux. The naive fix &mdash; just put the username in the billing record &mdash;
+    solves attribution by creating a privacy problem, and billing data is one of the most widely-copied
+    datasets in any organisation. Any FOCUS answer has to handle that head-on rather than leaving it to each
+    provider's judgement.</p>
+  </div>
+</section>
+
+<section id="proposal">
+  <div class="wrap">
+    <div class="eyebrow">The proposal</div>
+    <h2>A principal, and optionally some detail about it</h2>
+
+    <p>FR 2358 gathers this work. Two columns are the furthest along, and it is important to be clear that
+    <strong>neither is merged</strong> &mdash; both are open PRs, and the names have already moved once.</p>
+
+    <div class="col-card">
+      <span class="id">PrincipalId</span><span class="tag">proposed · PR #2360</span>
+      <div class="name">Principal ID</div>
+      <p class="desc">Proposed as <em>"an identifier representing the principal: an actor that initiates or is
+      authorized to request resources or services."</em> String type. Null when the provider cannot determine
+      the principal, not null when it can. Unique within the service provider's context. And, critically:
+      <strong>MUST NOT contain plain-text personal data when an opaque alternative exists.</strong></p>
+    </div>
+
+    <div class="col-card">
+      <span class="id">IdentityDetails</span><span class="tag">proposed · PR #2553 · draft</span>
+      <div class="name">Identity Details</div>
+      <p class="desc">A JSON Object column, nullable, conditional on a proposed
+      <code class="font-mono">IncludesPrincipals</code> condition. Top-level properties
+      <code class="font-mono">Name</code>, <code class="font-mono">Email</code>,
+      <code class="font-mono">Type</code>, plus an optional <code class="font-mono">Intermediates</code> array
+      recording identities the request passed through. Targets a feature branch, not
+      <code class="font-mono">working_draft</code>.</p>
+    </div>
+
+    <p>The <code class="font-mono">Intermediates</code> array is the interesting piece, because it is the part
+    that actually models the multiplexer rather than flattening it. A request that goes user &rarr; assistant
+    platform &rarr; orchestration agent &rarr; model API has a chain, and collapsing that chain to a single
+    identifier throws away exactly the information you need to answer "which layer added this cost?"</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">The same month's spend, at three levels of visibility</span>
+        <div class="seg" id="a-seg">
+          <button data-seg="now">v1.4 · today</button>
+          <button data-seg="pid">+ PrincipalId</button>
+          <button data-seg="chain">+ IdentityDetails chain</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <div id="a-chart" class="diagram" style="margin:0 0 6px;"></div>
+        <div class="legend-row" id="a-legend"></div>
+        <div class="table-scroll" style="margin-top:18px;">
+          <table class="data-table" id="a-table">
+            <thead><tr><th>SubAccountId</th><th>ServiceName</th><th>PrincipalId</th><th>IdentityDetails</th><th>EffectiveCost</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="toy-foot" id="a-foot"></div>
+    </div>
+
+    <p>Notice what does <em>not</em> appear in any of those three views: a person's name or email address. The
+    principal identifiers are opaque. You can group by them, chargeback against them, and detect that one
+    principal is responsible for 60% of spend &mdash; all without the billing dataset carrying identity you
+    would not want in a CSV. Resolving an opaque principal to a human is a lookup you perform in your own
+    identity system, under your own access controls, if and when you need to.</p>
+  </div>
+</section>
+
+<section id="unsettled">
+  <div class="wrap">
+    <div class="eyebrow">Where it stands</div>
+    <h2>Genuinely unsettled, and worth watching rather than planning around</h2>
+
+    <p>This is the least-baked item covered in this series, and the honest summary is that FOCUS knows it has
+    a problem and does not yet have an agreed answer. Confirmed: neither
+    <code class="font-mono">PrincipalId</code> nor <code class="font-mono">IdentityDetails</code> exists in
+    the working draft &mdash; both files return 404 on that branch.</p>
+
+    <div class="two-col">
+      <div class="panel bad">
+        <h4>Open questions in review</h4>
+        <ul style="margin:0; padding-left:1.1em; font-size:.92rem;">
+          <li>Does "principal" cover both the actor that <em>initiates</em> a request and the one
+          <em>authorized</em> to make it, or only the authenticated caller? The current definition says both;
+          reviewers are not agreed.</li>
+          <li>Key-Value format or full JSON Object format for
+          <code class="font-mono">IdentityDetails</code>?</li>
+          <li>How is personal data treated normatively rather than by convention?</li>
+          <li>Whether an <code class="font-mono">Intermediates</code> chain belongs in billing data at all,
+          or is properly the job of tracing.</li>
+        </ul>
+      </div>
+      <div class="panel bad">
+        <h4>Names that may not survive</h4>
+        <ul style="margin:0; padding-left:1.1em; font-size:.92rem;">
+          <li><code class="font-mono">ConsumerId</code> &mdash; named in the issue's own success criteria as
+          the end-actor column, and apparently superseded by
+          <code class="font-mono">IdentityDetails</code>. The PR's branch is literally named
+          <code class="font-mono">2359-add-consumerid-to-costandusage</code>.</li>
+          <li><code class="font-mono">CredentialId</code> and
+          <code class="font-mono">CredentialDetails</code> &mdash; mentioned in discussion as consolidated
+          under this FR, but could not be confirmed against any PR file list.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout good">
+      <p><strong>What is useful today, regardless of how it lands.</strong> The design constraint is the
+      durable part: <em>opaque identifier in the billing data, resolution in your identity system.</em> If you
+      are building a shared AI platform right now, emit a stable opaque principal identifier alongside your
+      own usage metering and keep the mapping table under your existing access controls. That is the shape
+      FOCUS is converging on, it works today with no spec support, and it means you are not re-architecting
+      when the column arrives.</p>
+    </div>
+  </div>
+</section>
+
+
+<footer class="doc-footer">
+  <div class="wrap">
+
+    <p class="draft-note"><strong>Status as of 28 August 2026.</strong> FR 2358 is <em>core scope, under
+    review</em> for FOCUS 1.5. <strong>Nothing on this page is merged.</strong> Both
+    <code class="font-mono">PrincipalId</code> (PR #2360) and <code class="font-mono">IdentityDetails</code>
+    (PR #2553, draft) are open, and the second targets a feature branch rather than
+    <code class="font-mono">working_draft</code> &mdash; verified absent from that branch at time of writing.
+    Column names, property names and requirements are proposals and are likely to change. FOCUS 1.5 ratifies
+    3 December 2026. All identifiers, teams and figures in the examples are fictional.</p>
+    <p>Sources: <a href="https://focus.finops.org/focus-1-5-release-scope/" target="_blank" rel="noopener">FOCUS 1.5 release scope</a> &middot;
+    <a href="https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2358" target="_blank" rel="noopener">FR 2358</a> &middot;
+    <a href="https://focus.finops.org/focus-specification/v1-4/" target="_blank" rel="noopener">FOCUS Specification v1.4</a>.
+    Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under CC BY 4.0.</p>
+
+  </div>
+</footer>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+
+/* ---- tiny helpers shared by every FOCUS explainer ---- */
+var NS='http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){
+  var isSvg = ['svg','g','rect','text','line','path','circle','polygon','polyline','tspan','defs','marker','ellipse'].indexOf(tag)>-1;
+  var n = isSvg ? document.createElementNS(NS, tag) : document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==='text'){ n.textContent = attrs[k]; }
+    else if(k==='html'){ n.innerHTML = attrs[k]; }
+    else { n.setAttribute(k, attrs[k]); }
+  }
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function money(n, dp){ dp = (dp===undefined)?2:dp;
+  return '$' + n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+function num(n, dp){ dp = (dp===undefined)?0:dp;
+  return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+
+var TIP = document.getElementById('tooltip');
+function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('show'); tipMove(evt); }
+function tipMove(evt){
+  if(!TIP) return;
+  var x = (evt.clientX!==undefined) ? evt.clientX : 0, y = (evt.clientY!==undefined) ? evt.clientY : 0;
+  if(evt.type==='focus' && evt.target.getBoundingClientRect){
+    var r = evt.target.getBoundingClientRect(); x = r.left + r.width/2; y = r.top;
+  }
+  var w = TIP.offsetWidth, h = TIP.offsetHeight;
+  var left = Math.min(Math.max(8, x + 14), window.innerWidth - w - 8);
+  var top  = Math.max(8, y - h - 12);
+  TIP.style.left = left+'px'; TIP.style.top = top+'px';
+}
+function tipOff(){ if(TIP) TIP.classList.remove('show'); }
+function bindTip(node, htmlFn){
+  node.addEventListener('mouseenter', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('mousemove', tipMove);
+  node.addEventListener('mouseleave', tipOff);
+  node.addEventListener('focus', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('blur', tipOff);
+  if(!node.hasAttribute('tabindex')) node.setAttribute('tabindex','0');
+}
+/* segmented control: container with [data-seg] buttons */
+function segment(container, onChange){
+  var btns = container.querySelectorAll('button');
+  function set(v){
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed', btns[i].dataset.seg===v ? 'true':'false'); }
+    onChange(v);
+  }
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click', function(){ set(b.dataset.seg); }); })(btns[i]);
+  }
+  set(container.querySelector('button').dataset.seg);
+  return set;
+}
+
+
+/* -------- multiplexer diagram -------- */
+(function(){
+  var host=document.getElementById('dg-mux'); if(!host) return;
+  var W=900,H=300;
+  var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img',
+    'aria-label':'Many users and agents call one shared platform, which uses one service account to call a model API. The provider only sees the service account.'},host);
+  el('rect',{x:0,y:0,width:W,height:H,fill:'var(--chart-surface)',rx:10},svg);
+
+  var CONSUMERS=[
+    {n:'Support team',   c:'var(--series-a)'},
+    {n:'Sales team',     c:'var(--series-b)'},
+    {n:'Eng team',       c:'var(--series-c)'},
+    {n:'Nightly agent',  c:'var(--series-d)'}
+  ];
+  var y0=44, gap=54;
+  CONSUMERS.forEach(function(k,i){
+    var y=y0+i*gap;
+    el('rect',{x:36,y:y,width:150,height:38,rx:6,fill:'#fff',stroke:k.c,'stroke-width':1.5},svg);
+    var t=el('text',{x:111,y:y+24,'text-anchor':'middle','font-size':12.5,'font-weight':600,fill:k.c},svg);
+    t.textContent=k.n;
+    el('path',{d:'M 186 '+(y+19)+' C 250 '+(y+19)+', 270 150, 330 150',fill:'none',stroke:k.c,'stroke-width':1.5,opacity:.75},svg);
+  });
+
+  el('rect',{x:330,y:120,width:180,height:62,rx:8,fill:'#fff',stroke:'var(--focus-dark)','stroke-width':2},svg);
+  var p1=el('text',{x:420,y:145,'text-anchor':'middle','font-size':13,'font-weight':700},svg);
+  p1.textContent='Assistant platform';
+  var p2=el('text',{x:420,y:164,'text-anchor':'middle','font-size':11,fill:'var(--ink-56)','font-family':'IBM Plex Mono, monospace'},svg);
+  p2.textContent='svc-assistant-prod';
+
+  el('line',{x1:510,y1:151,x2:640,y2:151,stroke:'var(--focus-dark)','stroke-width':2},svg);
+  el('polygon',{points:'640,146 652,151 640,156',fill:'var(--focus-dark)'},svg);
+
+  el('rect',{x:652,y:120,width:212,height:62,rx:8,fill:'#fff',stroke:'var(--line-24)'},svg);
+  var m1=el('text',{x:758,y:145,'text-anchor':'middle','font-size':13,'font-weight':600},svg);
+  m1.textContent='Model API';
+  var m2=el('text',{x:758,y:164,'text-anchor':'middle','font-size':11,fill:'var(--ink-56)'},svg);
+  m2.textContent='one line on the bill · $18,400';
+
+  /* the wall */
+  el('line',{x1:308,y1:24,x2:308,y2:276,stroke:'var(--focus-purple)','stroke-width':1.5,'stroke-dasharray':'6 5'},svg);
+  var w2=el('text',{x:300,y:36,'text-anchor':'end','font-size':11.5,'font-weight':600,fill:'var(--focus-purple)'},svg);
+  w2.textContent='← invisible to the provider';
+  var w1=el('text',{x:316,y:36,'font-size':11.5,'font-weight':600,fill:'var(--focus-purple)'},svg);
+  w1.textContent='everything FOCUS records today →';
+
+  var f=el('text',{x:36,y:284,'font-size':11.5,fill:'var(--ink-56)'},svg);
+  f.textContent='Four consumers. One credential. Zero columns that distinguish them.';
+})();
+
+/* -------- three levels of visibility -------- */
+var LEVELS={
+  now:{
+    rows:[{sa:'sub-platform-01',svc:'Model Inference',pid:null,det:null,cost:18400}],
+    bars:[{n:'svc-assistant-prod',v:18400,c:'var(--series-muted)'}],
+    foot:'One row, one number, no way to divide it. Any chargeback from here is an allocation you invented, not a fact you measured.'
+  },
+  pid:{
+    rows:[
+      {sa:'sub-platform-01',svc:'Model Inference',pid:'prn-8f21a4',det:null,cost:7360},
+      {sa:'sub-platform-01',svc:'Model Inference',pid:'prn-3d90c7',det:null,cost:4600},
+      {sa:'sub-platform-01',svc:'Model Inference',pid:'prn-b17e52',det:null,cost:3680},
+      {sa:'sub-platform-01',svc:'Model Inference',pid:'prn-c604f9',det:null,cost:2760}
+    ],
+    bars:[
+      {n:'prn-8f21a4',v:7360,c:'var(--series-a)'},{n:'prn-3d90c7',v:4600,c:'var(--series-b)'},
+      {n:'prn-b17e52',v:3680,c:'var(--series-c)'},{n:'prn-c604f9',v:2760,c:'var(--series-d)'}
+    ],
+    foot:'Four opaque principals, four numbers that sum to the same $18,400. Enough for chargeback and for spotting that one principal is 40% of the bill — with no personal data in the row.'
+  },
+  chain:{
+    rows:[
+      {sa:'sub-platform-01',svc:'Model Inference',pid:'prn-8f21a4',det:'{"Type":"Group","Intermediates":[{"Type":"Service","Id":"svc-assistant-prod"}]}',cost:7360},
+      {sa:'sub-platform-01',svc:'Model Inference',pid:'prn-3d90c7',det:'{"Type":"Group","Intermediates":[{"Type":"Service","Id":"svc-assistant-prod"}]}',cost:4600},
+      {sa:'sub-platform-01',svc:'Model Inference',pid:'prn-b17e52',det:'{"Type":"Group","Intermediates":[{"Type":"Service","Id":"svc-assistant-prod"}]}',cost:3680},
+      {sa:'sub-platform-01',svc:'Model Inference',pid:'prn-c604f9',det:'{"Type":"Agent","Intermediates":[{"Type":"Service","Id":"svc-orchestrator"},{"Type":"Service","Id":"svc-assistant-prod"}]}',cost:2760}
+    ],
+    bars:[
+      {n:'prn-8f21a4 · Group',v:7360,c:'var(--series-a)'},{n:'prn-3d90c7 · Group',v:4600,c:'var(--series-b)'},
+      {n:'prn-b17e52 · Group',v:3680,c:'var(--series-c)'},{n:'prn-c604f9 · Agent (2 hops)',v:2760,c:'var(--series-d)'}
+    ],
+    foot:'Now the shape of the traffic is visible too. Three principals reach the model directly through the assistant; the fourth is an autonomous agent routed through an orchestrator — a different kind of spend, and one worth governing differently.'
+  }
+};
+(function(){
+  var chart=document.getElementById('a-chart'), legend=document.getElementById('a-legend');
+  var tbody=document.querySelector('#a-table tbody'), foot=document.getElementById('a-foot');
+  function draw(bars){
+    chart.innerHTML='';
+    var W=900, rowH=42, H=bars.length*rowH+22;
+    var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Spend by principal'},chart);
+    var max=18400, x0=250, w=W-x0-110;
+    bars.forEach(function(b,i){
+      var y=12+i*rowH;
+      var lab=el('text',{x:x0-14,y:y+22,'text-anchor':'end','font-size':12.5,
+        'font-family':'IBM Plex Mono, monospace',fill:'var(--ink-72)'},svg);
+      lab.textContent=b.n;
+      el('rect',{x:x0,y:y+6,width:w,height:24,rx:4,fill:'rgba(0,0,0,.04)'},svg);
+      var bw=Math.max(3, w*b.v/max);
+      el('rect',{x:x0,y:y+6,width:bw,height:24,rx:4,fill:b.c},svg);
+      var v=el('text',{x:x0+bw+10,y:y+23,'font-size':12.5,'font-weight':600,fill:'var(--ink-92)'},svg);
+      v.textContent=money(b.v,0);
+    });
+  }
+  segment(document.getElementById('a-seg'), function(k){
+    var L=LEVELS[k];
+    draw(L.bars);
+    legend.innerHTML='<span class="legend-item"><span class="stat">Total, all views: <strong>$18,400</strong> — the money does not change, only what you can say about it.</span></span>';
+    tbody.innerHTML='';
+    L.rows.forEach(function(r){
+      var tr=el('tr',{},tbody);
+      el('td',{text:r.sa},tr); el('td',{text:r.svc},tr);
+      var t3=el('td',{},tr);
+      if(r.pid) t3.textContent=r.pid; else el('span',{class:'nullval',text:'no such column'},t3);
+      var t4=el('td',{},tr);
+      if(r.det){ t4.textContent=r.det; t4.style.whiteSpace='normal'; t4.style.minWidth='320px'; }
+      else el('span',{class:'nullval',text:'no such column'},t4);
+      var t5=el('td',{text:money(r.cost,0)},tr); t5.style.fontWeight='600';
+    });
+    foot.innerHTML=L.foot;
+  });
+})();
+
+})();
+</script>
+</body>
+</html>

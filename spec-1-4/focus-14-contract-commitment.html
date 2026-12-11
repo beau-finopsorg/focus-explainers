@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contract Commitment, deepened — FOCUS 1.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --focus-purple:#bd3bfd;
+    --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --focus-green-ring:#009e76;
+    --focus-dark:#2B3F50;
+    --ink-92: rgba(0,0,0,.92);
+    --ink-72: rgba(0,0,0,.72);
+    --ink-56: rgba(0,0,0,.56);
+    --line-08: rgba(0,0,0,.08);
+    --line-12: rgba(0,0,0,.12);
+    --line-24: rgba(0,0,0,.24);
+    --bg-tint: rgba(0,0,0,.02);
+    --bg-panel:#f9fafa;
+    --bg-table-head:#f5f5f5;
+    --border-table:#e0e0e0;
+    --row-even:#f9f9f9;
+    --series-a:#2a78d6;
+    --series-b:#eb6834;
+    --series-c:#1baf7a;
+    --series-d:#8a5cd6;
+    --series-muted:#a9a79f;
+    --chart-surface:#fcfcfb;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:16px;}
+  body{
+    margin:0;
+    font-family:"IBM Plex Sans", sans-serif;
+    color:var(--ink-92);
+    background:#fff;
+    line-height:1.6;
+  }
+  .font-mono{font-family:"IBM Plex Mono", monospace;}
+  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
+  code{font-size:.9em;}
+
+  .site-content a{color:var(--focus-purple);}
+  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
+  h2{font-size:1.6rem; letter-spacing:-.01em;}
+  h3{font-size:1.1rem; margin-bottom:.4em;}
+  p{margin:0 0 1em;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+  section{padding:56px 0;}
+  section + section{border-top:1px solid var(--line-08);}
+  section[id]{scroll-margin-top:70px;}
+  h2,h3{scroll-margin-top:70px;}
+  .eyebrow{
+    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--focus-purple); margin-bottom:.6em;
+  }
+
+  /* ---------- doc header ---------- */
+  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
+  .doc-lede strong{color:var(--ink-92); font-weight:600;}
+  .doc-lede code{background:var(--focus-purple-tint); color:var(--focus-purple);
+    padding:1px 5px; border-radius:4px; font-size:.9em;}
+  .status-strip{
+    display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;
+  }
+  .status-chip{
+    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
+    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
+  }
+  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
+  .status-chip.draft{border-color:var(--focus-purple); color:#9b2fd6; background:var(--focus-purple-tint);}
+  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
+
+  /* ---------- generic components ---------- */
+  .callout{
+    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
+    padding:20px 24px; margin:20px 0;
+  }
+  .callout.rules{border-left:3px solid var(--focus-purple);}
+  .callout.warn{border-left:3px solid #eb6834;}
+  .callout.good{border-left:3px solid var(--focus-green);}
+  .callout ul{margin:0; padding-left:1.1em;}
+  .callout li{margin-bottom:.5em;}
+  .callout li:last-child{margin-bottom:0;}
+  .callout p:last-child{margin-bottom:0;}
+
+  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
+  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
+  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
+  thead th{background:var(--bg-table-head); font-weight:600;}
+  tbody tr:nth-child(even){background:var(--row-even);}
+  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
+
+  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
+  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
+  table.data-table th, table.data-table td{
+    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
+    border:1px solid var(--border-table); border-top:none; border-left:none;
+  }
+  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
+  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
+  table.data-table tr:last-child td{border-bottom:none;}
+  table.data-table tbody tr:nth-child(even){background:var(--row-even);}
+  .nullval{color:var(--ink-56); font-style:italic;}
+
+  .col-card{
+    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  }
+  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
+  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
+  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
+    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
+  }
+  .tag.grey{background:rgba(0,0,0,.05); color:var(--ink-56);}
+  .tag.green{background:rgba(31,163,130,.12); color:#14795f;}
+
+  pre.jsonblock{
+    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
+    white-space:pre;
+  }
+  .jsonblock .k{color:#8a3d99;}
+  .jsonblock .v-num{color:#0d6b3c;}
+  .jsonblock .v-str{color:#1c5cab;}
+  .jsonblock .cmt{color:var(--ink-56); font-style:italic;}
+  .jsonblock .hl{background:var(--focus-purple-tint); border-radius:3px; padding:1px 2px;}
+
+  /* ---------- diagrams ---------- */
+  .diagram{margin:28px 0;}
+  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
+  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
+
+  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
+  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
+  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
+  .legend-item .stat{color:var(--ink-56);}
+  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
+
+  .tooltip{
+    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
+    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:250px;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip .t-em{color:#ffd7a8;}
+
+  /* ---------- interactive toy chrome ---------- */
+  .toy{
+    border:1px solid var(--line-12); border-radius:10px; background:var(--chart-surface);
+    padding:0; margin:28px 0; overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  }
+  .toy-head{
+    padding:12px 18px; border-bottom:1px solid var(--line-08); background:#fff;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .toy-title{font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56);}
+  .toy-body{padding:20px 18px;}
+  .toy-foot{
+    padding:12px 18px; border-top:1px solid var(--line-08); background:#fff;
+    font-size:.84rem; color:var(--ink-72);
+  }
+
+  .seg{display:inline-flex; border:1px solid var(--line-12); border-radius:8px; overflow:hidden; background:#fff; flex-wrap:wrap;}
+  .seg button{
+    font-family:inherit; font-size:.85rem; font-weight:500; padding:7px 14px; border:none;
+    background:#fff; color:var(--ink-72); cursor:pointer; border-right:1px solid var(--line-08);
+    transition:background .12s ease, color .12s ease;
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button:hover{background:var(--bg-tint);}
+  .seg button[aria-pressed="true"]{background:var(--focus-purple-tint); color:var(--focus-purple); font-weight:600;}
+  .seg button:focus-visible{outline:2px solid var(--focus-green-ring); outline-offset:-2px;}
+
+  .switch-list{display:grid; gap:2px;}
+  .switch{
+    display:flex; align-items:flex-start; gap:12px; padding:10px 12px; border-radius:8px;
+    cursor:pointer; border:1px solid transparent; transition:background .12s ease;
+  }
+  .switch:hover{background:var(--bg-tint);}
+  .switch input{position:absolute; opacity:0; width:0; height:0;}
+  .switch .track{
+    flex:none; width:38px; height:21px; border-radius:999px; background:rgba(0,0,0,.16);
+    position:relative; transition:background .15s ease; margin-top:2px;
+  }
+  .switch .track::after{
+    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s ease;
+  }
+  .switch input:checked + .track{background:var(--focus-purple);}
+  .switch input:checked + .track::after{transform:translateX(17px);}
+  .switch input:focus-visible + .track{outline:2px solid var(--focus-green-ring); outline-offset:2px;}
+  .switch .sw-label{font-size:.9rem; line-height:1.4;}
+  .switch .sw-label .sw-id{font-family:"IBM Plex Mono", monospace; font-size:.84rem; font-weight:500;}
+  .switch .sw-label .sw-desc{display:block; color:var(--ink-56); font-size:.82rem; margin-top:1px;}
+
+  .slider-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
+  .slider-row label{font-size:.88rem; font-weight:500; min-width:190px;}
+  .slider-row input[type=range]{
+    flex:1; min-width:160px; accent-color:var(--focus-purple); height:4px;
+  }
+  .slider-row .val{
+    font-family:"IBM Plex Mono", monospace; font-size:.88rem; font-weight:600;
+    min-width:72px; text-align:right; color:var(--focus-purple);
+  }
+
+  .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;}
+  .kpi{
+    flex:1 1 150px; border:1px solid var(--line-12); border-radius:8px; padding:12px 14px; background:#fff;
+  }
+  .kpi .kpi-label{font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-56); margin-bottom:4px;}
+  .kpi .kpi-val{font-family:"IBM Plex Mono", monospace; font-size:1.28rem; font-weight:600; line-height:1.2;}
+  .kpi .kpi-sub{font-size:.78rem; color:var(--ink-56); margin-top:3px;}
+  .kpi.accent .kpi-val{color:var(--focus-purple);}
+  .kpi.good .kpi-val{color:#14795f;}
+  .kpi.bad .kpi-val{color:#c14a1c;}
+
+  .pill-list{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0;}
+  .pill{
+    font-size:.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line-12);
+    background:#fff; color:var(--ink-72); font-family:"IBM Plex Mono", monospace;
+  }
+  .pill.on{background:var(--focus-purple-tint); border-color:var(--focus-purple); color:var(--focus-purple); font-weight:600;}
+  .pill.off{opacity:.4; text-decoration:line-through;}
+  .pill.new{background:rgba(31,163,130,.1); border-color:var(--focus-green); color:#14795f; font-weight:600;}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0;}
+  .panel{
+    border:1px solid var(--line-12); border-radius:8px; background:#fff; padding:16px 18px;
+  }
+  .panel h4{margin:0 0 .5em; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); font-weight:600;}
+  .panel.bad{border-top:3px solid #eb6834;}
+  .panel.good{border-top:3px solid var(--focus-green);}
+
+  .steps{counter-reset:step; margin:20px 0; padding:0; list-style:none;}
+  .steps li{
+    counter-increment:step; position:relative; padding-left:40px; margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step); position:absolute; left:0; top:1px;
+    width:26px; height:26px; border-radius:50%; background:var(--focus-purple-tint);
+    color:var(--focus-purple); font-weight:700; font-size:.82rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+
+  footer.doc-footer{padding:30px 0 0; font-size:.84rem; color:var(--ink-56); border-top:1px solid var(--line-08);}
+  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
+  footer.doc-footer .attn{color:var(--ink-72);}
+  footer.doc-footer .draft-note{
+    border-left:3px solid var(--focus-purple); padding:2px 0 2px 14px; margin-bottom:16px; color:var(--ink-72);
+  }
+
+  @media (max-width: 1023px){
+    .two-col{grid-template-columns:1fr;}
+  }
+  @media (max-width: 767px){
+    html{font-size:12px;}
+    table{font-size:1rem;}
+    .slider-row label{min-width:100%;}
+    /* prose tables scroll rather than pushing the page wide */
+    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
+    .seg{max-width:100%;}
+    .seg button{padding:7px 10px;}
+  }
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+
+<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.4 <span class="sep">/</span> Contract Commitment</p>
+<h1 class="doc-title">From thirteen columns to thirty</h1>
+<p class="doc-lede">v1.3 could tell you a commitment existed and what it cost. v1.4 tells you how it burns down, how you paid for it, how good the rate is, and whether it is still live &mdash; which is when the dataset starts answering real questions.</p>
+<div class="status-strip"><span class="status-chip live">Ratified · FOCUS v1.4</span><span class="status-chip ">13 → 30 columns</span><span class="status-chip ">Reference · Conditional</span><span class="status-chip ">17 new in 1.4</span></div>
+<hr class="doc-rule">
+
+
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The problem</div>
+    <h2>v1.3 told you a commitment existed. It could not tell you how it behaves.</h2>
+
+    <p>The Contract Commitment dataset arrived in FOCUS v1.3 with thirteen columns: an identifier, a
+    provider-assigned type name, a description, a start and end date, and a cost or quantity. Enough to say
+    <em>this commitment exists and is worth this much</em>.</p>
+
+    <p>Not enough to answer the questions anyone actually asks about a commitment. Is unused capacity
+    recoverable or gone? What did we pay upfront versus what do we still owe? Is this thing live right now?
+    How good is the rate, really?</p>
+
+    <p>v1.4 adds seventeen columns and answers all four. The dataset went from 13 to 30.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">Thirteen columns, then thirty</span>
+        <div class="seg" id="v-seg">
+          <button data-seg="v13">v1.3 &mdash; 13 columns</button>
+          <button data-seg="v14">v1.4 &mdash; 30 columns</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <div class="pill-list" id="v-pills" style="margin:0 0 18px;"></div>
+        <div id="v-q"></div>
+      </div>
+      <div class="toy-foot" id="v-foot"></div>
+    </div>
+  </div>
+</section>
+
+<section id="model">
+  <div class="wrap">
+    <div class="eyebrow">The big one</div>
+    <h2>Continuous or Discontinuous &mdash; is unused capacity gone?</h2>
+
+    <p>If you read one thing about the v1.4 expansion, read this. Two columns,
+    <code class="font-mono">ContractCommitmentModel</code> and
+    <code class="font-mono">ContractCommitmentFulfillmentInterval</code>, determine whether an hour of
+    unused commitment is <em>waste</em> or merely <em>timing</em>. Those are completely different findings
+    and v1.3 could not distinguish them.</p>
+
+    <table>
+      <caption><code class="font-mono">ContractCommitmentModel</code>, verbatim &sect;3.3.14.2</caption>
+      <thead><tr><th style="width:20%">Value</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">Continuous</td>
+            <td><em>&ldquo;A flat, constant 'floor' of commitment (e.g., RIs, Savings Plans). Coverage is
+            applied at a fixed rate per Contract Commitment Fulfillment Interval (usually hourly), and
+            benefits are not carried over to subsequent intervals.&rdquo;</em></td></tr>
+        <tr><td class="mono">Discontinuous</td>
+            <td><em>&ldquo;A flexible, aggregate commitment (e.g., Enterprise Agreements, SaaS Minimum
+            Spend). Coverage is measured over a broad window or against a total monetary value.&rdquo;</em></td></tr>
+      </tbody>
+    </table>
+
+    <p>The clause that does the work is <em>&ldquo;benefits are not carried over to subsequent
+    intervals.&rdquo;</em> On a Continuous commitment an unused hour is unrecoverable &mdash; you paid for it,
+    it expired, that is real waste worth alerting on. On a Discontinuous commitment underuse in one hour is
+    meaningless; only the burn rate against the total matters.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">Same underuse, two verdicts</span>
+        <div class="seg" id="m-seg">
+          <button data-seg="Continuous">Continuous · hourly</button>
+          <button data-seg="Discontinuous">Discontinuous · full period</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <div class="slider-row">
+          <label for="m-use">Utilisation this interval</label>
+          <input type="range" id="m-use" min="20" max="100" step="1" value="72">
+          <span class="val" id="m-use-v"></span>
+        </div>
+        <div class="diagram" id="m-bar" style="margin:6px 0 0;"></div>
+        <div class="kpi-row" id="m-kpi" style="margin-top:18px;"></div>
+      </div>
+      <div class="toy-foot" id="m-foot"></div>
+    </div>
+
+    <p>The fulfillment interval tells you the window that resets: Hourly, Daily, Weekly, Monthly, Quarterly,
+    Semi-Annual, Annual, <strong>Full Period</strong> (<em>&ldquo;The full duration of the contract
+    commitment, with no internal resets&rdquo;</em>), Transactional (<em>&ldquo;No time-based reset; based
+    purely on event volume or credit consumption&rdquo;</em>), or Custom. The spec ties the two together:
+    <em>&ldquo;ContractCommitmentModel MUST be 'Discontinuous' when ContractCommitmentFulfillmentInterval is
+    'Full Period'.&rdquo;</em></p>
+  </div>
+</section>
+
+<section id="cash">
+  <div class="wrap">
+    <div class="eyebrow">The money</div>
+    <h2>Cash out versus obligation owed</h2>
+
+    <p>Three v1.4 columns separate what you have already paid from what you still owe. For anyone doing
+    cash-flow forecasting or amortization, this is the block that matters.</p>
+
+    <table>
+      <caption><code class="font-mono">ContractCommitmentPaymentModel</code>, verbatim &sect;3.3.17.2</caption>
+      <thead><tr><th style="width:22%">Value</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">No Upfront</td>
+            <td><em>&ldquo;The obligation is settled entirely through deferred payment(s) (typically multiple
+            recurring charges) with no initial payment.&rdquo;</em></td></tr>
+        <tr><td class="mono">Partial Upfront</td>
+            <td><em>&ldquo;The obligation is settled through a combination of an initial payment and deferred
+            payment(s).&rdquo;</em></td></tr>
+        <tr><td class="mono">All Upfront</td>
+            <td><em>&ldquo;The total obligation is settled via a single payment at the start of the
+            duration.&rdquo;</em></td></tr>
+      </tbody>
+    </table>
+
+    <p><code class="font-mono">ContractCommitmentPaymentUpfrontPercentage</code> then pins the exact split,
+    and the spec locks it to the model with three hard rules: it
+    <em>&ldquo;MUST be 1.0 when ContractCommitmentPaymentModel is 'All Upfront'&rdquo;</em>,
+    <em>&ldquo;MUST be 0.0 when&hellip;'No Upfront'&rdquo;</em>, and
+    <em>&ldquo;MUST be greater than 0.0 and less than 1.0 when&hellip;'Partial Upfront'&rdquo;</em>. The
+    column is Conditional &mdash; required only when the provider actually offers partial-upfront terms.</p>
+
+    <p>Alongside it, <code class="font-mono">ContractCommitmentPaymentInterval</code> says how the deferred
+    balance is invoiced: One-Time, Monthly, Quarterly, Semi-Annual, Annual, or Custom. With a consistency
+    rule: <em>&ldquo;ContractCommitmentPaymentInterval MUST be 'One-Time' when
+    ContractCommitmentPaymentModel is 'All Upfront'.&rdquo;</em></p>
+  </div>
+</section>
+
+<section id="discount">
+  <div class="wrap">
+    <div class="eyebrow">The rate</div>
+    <h2>How good is the deal, as a single number</h2>
+
+    <p><code class="font-mono">ContractCommitmentDiscountPercentage</code> is Mandatory, nullable, and
+    constrained to 0.0&ndash;1.0. Its definition: <em>&ldquo;The effective percentage reduction applied to the
+    list price of resources or services covered by a contract commitment.&rdquo;</em></p>
+
+    <p>The spec gives the formula outright &mdash;
+    <strong>Discount Percentage = 1 &minus; (Contracted Unit Price / List Unit Price)</strong> &mdash; and
+    then makes a point that catches people out constantly.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">Stacked discounts do not add</span>
+      </div>
+      <div class="toy-body">
+        <div class="slider-row">
+          <label for="d-a">Commitment discount</label>
+          <input type="range" id="d-a" min="0" max="60" step="1" value="20">
+          <span class="val" id="d-a-v"></span>
+        </div>
+        <div class="slider-row">
+          <label for="d-b">Negotiated discount on top</label>
+          <input type="range" id="d-b" min="0" max="60" step="1" value="10">
+          <span class="val" id="d-b-v"></span>
+        </div>
+        <div class="kpi-row" id="d-kpi" style="margin-top:6px;"></div>
+        <div class="diagram" id="d-bar" style="margin:20px 0 0;"></div>
+      </div>
+      <div class="toy-foot" id="d-foot"></div>
+    </div>
+
+    <div class="callout rules">
+      <p>The spec's own worked example: a 20% commitment discount plus a 10% negotiated discount is
+      <strong>1 &minus; (0.8 &times; 0.9) = 28%</strong>, not 30%. And the column
+      <em>&ldquo;SHOULD represent the net effective discount when multiple contractual layers are applicable
+      (e.g., a negotiated discount on top of a standard commitment).&rdquo;</em> One number, already
+      composed.</p>
+    </div>
+
+    <p>Two nullability rules make it safe to aggregate: it <em>&ldquo;MUST NOT be null when
+    ContractCommitmentBenefitCategory is 'Discount'&rdquo;</em> and <em>&ldquo;MUST be null when
+    ContractCommitmentBenefitCategory is 'Availability'&rdquo;</em>. A capacity reservation has no discount
+    percentage, correctly &mdash; it buys you certainty, not a lower rate.</p>
+
+    <div class="callout warn">
+      <p><strong>One row, one tier.</strong> For tiered contracts the column <em>&ldquo;MUST correspond to
+      only one pricing tier per Contract Commitment row.&rdquo;</em> So a tiered agreement appears as several
+      rows, and averaging the percentage across them is meaningless. Weight by the tier's cost, or report
+      per tier.</p>
+    </div>
+  </div>
+</section>
+
+<section id="lifecycle">
+  <div class="wrap">
+    <div class="eyebrow">The state</div>
+    <h2>Seven lifecycle states, and the one that fixes double-counting</h2>
+
+    <p><code class="font-mono">ContractCommitmentLifecycleStatus</code> replaces the guesswork of inferring
+    liveness from dates.</p>
+
+    <table>
+      <caption><code class="font-mono">ContractCommitmentLifecycleStatus</code>, verbatim &sect;3.3.13.2</caption>
+      <thead><tr><th style="width:18%">Value</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">Proposed</td><td><em>&ldquo;The commitment is being negotiated or modeled; it has no legal or financial impact on current data.&rdquo;</em></td></tr>
+        <tr><td class="mono">Pending</td><td><em>&ldquo;The commitment is finalized or signed, but the effective start date is in the future.&rdquo;</em></td></tr>
+        <tr><td class="mono">Active</td><td><em>&ldquo;The commitment is currently in effect, and it has remaining value.&rdquo;</em></td></tr>
+        <tr><td class="mono">Exhausted</td><td><em>&ldquo;The commitment is currently in effect, but its value has been fully consumed.&rdquo;</em></td></tr>
+        <tr><td class="mono">Expired</td><td><em>&ldquo;The commitment is no longer active because it reached its scheduled end date.&rdquo;</em></td></tr>
+        <tr><td class="mono">Canceled</td><td><em>&ldquo;The commitment is no longer active because it was terminated by either party prior to its scheduled end date.&rdquo;</em></td></tr>
+        <tr><td class="mono">Superseded</td><td><em>&ldquo;The commitment is no longer active because it was replaced by a newer version prior to its scheduled end date.&rdquo;</em></td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout good">
+      <p><strong>Superseded is the quietly important one.</strong> The rule: <em>&ldquo;When a contract
+      commitment record is modified in a way that requires a new ContractCommitmentID,
+      ContractCommitmentLifecycleStatus for the previous record MUST be 'Superseded'.&rdquo;</em></p>
+      <p style="margin-top:.7em;">Exchange a reservation mid-term and you get two records. Without this
+      status they look like two commitments and every portfolio total is inflated. With it, the chain is
+      traceable and <code class="font-mono">WHERE LifecycleStatus &lt;&gt; 'Superseded'</code> gives you the
+      real position. Note also the distinction between <strong>Active</strong> and
+      <strong>Exhausted</strong> &mdash; both are "currently in effect", but only one has money left.</p>
+    </div>
+  </div>
+</section>
+
+<section id="join">
+  <div class="wrap">
+    <div class="eyebrow">The join</div>
+    <h2>ContractApplied, and why it is an array</h2>
+
+    <p>The link to Cost and Usage runs through a JSON column, not a plain foreign key. The spec:
+    <em>&ldquo;In the Contract Commitment dataset, Contract Commitment ID is a column. In the Cost and Usage
+    dataset, Contract Commitment ID is a property within a JSON object array provided in Contract Applied
+    column.&rdquo;</em></p>
+
+    <p>An array, because one charge can draw down more than one commitment. Each element carries not just the
+    identifiers but <em>how much</em> of the charge that commitment absorbed:</p>
+
+    <pre class="jsonblock">{<span class="k">"Elements"</span>: [
+  {<span class="k">"ContractId"</span>: <span class="v-str">"ctr-4471"</span>,
+   <span class="k">"ContractCommitmentId"</span>: <span class="v-str">"cc-88120"</span>,
+   <span class="k">"ContractCommitmentAppliedCost"</span>: <span class="v-num">412.50</span>},
+  {<span class="k">"ContractId"</span>: <span class="v-str">"ctr-4471"</span>,
+   <span class="k">"ContractCommitmentId"</span>: <span class="v-str">"cc-88144"</span>,
+   <span class="k">"ContractCommitmentAppliedQuantity"</span>: <span class="v-num">120</span>,
+   <span class="k">"ContractCommitmentAppliedUnit"</span>: <span class="v-str">"Hours"</span>}
+]}</pre>
+
+    <p>The applied amount is conditional in an either/or shape:
+    <code class="font-mono">ContractCommitmentAppliedCost</code> <em>&ldquo;Must be present if Quantity and
+    Unit are not provided&rdquo;</em>, and <code class="font-mono">ContractCommitmentAppliedQuantity</code>
+    <em>&ldquo;Must be present if Cost is not provided&rdquo;</em>, with the unit required alongside the
+    quantity. Spend commitments draw down in money; usage commitments draw down in hours or requests.</p>
+
+    <div class="callout warn">
+      <p><strong>Unnest before you join.</strong> Because it is an array, a naive join fans out or silently
+      drops rows. The spec's own example query unnests first, then joins on
+      <code class="font-mono">ContractCommitmentId</code>. Any coverage calculation that treats
+      <code class="font-mono">ContractApplied</code> as a scalar is wrong for exactly the multi-commitment
+      charges you most want to understand.</p>
+    </div>
+  </div>
+</section>
+
+<section id="gap">
+  <div class="wrap">
+    <div class="eyebrow">Worth flagging</div>
+    <h2>A documentation gap in the ratified text</h2>
+
+    <div class="callout warn">
+      <p>&sect;2.6, the supported-feature entry for Contract Commitments, still lists only the
+      <strong>thirteen v1.3-era columns</strong> under Supporting Columns. The seventeen columns added in
+      v1.4 do not appear there, although they are fully specified in &sect;3.3.</p>
+      <p style="margin-top:.7em;">If you generate tooling, checklists or conformance material from &sect;2
+      rather than &sect;3, you will silently miss more than half the dataset. Whether this is intentional is
+      not stated in the spec. Read &sect;3.3 for the column list.</p>
+    </div>
+
+    <p>Two other v1.4 additions worth noting in passing.
+    <code class="font-mono">ContractCommitmentApplicability</code> is a JSON column encoding <em>what the
+    commitment covers</em> as machine-readable inclusion and exclusion rules, with a closed operator set
+    (<span class="font-mono">In, NotIn, StartsWith, NotStartsWith, Contains, NotContains, EndsWith, Exists,
+    DoesNotExist</span>). That turns "what does this cover?" from a description string into something you can
+    evaluate. And <code class="font-mono">ContractCommitmentOfferCategory</code> &mdash; Public or Negotiated
+    &mdash; lets you benchmark negotiated terms against the rate card, and doubles as a masking flag for
+    anything under NDA.</p>
+  </div>
+</section>
+
+
+<footer class="doc-footer">
+  <div class="wrap">
+
+    <p class="attn">The Contract Commitment dataset arrived in <strong>FOCUS v1.3</strong> (5 December 2025)
+    with 13 columns and expanded to 30 in <strong>v1.4</strong> (ratified 4 June 2026). It is a Reference
+    dataset at Conditional feature level, required when the service provider supports contract commitments.
+    Every column id, feature level, allowed value and quoted requirement on this page is read from the
+    ratified specification. Figures in the widgets are illustrative.</p>
+    <p>Source: <a href="https://focus.finops.org/focus-specification/v1-4/" target="_blank" rel="noopener">FOCUS Specification v1.4</a>,
+    &sect;2.6 (Contract Commitments), &sect;3.1.32 (Contract Applied), &sect;3.3 (Contract Commitment dataset).
+    Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under CC BY 4.0.</p>
+
+  </div>
+</footer>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+
+/* ---- tiny helpers shared by every FOCUS explainer ---- */
+var NS='http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){
+  var isSvg = ['svg','g','rect','text','line','path','circle','polygon','polyline','tspan','defs','marker','ellipse'].indexOf(tag)>-1;
+  var n = isSvg ? document.createElementNS(NS, tag) : document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==='text'){ n.textContent = attrs[k]; }
+    else if(k==='html'){ n.innerHTML = attrs[k]; }
+    else { n.setAttribute(k, attrs[k]); }
+  }
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function money(n, dp){ dp = (dp===undefined)?2:dp;
+  return '$' + n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+function num(n, dp){ dp = (dp===undefined)?0:dp;
+  return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+
+var TIP = document.getElementById('tooltip');
+function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('show'); tipMove(evt); }
+function tipMove(evt){
+  if(!TIP) return;
+  var x = (evt.clientX!==undefined) ? evt.clientX : 0, y = (evt.clientY!==undefined) ? evt.clientY : 0;
+  if(evt.type==='focus' && evt.target.getBoundingClientRect){
+    var r = evt.target.getBoundingClientRect(); x = r.left + r.width/2; y = r.top;
+  }
+  var w = TIP.offsetWidth, h = TIP.offsetHeight;
+  var left = Math.min(Math.max(8, x + 14), window.innerWidth - w - 8);
+  var top  = Math.max(8, y - h - 12);
+  TIP.style.left = left+'px'; TIP.style.top = top+'px';
+}
+function tipOff(){ if(TIP) TIP.classList.remove('show'); }
+function bindTip(node, htmlFn){
+  node.addEventListener('mouseenter', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('mousemove', tipMove);
+  node.addEventListener('mouseleave', tipOff);
+  node.addEventListener('focus', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('blur', tipOff);
+  if(!node.hasAttribute('tabindex')) node.setAttribute('tabindex','0');
+}
+/* segmented control: container with [data-seg] buttons */
+function segment(container, onChange){
+  var btns = container.querySelectorAll('button');
+  function set(v){
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed', btns[i].dataset.seg===v ? 'true':'false'); }
+    onChange(v);
+  }
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click', function(){ set(b.dataset.seg); }); })(btns[i]);
+  }
+  set(container.querySelector('button').dataset.seg);
+  return set;
+}
+
+
+/* ---------------- 13 -> 30 ---------------- */
+var V13=['BillingCurrency','ContractCommitmentCategory','ContractCommitmentCost','ContractCommitmentDescription',
+  'ContractCommitmentId','ContractCommitmentPeriodEnd','ContractCommitmentPeriodStart','ContractCommitmentQuantity',
+  'ContractCommitmentType','ContractCommitmentUnit','ContractId','ContractPeriodEnd','ContractPeriodStart'];
+var NEW14=['ContractCommitmentApplicability','ContractCommitmentBenefitCategory','ContractCommitmentCreated',
+  'ContractCommitmentDiscountPercentage','ContractCommitmentDurationType','ContractCommitmentFulfillmentInterval',
+  'ContractCommitmentLastUpdated','ContractCommitmentLifecycleStatus','ContractCommitmentModel',
+  'ContractCommitmentOfferCategory','ContractCommitmentPaymentInterval','ContractCommitmentPaymentModel',
+  'ContractCommitmentPaymentUpfrontPercentage','InvoiceIssuerName','PricingCurrency',
+  'PricingCurrencyContractCommitmentCost','ServiceProviderName'];
+var QUESTIONS=[
+  {q:'Does this commitment exist, and what is it worth?', v13:true},
+  {q:'When does it start and end?', v13:true},
+  {q:'Is unused capacity recoverable, or gone forever?', v13:false},
+  {q:'What did we pay upfront versus still owe?', v13:false},
+  {q:'How good is the rate, as a percentage off list?', v13:false},
+  {q:'Is this live right now, or superseded by a newer version?', v13:false},
+  {q:'What exactly does it cover?', v13:false},
+  {q:'Did procurement beat the public rate card?', v13:false},
+  {q:'Has this record changed since my last load?', v13:false}
+];
+(function(){
+  var pills=document.getElementById('v-pills'), q=document.getElementById('v-q'), foot=document.getElementById('v-foot');
+  segment(document.getElementById('v-seg'), function(v){
+    pills.innerHTML='';
+    V13.forEach(function(c){ el('span',{class:'pill',text:c},pills); });
+    if(v==='v14') NEW14.forEach(function(c){ el('span',{class:'pill new',text:c},pills); });
+    q.innerHTML='';
+    var yes=0;
+    QUESTIONS.forEach(function(item){
+      var ok = (v==='v14') ? true : item.v13;
+      if(ok) yes++;
+      var row=el('div',{},q);
+      row.style.cssText='display:flex;gap:12px;align-items:flex-start;padding:8px 4px;border-bottom:1px solid var(--line-08);';
+      var m=el('span',{},row);
+      m.style.cssText='flex:none;width:20px;text-align:center;font-weight:700;'+
+        (ok?'color:var(--focus-green);':'color:rgba(0,0,0,.25);');
+      m.textContent=ok?'✓':'✕';
+      var t=el('span',{text:item.q},row);
+      t.style.cssText='font-size:.94rem;'+(ok?'':'color:var(--ink-56);');
+    });
+    foot.innerHTML = v==='v13'
+      ? '<strong>'+yes+' of '+QUESTIONS.length+'</strong> answerable. v1.3 established that commitments are '+
+        'first-class objects worth their own dataset — a real advance — but described them only as amounts with dates.'
+      : '<strong>'+yes+' of '+QUESTIONS.length+'</strong> answerable. The seventeen green columns are the '+
+        'commercial and behavioural semantics: how it burns down, how it was paid for, how good it is, and whether it is still live.';
+  });
+})();
+
+/* ---------------- continuous vs discontinuous ---------------- */
+(function(){
+  var st={model:'Continuous', use:72};
+  var bar=document.getElementById('m-bar'), kpi=document.getElementById('m-kpi'), foot=document.getElementById('m-foot');
+  var uEl=document.getElementById('m-use'), uV=document.getElementById('m-use-v');
+  var COMMIT=1000; /* $ per interval, illustrative */
+
+  function render(){
+    var used=COMMIT*st.use/100, idle=COMMIT-used;
+    var cont = st.model==='Continuous';
+
+    bar.innerHTML='';
+    var W=900,H=118;
+    var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Commitment utilisation for one interval'},bar);
+    var x0=150, w=W-x0-40;
+    var lab=el('text',{x:x0-12,y:38,'text-anchor':'end','font-size':12.5,fill:'var(--ink-72)'},svg);
+    lab.textContent='This interval';
+    el('rect',{x:x0,y:16,width:w,height:34,rx:5,fill:'rgba(0,0,0,.05)'},svg);
+    var uw=w*st.use/100;
+    el('rect',{x:x0,y:16,width:uw,height:34,rx:5,fill:'var(--series-c)'},svg);
+    if(w-uw>4){
+      el('rect',{x:x0+uw,y:16,width:w-uw,height:34,
+        fill: cont ? 'rgba(235,104,52,.35)' : 'rgba(0,0,0,.06)'},svg);
+    }
+    var ut=el('text',{x:x0+10,y:38,'font-size':12.5,'font-weight':700,fill:'#fff'},svg);
+    ut.textContent='used '+money(used,0);
+    if(w-uw>110){
+      var it=el('text',{x:x0+uw+10,y:38,'font-size':12.5,'font-weight':700,
+        fill: cont?'#c14a1c':'var(--ink-56)'},svg);
+      it.textContent = (cont?'lost ':'unused ')+money(idle,0);
+    }
+    var note=el('text',{x:x0,y:76,'font-size':11.5,fill:'var(--ink-56)'},svg);
+    note.textContent = cont
+      ? 'Fulfillment interval: Hourly. Benefits do not carry over — this interval closes and the unused portion is gone.'
+      : 'Fulfillment interval: Full Period. Nothing resets — underuse now is offset by heavier use later.';
+    var note2=el('text',{x:x0,y:96,'font-size':11.5,fill:'var(--ink-56)'},svg);
+    note2.textContent = cont
+      ? 'Annualised at this rate: ' + money(idle*24*365,0) + ' of unrecoverable waste.'
+      : 'Only the burn rate against the total commitment is meaningful.';
+
+    kpi.innerHTML=
+      '<div class="kpi"><div class="kpi-label">Committed</div><div class="kpi-val">'+money(COMMIT,0)+
+        '</div><div class="kpi-sub">per interval</div></div>'+
+      '<div class="kpi good"><div class="kpi-label">Used</div><div class="kpi-val">'+money(used,0)+
+        '</div><div class="kpi-sub">'+st.use+'%</div></div>'+
+      '<div class="kpi '+(cont?'bad':'')+'"><div class="kpi-label">'+(cont?'Waste':'Not yet used')+
+        '</div><div class="kpi-val">'+money(idle,0)+'</div><div class="kpi-sub">'+
+        (cont?'unrecoverable':'recoverable later')+'</div></div>'+
+      '<div class="kpi accent"><div class="kpi-label">Verdict</div><div class="kpi-val" style="font-size:1.05rem;">'+
+        (cont ? (st.use<90?'Act':'Healthy') : 'Watch burn') +
+        '</div><div class="kpi-sub">'+(cont?'per-interval alert':'period-level metric')+'</div></div>';
+
+    foot.innerHTML = cont
+      ? '<strong>Continuous.</strong> Every idle hour is money already spent and never recovered, so '+
+        'per-interval utilisation is a legitimate alert. This is the model behind reservations and savings plans.'
+      : '<strong>Discontinuous.</strong> Per-interval utilisation is <em>meaningless</em> here — alerting on it '+
+        'produces pure noise. The real question is whether cumulative spend will reach the commitment before '+
+        'the period ends. Same underuse, opposite response.';
+  }
+  function sync(){ uV.textContent=st.use+'%'; render(); }
+  uEl.addEventListener('input',function(){ st.use=+uEl.value; sync(); });
+  segment(document.getElementById('m-seg'), function(v){ st.model=v; sync(); });
+})();
+
+/* ---------------- stacked discounts ---------------- */
+(function(){
+  var st={a:20,b:10};
+  var kpi=document.getElementById('d-kpi'), bar=document.getElementById('d-bar'), foot=document.getElementById('d-foot');
+  var aEl=document.getElementById('d-a'), aV=document.getElementById('d-a-v');
+  var bEl=document.getElementById('d-b'), bV=document.getElementById('d-b-v');
+
+  function render(){
+    var a=st.a/100, b=st.b/100;
+    var real = 1-((1-a)*(1-b));
+    var naive = a+b;
+    var LIST=100;
+    kpi.innerHTML=
+      '<div class="kpi bad"><div class="kpi-label">Naive sum</div><div class="kpi-val">'+(naive*100).toFixed(1)+
+        '%</div><div class="kpi-sub">'+st.a+'% + '+st.b+'% — wrong</div></div>'+
+      '<div class="kpi good"><div class="kpi-label">Actual discount</div><div class="kpi-val">'+(real*100).toFixed(1)+
+        '%</div><div class="kpi-sub">1 − ('+(1-a).toFixed(2)+' × '+(1-b).toFixed(2)+')</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Overstated by</div><div class="kpi-val">'+
+        ((naive-real)*100).toFixed(1)+'pp</div><div class="kpi-sub">percentage points</div></div>'+
+      '<div class="kpi accent"><div class="kpi-label">Price of a $100 unit</div><div class="kpi-val">'+
+        money(LIST*(1-real))+'</div><div class="kpi-sub">not '+money(LIST*(1-naive))+'</div></div>';
+
+    bar.innerHTML='';
+    var W=900,H=112;
+    var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Naive versus actual stacked discount'},bar);
+    var x0=140, w=W-x0-120;
+    function row(y,label,val,color){
+      var t=el('text',{x:x0-12,y:y+18,'text-anchor':'end','font-size':12.5,fill:'var(--ink-72)'},svg);
+      t.textContent=label;
+      el('rect',{x:x0,y:y,width:w,height:26,rx:4,fill:'rgba(0,0,0,.05)'},svg);
+      el('rect',{x:x0,y:y,width:Math.max(2,w*Math.min(val,1)),height:26,rx:4,fill:color},svg);
+      var v=el('text',{x:x0+w+10,y:y+18,'font-size':12.5,'font-weight':600,fill:color},svg);
+      v.textContent=(val*100).toFixed(1)+'%';
+    }
+    row(10,'Naive sum',Math.min(naive,1),'var(--series-b)');
+    row(52,'Actual',real,'var(--series-c)');
+    if(naive>real){
+      var g=el('text',{x:x0,y:100,'font-size':11.5,fill:'var(--ink-56)','font-style':'italic'},svg);
+      g.textContent='The gap is the second discount applied to money the first one already removed.';
+    }
+    foot.innerHTML='The second discount applies to the <em>already-discounted</em> price, not the list price. '+
+      'FOCUS wants the composed figure: <em>"SHOULD represent the net effective discount when multiple '+
+      'contractual layers are applicable."</em> Adding the layers overstates the benefit by '+
+      ((naive-real)*100).toFixed(1)+' percentage points here.';
+  }
+  function sync(){ aV.textContent=st.a+'%'; bV.textContent=st.b+'%'; render(); }
+  aEl.addEventListener('input',function(){ st.a=+aEl.value; sync(); });
+  bEl.addEventListener('input',function(){ st.b=+bEl.value; sync(); });
+  sync();
+})();
+
+})();
+</script>
+</body>
+</html>

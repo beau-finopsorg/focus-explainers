@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Commitment coverage and waste — FOCUS 1.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --focus-purple:#bd3bfd;
+    --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --focus-green-ring:#009e76;
+    --focus-dark:#2B3F50;
+    --ink-92: rgba(0,0,0,.92);
+    --ink-72: rgba(0,0,0,.72);
+    --ink-56: rgba(0,0,0,.56);
+    --line-08: rgba(0,0,0,.08);
+    --line-12: rgba(0,0,0,.12);
+    --line-24: rgba(0,0,0,.24);
+    --bg-tint: rgba(0,0,0,.02);
+    --bg-panel:#f9fafa;
+    --bg-table-head:#f5f5f5;
+    --border-table:#e0e0e0;
+    --row-even:#f9f9f9;
+    --series-a:#2a78d6;
+    --series-b:#eb6834;
+    --series-c:#1baf7a;
+    --series-d:#8a5cd6;
+    --series-muted:#a9a79f;
+    --chart-surface:#fcfcfb;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:16px;}
+  body{
+    margin:0;
+    font-family:"IBM Plex Sans", sans-serif;
+    color:var(--ink-92);
+    background:#fff;
+    line-height:1.6;
+  }
+  .font-mono{font-family:"IBM Plex Mono", monospace;}
+  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
+  code{font-size:.9em;}
+
+  .site-content a{color:var(--focus-purple);}
+  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
+  h2{font-size:1.6rem; letter-spacing:-.01em;}
+  h3{font-size:1.1rem; margin-bottom:.4em;}
+  p{margin:0 0 1em;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+  section{padding:56px 0;}
+  section + section{border-top:1px solid var(--line-08);}
+  section[id]{scroll-margin-top:70px;}
+  h2,h3{scroll-margin-top:70px;}
+  .eyebrow{
+    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--focus-purple); margin-bottom:.6em;
+  }
+
+  /* ---------- doc header ---------- */
+  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
+  .doc-lede strong{color:var(--ink-92); font-weight:600;}
+  .doc-lede code{background:var(--focus-purple-tint); color:var(--focus-purple);
+    padding:1px 5px; border-radius:4px; font-size:.9em;}
+  .status-strip{
+    display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;
+  }
+  .status-chip{
+    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
+    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
+  }
+  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
+  .status-chip.draft{border-color:var(--focus-purple); color:#9b2fd6; background:var(--focus-purple-tint);}
+  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
+
+  /* ---------- generic components ---------- */
+  .callout{
+    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
+    padding:20px 24px; margin:20px 0;
+  }
+  .callout.rules{border-left:3px solid var(--focus-purple);}
+  .callout.warn{border-left:3px solid #eb6834;}
+  .callout.good{border-left:3px solid var(--focus-green);}
+  .callout ul{margin:0; padding-left:1.1em;}
+  .callout li{margin-bottom:.5em;}
+  .callout li:last-child{margin-bottom:0;}
+  .callout p:last-child{margin-bottom:0;}
+
+  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
+  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
+  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
+  thead th{background:var(--bg-table-head); font-weight:600;}
+  tbody tr:nth-child(even){background:var(--row-even);}
+  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
+
+  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
+  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
+  table.data-table th, table.data-table td{
+    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
+    border:1px solid var(--border-table); border-top:none; border-left:none;
+  }
+  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
+  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
+  table.data-table tr:last-child td{border-bottom:none;}
+  table.data-table tbody tr:nth-child(even){background:var(--row-even);}
+  .nullval{color:var(--ink-56); font-style:italic;}
+
+  .col-card{
+    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  }
+  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
+  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
+  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
+    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
+  }
+  .tag.grey{background:rgba(0,0,0,.05); color:var(--ink-56);}
+  .tag.green{background:rgba(31,163,130,.12); color:#14795f;}
+
+  pre.jsonblock{
+    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
+    white-space:pre;
+  }
+  .jsonblock .k{color:#8a3d99;}
+  .jsonblock .v-num{color:#0d6b3c;}
+  .jsonblock .v-str{color:#1c5cab;}
+  .jsonblock .cmt{color:var(--ink-56); font-style:italic;}
+  .jsonblock .hl{background:var(--focus-purple-tint); border-radius:3px; padding:1px 2px;}
+
+  /* ---------- diagrams ---------- */
+  .diagram{margin:28px 0;}
+  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
+  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
+
+  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
+  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
+  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
+  .legend-item .stat{color:var(--ink-56);}
+  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
+
+  .tooltip{
+    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
+    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:250px;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip .t-em{color:#ffd7a8;}
+
+  /* ---------- interactive toy chrome ---------- */
+  .toy{
+    border:1px solid var(--line-12); border-radius:10px; background:var(--chart-surface);
+    padding:0; margin:28px 0; overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  }
+  .toy-head{
+    padding:12px 18px; border-bottom:1px solid var(--line-08); background:#fff;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .toy-title{font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56);}
+  .toy-body{padding:20px 18px;}
+  .toy-foot{
+    padding:12px 18px; border-top:1px solid var(--line-08); background:#fff;
+    font-size:.84rem; color:var(--ink-72);
+  }
+
+  .seg{display:inline-flex; border:1px solid var(--line-12); border-radius:8px; overflow:hidden; background:#fff; flex-wrap:wrap;}
+  .seg button{
+    font-family:inherit; font-size:.85rem; font-weight:500; padding:7px 14px; border:none;
+    background:#fff; color:var(--ink-72); cursor:pointer; border-right:1px solid var(--line-08);
+    transition:background .12s ease, color .12s ease;
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button:hover{background:var(--bg-tint);}
+  .seg button[aria-pressed="true"]{background:var(--focus-purple-tint); color:var(--focus-purple); font-weight:600;}
+  .seg button:focus-visible{outline:2px solid var(--focus-green-ring); outline-offset:-2px;}
+
+  .switch-list{display:grid; gap:2px;}
+  .switch{
+    display:flex; align-items:flex-start; gap:12px; padding:10px 12px; border-radius:8px;
+    cursor:pointer; border:1px solid transparent; transition:background .12s ease;
+  }
+  .switch:hover{background:var(--bg-tint);}
+  .switch input{position:absolute; opacity:0; width:0; height:0;}
+  .switch .track{
+    flex:none; width:38px; height:21px; border-radius:999px; background:rgba(0,0,0,.16);
+    position:relative; transition:background .15s ease; margin-top:2px;
+  }
+  .switch .track::after{
+    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s ease;
+  }
+  .switch input:checked + .track{background:var(--focus-purple);}
+  .switch input:checked + .track::after{transform:translateX(17px);}
+  .switch input:focus-visible + .track{outline:2px solid var(--focus-green-ring); outline-offset:2px;}
+  .switch .sw-label{font-size:.9rem; line-height:1.4;}
+  .switch .sw-label .sw-id{font-family:"IBM Plex Mono", monospace; font-size:.84rem; font-weight:500;}
+  .switch .sw-label .sw-desc{display:block; color:var(--ink-56); font-size:.82rem; margin-top:1px;}
+
+  .slider-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
+  .slider-row label{font-size:.88rem; font-weight:500; min-width:190px;}
+  .slider-row input[type=range]{
+    flex:1; min-width:160px; accent-color:var(--focus-purple); height:4px;
+  }
+  .slider-row .val{
+    font-family:"IBM Plex Mono", monospace; font-size:.88rem; font-weight:600;
+    min-width:72px; text-align:right; color:var(--focus-purple);
+  }
+
+  .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;}
+  .kpi{
+    flex:1 1 150px; border:1px solid var(--line-12); border-radius:8px; padding:12px 14px; background:#fff;
+  }
+  .kpi .kpi-label{font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-56); margin-bottom:4px;}
+  .kpi .kpi-val{font-family:"IBM Plex Mono", monospace; font-size:1.28rem; font-weight:600; line-height:1.2;}
+  .kpi .kpi-sub{font-size:.78rem; color:var(--ink-56); margin-top:3px;}
+  .kpi.accent .kpi-val{color:var(--focus-purple);}
+  .kpi.good .kpi-val{color:#14795f;}
+  .kpi.bad .kpi-val{color:#c14a1c;}
+
+  .pill-list{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0;}
+  .pill{
+    font-size:.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line-12);
+    background:#fff; color:var(--ink-72); font-family:"IBM Plex Mono", monospace;
+  }
+  .pill.on{background:var(--focus-purple-tint); border-color:var(--focus-purple); color:var(--focus-purple); font-weight:600;}
+  .pill.off{opacity:.4; text-decoration:line-through;}
+  .pill.new{background:rgba(31,163,130,.1); border-color:var(--focus-green); color:#14795f; font-weight:600;}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0;}
+  .panel{
+    border:1px solid var(--line-12); border-radius:8px; background:#fff; padding:16px 18px;
+  }
+  .panel h4{margin:0 0 .5em; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); font-weight:600;}
+  .panel.bad{border-top:3px solid #eb6834;}
+  .panel.good{border-top:3px solid var(--focus-green);}
+
+  .steps{counter-reset:step; margin:20px 0; padding:0; list-style:none;}
+  .steps li{
+    counter-increment:step; position:relative; padding-left:40px; margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step); position:absolute; left:0; top:1px;
+    width:26px; height:26px; border-radius:50%; background:var(--focus-purple-tint);
+    color:var(--focus-purple); font-weight:700; font-size:.82rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+
+  footer.doc-footer{padding:30px 0 0; font-size:.84rem; color:var(--ink-56); border-top:1px solid var(--line-08);}
+  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
+  footer.doc-footer .attn{color:var(--ink-72);}
+  footer.doc-footer .draft-note{
+    border-left:3px solid var(--focus-purple); padding:2px 0 2px 14px; margin-bottom:16px; color:var(--ink-72);
+  }
+
+  @media (max-width: 1023px){
+    .two-col{grid-template-columns:1fr;}
+  }
+  @media (max-width: 767px){
+    html{font-size:12px;}
+    table{font-size:1rem;}
+    .slider-row label{min-width:100%;}
+    /* prose tables scroll rather than pushing the page wide */
+    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
+    .seg{max-width:100%;}
+    .seg button{padding:7px 10px;}
+  }
+#q-table{min-width:0;} #q-table th,#q-table td{padding:8px 11px; font-size:.75rem;}</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+
+<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.1 <span class="sep">/</span> Commitment quantity</p>
+<h1 class="doc-title">Measuring what you didn’t use</h1>
+<p class="doc-lede">v1.0 could tell you a commitment hour was wasted. v1.1 added the two columns that say <strong>how many</strong> &mdash; and a new kind of spec subsection warning you not to double-count them.</p>
+<div class="status-strip"><span class="status-chip live">Ratified · FOCUS v1.1</span><span class="status-chip ">4 new columns</span><span class="status-chip ">5 → 7 commitment columns</span><span class="status-chip ">No utilisation formula in spec</span></div>
+<hr class="doc-rule">
+
+
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The problem</div>
+    <h2>You could see the discount, but not how much of it you wasted</h2>
+
+    <p>FOCUS v1.0 already knew about commitment discounts. Five columns identified them, named them, typed
+    them, and flagged each charge as <code class="font-mono">Used</code> or
+    <code class="font-mono">Unused</code>.</p>
+
+    <p>What it could not tell you was <em>how much</em>. A row marked Unused said waste happened; nothing said
+    how many hours or dollars of it. Utilisation — the number every commitment conversation runs on — was not
+    computable from the data.</p>
+
+    <p>v1.1 adds two columns and the family becomes seven.</p>
+
+    <table>
+      <caption>The commitment discount columns after v1.1</caption>
+      <thead><tr><th style="width:34%">Column</th><th style="width:16%">Introduced</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">CommitmentDiscountId</td><td>1.0-preview</td><td>Which commitment</td></tr>
+        <tr><td class="mono">CommitmentDiscountName</td><td>1.0-preview</td><td>Its human name</td></tr>
+        <tr><td class="mono">CommitmentDiscountType</td><td>1.0-preview</td><td>The provider's product name for it</td></tr>
+        <tr><td class="mono">CommitmentDiscountCategory</td><td>1.0-preview</td><td>Spend or Usage</td></tr>
+        <tr><td class="mono">CommitmentDiscountStatus</td><td>1.0</td><td>Used or Unused</td></tr>
+        <tr><td class="mono">CommitmentDiscountQuantity</td><td><strong>1.1</strong></td><td><strong>How much</strong></td></tr>
+        <tr><td class="mono">CommitmentDiscountUnit</td><td><strong>1.1</strong></td><td><strong>How much of what</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="fourcases">
+  <div class="wrap">
+    <div class="eyebrow">The mechanic</div>
+    <h2>One column, four different meanings</h2>
+
+    <p><code class="font-mono">CommitmentDiscountQuantity</code> does not mean one thing. Its meaning is
+    determined by <code class="font-mono">ChargeCategory</code> and then by either
+    <code class="font-mono">ChargeFrequency</code> or <code class="font-mono">CommitmentDiscountStatus</code>.
+    The spec spells out four cases and then closes the door: <em>&ldquo;CommitmentDiscountQuantity MUST be
+    null in all other cases.&rdquo;</em></p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">What does the quantity mean on this row?</span>
+        <div class="seg" id="q-seg">
+          <button data-seg="p1">Purchase · One-Time</button>
+          <button data-seg="pr">Purchase · Recurring</button>
+          <button data-seg="uu">Usage · Used</button>
+          <button data-seg="un">Usage · Unused</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <div class="callout rules" id="q-rule" style="margin:0 0 16px;"></div>
+        <div class="table-scroll" style="margin:0;">
+          <table class="data-table" id="q-table">
+            <thead><tr>
+              <th>ChargeCategory</th><th>CommitmentDiscountStatus</th><th>CommitmentDiscountQuantity</th>
+              <th>CommitmentDiscountUnit</th><th>ConsumedQuantity</th><th>EffectiveCost</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="toy-foot" id="q-foot"></div>
+    </div>
+
+    <div class="callout warn">
+      <p><strong>Notice what happens to <code class="font-mono">ConsumedQuantity</code> on an Unused
+      row.</strong> v1.1 changed its requirement to add a carve-out. It now reads: MUST NOT be null and MUST
+      be a valid positive decimal value <em>&ldquo;if ChargeCategory is 'Usage', <strong>CommitmentDiscountStatus
+      is not 'Unused'</strong>, and ChargeClass is not 'Correction'&rdquo;</em>, and MUST be null in all other
+      cases.</p>
+      <p style="margin-top:.7em;">So an unused-commitment row has a commitment quantity and <em>no</em>
+      consumed quantity. Which is correct — nothing was consumed. But it means any query that assumes
+      <code class="font-mono">ConsumedQuantity</code> is populated on every Usage row will drop exactly the
+      rows that represent your waste.</p>
+    </div>
+
+    <p>v1.1 also gave <code class="font-mono">EffectiveCost</code> a new rule for this case:
+    <em>&ldquo;When CommitmentDiscountStatus is 'Unused', the EffectiveCost MUST be the total committed cost
+    consumed for the given charge period minus related usage charges.&rdquo;</em> The unused row carries the
+    money you paid for nothing.</p>
+  </div>
+</section>
+
+<section id="doublecount">
+  <div class="wrap">
+    <div class="eyebrow">The trap</div>
+    <h2>The spec added a whole new subsection type to warn you about this</h2>
+
+    <p>v1.1 introduced a subsection FOCUS had not used before: <strong>Usability Constraints</strong>. Its
+    first appearance is on this column, and it exists to stop you double-counting:</p>
+
+    <div class="callout rules">
+      <p><em>&ldquo;Aggregation: When aggregating Commitment Discount Quantity for commitment utilization
+      calculations, it's important to exclude commitment discount purchases (i.e. when ChargeCategory is
+      'Purchase') that are paid to cover future eligible charges. Otherwise, when accounting for all upfront
+      or accrued purchases, it's important to exclude commitment discount usage (i.e. when ChargeCategory is
+      'Usage'). This exclusion helps prevent double counting of these quantities in the
+      aggregation.&rdquo;</em></p>
+      <p style="margin-top:.7em; font-size:.86rem; color:var(--ink-56);">&mdash; FOCUS v1.1 &sect;2.19.4, Usability Constraints</p>
+    </div>
+
+    <p>Read it as a fork. You are either measuring <em>utilisation</em> (Usage rows only) or <em>what you
+    bought</em> (Purchase rows only). Summing both counts the same commitment twice.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">Utilisation, computed three ways</span>
+        <div class="seg" id="u-seg">
+          <button data-seg="usage">Usage rows only</button>
+          <button data-seg="purchase">Purchase rows only</button>
+          <button data-seg="all">Everything</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <div class="slider-row">
+          <label for="u-used">Hours actually consumed</label>
+          <input type="range" id="u-used" min="0" max="720" step="10" value="540">
+          <span class="val" id="u-used-v"></span>
+        </div>
+        <div class="kpi-row" id="u-kpi"></div>
+        <div class="diagram" id="u-bar" style="margin:20px 0 0;"></div>
+      </div>
+      <div class="toy-foot" id="u-foot"></div>
+    </div>
+
+    <div class="callout warn">
+      <p><strong>And here is the honest part.</strong> FOCUS v1.1 gives you no utilisation formula. There is
+      no normative definition of "commitment utilisation" anywhere in the specification. The Appendix ships
+      worked JSON examples labelled 100%, 0% and 75% utilisation, from which
+      <code class="font-mono">Used ÷ (Used + Unused)</code> is plainly the intended reading &mdash; but the
+      spec never writes it down, and the appendix is non-normative.</p>
+      <p style="margin-top:.7em;">So the columns make utilisation <em>computable</em>. They do not make it
+      <em>standard</em>. Two tools can both be conformant and report different utilisation numbers if they
+      draw the boundary differently. Ask any vendor how they compute it.</p>
+    </div>
+  </div>
+</section>
+
+<section id="unit">
+  <div class="wrap">
+    <div class="eyebrow">The unit</div>
+    <h2>One unit per commitment, enforced</h2>
+
+    <p><code class="font-mono">CommitmentDiscountUnit</code> is what makes the quantity meaningful, and it
+    carries a consistency rule strong enough to build on:</p>
+
+    <div class="callout rules">
+      <p><em>&ldquo;The CommitmentDiscountUnit MUST be the same across all rows where
+      CommitmentDiscountQuantity has the same CommitmentDiscountId.&rdquo;</em></p>
+    </div>
+
+    <p>So within one commitment you can add quantities without checking units. Across commitments you cannot.
+    A savings-plan-style commitment measured in dollars per hour and a reservation measured in instance-hours
+    are both legitimate, and summing them produces a number with no meaning.</p>
+
+    <p>Two more rules worth knowing:</p>
+    <ul>
+      <li><em>&ldquo;MAY be null if CommitmentDiscountId is not null and ChargeClass is
+      'Correction'&rdquo;</em> — corrections get an exemption.</li>
+      <li><em>&ldquo;When accounting for commitment discount flexibility, the CommitmentDiscountUnit value
+      SHOULD reflect this consideration.&rdquo;</em> A flexible commitment that can be applied across
+      instance families should be denominated in something that survives the flexing.</li>
+    </ul>
+
+    <p>Which unit applies depends on the category, and the spec says so directly:
+    <em>&ldquo;When CommitmentDiscountCategory is 'Usage' … the Commitment Discount Quantity reflects the
+    predefined amount of usage purchased or consumed… When CommitmentDiscountCategory is 'Spend' … reflects
+    the predefined amount of spend purchased or consumed.&rdquo;</em></p>
+  </div>
+</section>
+
+<section id="capacity">
+  <div class="wrap">
+    <div class="eyebrow">The sibling</div>
+    <h2>Capacity reservations, same shape, different thing</h2>
+
+    <p>v1.1 added two more columns with a deliberately parallel design.
+    <code class="font-mono">CapacityReservationId</code> and
+    <code class="font-mono">CapacityReservationStatus</code>, both Conditional and nullable, with the same
+    Used/Unused vocabulary:</p>
+
+    <table>
+      <caption><code class="font-mono">CapacityReservationStatus</code> allowed values, verbatim</caption>
+      <thead><tr><th style="width:16%">Value</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">Used</td><td><em>&ldquo;Charges that utilized a specific amount of a capacity reservation.&rdquo;</em></td></tr>
+        <tr><td class="mono">Unused</td><td><em>&ldquo;Charges that represent the unused portion of a capacity reservation.&rdquo;</em></td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout rules">
+      <p>The asymmetry in the ID column is the interesting bit:
+      <em>&ldquo;CapacityReservationId SHOULD NOT be null when a charge is related to a capacity
+      reservation&rdquo;</em> — a SHOULD — but <em>&ldquo;<strong>MUST NOT</strong> be null when a charge
+      represents the unused portion of a capacity reservation.&rdquo;</em></p>
+      <p style="margin-top:.7em;">FOCUS is softer about identifying reservations you used than reservations
+      you wasted. Waste must always be attributable.</p>
+    </div>
+
+    <p>Note the two constructs stay separate. A capacity reservation is not a commitment discount, and it is
+    tracked through its own columns rather than through
+    <code class="font-mono">CommitmentDiscount*</code>. FOCUS v1.4 later brings them back together for
+    eligibility purposes — both appear in the same
+    <code class="font-mono">CommitmentPrograms</code> array in
+    <a href="../spec-1-4/focus-14-commitment-eligibility.html">CommitmentProgramEligibilityDetails</a> — but at row level
+    in v1.1 they are distinct families.</p>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="eyebrow">One more fix</div>
+    <h2>PricingCategory stopped calling purchases “Committed”</h2>
+
+    <p>v1.0 had a rule that produced a subtle wrong answer. <code class="font-mono">PricingCategory</code>
+    <em>&ldquo;MUST be 'Committed' when CommitmentDiscountId is not null&rdquo;</em> — which caught the
+    <em>purchase</em> of a commitment as well as usage covered by one.</p>
+
+    <p>v1.1 narrowed it:</p>
+
+    <div class="two-col">
+      <div class="panel bad">
+        <h4>v1.0</h4>
+        <p style="margin:0;font-size:.93rem;"><em>&ldquo;MUST be 'Committed' when CommitmentDiscountId is not
+        null.&rdquo;</em></p>
+      </div>
+      <div class="panel good">
+        <h4>v1.1</h4>
+        <p style="margin:0;font-size:.93rem;"><em>&ldquo;MUST be 'Committed' when the charge is subject to an
+        existing commitment discount <strong>and is not the purchase of the commitment
+        discount</strong>.&rdquo;</em></p>
+      </div>
+    </div>
+
+    <p>And the "Standard" value's description was extended to absorb the case:
+    <em>&ldquo;This does include the purchase of a commitment discount at agreed upon rates.&rdquo;</em>
+    Buying a reservation is a standard-priced transaction; the discount applies to what you run against it,
+    not to the act of buying it.</p>
+
+    <div class="callout good">
+      <p><strong>Two other v1.1 tightenings in the same family.</strong>
+      <code class="font-mono">CommitmentDiscountId</code> went from <em>&ldquo;MUST be unique within the
+      provider&rdquo;</em> to <em>&ldquo;MUST ensure <strong>global</strong> uniqueness within the provider and
+      SHOULD be a fully-qualified identifier&rdquo;</em>. And
+      <code class="font-mono">SkuPriceId</code> gained a substitution allowance: a provider without one
+      <em>&ldquo;MAY&rdquo;</em> use <code class="font-mono">SkuId</code> in its place, so that price-linked
+      columns can still be populated.</p>
+    </div>
+  </div>
+</section>
+
+<section id="practice">
+  <div class="wrap">
+    <div class="eyebrow">In practice</div>
+    <h2>Four rules for commitment queries</h2>
+
+    <ol class="steps">
+      <li><strong>Filter to <code class="font-mono">ChargeCategory = 'Usage'</code> for utilisation.</strong>
+      The spec's own Usability Constraints say so. Including Purchase rows double-counts.</li>
+      <li><strong>Do not require <code class="font-mono">ConsumedQuantity</code> on Usage rows.</strong>
+      Unused-commitment rows have it null by rule, and those are the rows your waste analysis needs.</li>
+      <li><strong>Never sum quantities across commitments without checking units.</strong> Consistency is
+      guaranteed <em>within</em> a <code class="font-mono">CommitmentDiscountId</code>, not across them.</li>
+      <li><strong>Write down your utilisation formula, and ask vendors for theirs.</strong> FOCUS does not
+      define one. Any number you publish is your interpretation, and reconciling two tools means comparing
+      two interpretations.</li>
+    </ol>
+
+    <div class="callout">
+      <p><strong>Where to read more.</strong> v1.1 also added Appendix &sect;7.1, "Commitment Discounts" —
+      payment options, the use-it-or-lose-it model, and eight worked JSON row examples covering three purchase
+      scenarios and four utilisation scenarios. It is non-normative and it is the clearest thing in the
+      release. If the four-case matrix above still feels abstract, those examples are where it lands.</p>
+    </div>
+  </div>
+</section>
+
+
+<footer class="doc-footer">
+  <div class="wrap">
+
+    <p class="attn"><code class="font-mono">CommitmentDiscountQuantity</code>,
+    <code class="font-mono">CommitmentDiscountUnit</code>, <code class="font-mono">CapacityReservationId</code>
+    and <code class="font-mono">CapacityReservationStatus</code> were introduced in <strong>FOCUS v1.1</strong>,
+    ratified 7 November 2024. Column facts, allowed values, the Usability Constraints text and the v1.0 &rarr;
+    v1.1 requirement changes are read verbatim from the ratified v1.0 and v1.1 specifications.
+    <strong>FOCUS defines no utilisation formula</strong> &mdash; the ratio used in the widget is inferred from
+    the non-normative worked examples in v1.1 Appendix &sect;7.1.3.2 and is not normative. Hours and costs in
+    the widgets are illustrative.</p>
+    <p>Sources: <a href="https://focus.finops.org/focus-specification/v1-1/" target="_blank" rel="noopener">FOCUS Specification v1.1</a>
+    &sect;2.8, &sect;2.9, &sect;2.19, &sect;2.22, &sect;7.1; and
+    <a href="https://focus.finops.org/focus-specification/v1-0/" target="_blank" rel="noopener">v1.0</a> &sect;2.14&ndash;2.18.
+    Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under CC BY 4.0.</p>
+
+  </div>
+</footer>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+
+/* ---- tiny helpers shared by every FOCUS explainer ---- */
+var NS='http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){
+  var isSvg = ['svg','g','rect','text','line','path','circle','polygon','polyline','tspan','defs','marker','ellipse'].indexOf(tag)>-1;
+  var n = isSvg ? document.createElementNS(NS, tag) : document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==='text'){ n.textContent = attrs[k]; }
+    else if(k==='html'){ n.innerHTML = attrs[k]; }
+    else { n.setAttribute(k, attrs[k]); }
+  }
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function money(n, dp){ dp = (dp===undefined)?2:dp;
+  return '$' + n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+function num(n, dp){ dp = (dp===undefined)?0:dp;
+  return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+
+var TIP = document.getElementById('tooltip');
+function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('show'); tipMove(evt); }
+function tipMove(evt){
+  if(!TIP) return;
+  var x = (evt.clientX!==undefined) ? evt.clientX : 0, y = (evt.clientY!==undefined) ? evt.clientY : 0;
+  if(evt.type==='focus' && evt.target.getBoundingClientRect){
+    var r = evt.target.getBoundingClientRect(); x = r.left + r.width/2; y = r.top;
+  }
+  var w = TIP.offsetWidth, h = TIP.offsetHeight;
+  var left = Math.min(Math.max(8, x + 14), window.innerWidth - w - 8);
+  var top  = Math.max(8, y - h - 12);
+  TIP.style.left = left+'px'; TIP.style.top = top+'px';
+}
+function tipOff(){ if(TIP) TIP.classList.remove('show'); }
+function bindTip(node, htmlFn){
+  node.addEventListener('mouseenter', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('mousemove', tipMove);
+  node.addEventListener('mouseleave', tipOff);
+  node.addEventListener('focus', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('blur', tipOff);
+  if(!node.hasAttribute('tabindex')) node.setAttribute('tabindex','0');
+}
+/* segmented control: container with [data-seg] buttons */
+function segment(container, onChange){
+  var btns = container.querySelectorAll('button');
+  function set(v){
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed', btns[i].dataset.seg===v ? 'true':'false'); }
+    onChange(v);
+  }
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click', function(){ set(b.dataset.seg); }); })(btns[i]);
+  }
+  set(container.querySelector('button').dataset.seg);
+  return set;
+}
+
+
+/* ---------------- four cases ---------------- */
+var CASES={
+  p1:{rule:'“MUST be the positive quantity of CommitmentDiscountUnits, paid fully or partially upfront, that is eligible for consumption over the commitment discount\'s term.”',
+      row:['Purchase','null','8,760','Hours','null','0.00'],
+      foot:'The whole term bought up front. <code class="font-mono">EffectiveCost</code> is <strong>0</strong> — '+
+        'a purchase covering future charges carries no amortised cost of its own, which is the v1.0 rule that '+
+        'makes the four-cost model work. Exclude these rows from utilisation.'},
+  pr:{rule:'“MUST be the positive quantity of CommitmentDiscountUnits that is eligible for consumption for each charge period that corresponds with the purchase.”',
+      row:['Purchase','null','730','Hours','null','0.00'],
+      foot:'A recurring purchase — one month\'s worth of entitlement. Same exclusion applies: this is what you '+
+        'bought, not what you used.'},
+  uu:{rule:'“MUST be the positive, metered quantity of CommitmentDiscountUnits that is consumed over the row\'s charge period.”',
+      row:['Usage','Used','540','Hours','540','1,890.00'],
+      foot:'The row that represents value received. <code class="font-mono">ConsumedQuantity</code> is populated '+
+        'here because something was actually consumed.'},
+  un:{rule:'“MUST be the remaining, positive, unused quantity of CommitmentDiscountUnits for the row\'s charge period.”',
+      row:['Usage','Unused','190','Hours','null','665.00'],
+      foot:'<span style="color:#c14a1c;font-weight:600;">The waste row.</span> '+
+        '<code class="font-mono">ConsumedQuantity</code> is null by rule — nothing was consumed — while '+
+        '<code class="font-mono">EffectiveCost</code> carries the money paid for nothing.'}
+};
+(function(){
+  var rule=document.getElementById('q-rule'), tbody=document.querySelector('#q-table tbody'), foot=document.getElementById('q-foot');
+  segment(document.getElementById('q-seg'), function(k){
+    var C=CASES[k];
+    rule.innerHTML='<p style="margin:0;"><em>'+C.rule+'</em></p>';
+    tbody.innerHTML='';
+    var tr=el('tr',{},tbody);
+    C.row.forEach(function(v,i){
+      var td=el('td',{},tr);
+      if(v==='null'){ el('span',{class:'nullval',text:'null'},td); }
+      else { td.textContent=v; if(i===2) td.style.cssText='font-weight:700;color:var(--focus-purple);'; }
+      if(i===5 && v==='0.00') td.style.color='var(--ink-56)';
+      if(k==='un' && (i===2||i===5)) td.style.color='#c14a1c';
+    });
+    foot.innerHTML=C.foot;
+  });
+})();
+
+/* ---------------- utilisation ---------------- */
+(function(){
+  var TOTAL=730;           /* committed hours for the period */
+  var PURCHASE=730;        /* the purchase row's quantity, same period */
+  var st={mode:'usage', used:540};
+  var kpi=document.getElementById('u-kpi'), bar=document.getElementById('u-bar'), foot=document.getElementById('u-foot');
+  var uEl=document.getElementById('u-used'), uV=document.getElementById('u-used-v');
+
+  function render(){
+    var used=Math.min(st.used,TOTAL), unused=TOTAL-used;
+    var denom = st.mode==='usage'   ? used+unused
+              : st.mode==='purchase'? PURCHASE
+              :                       used+unused+PURCHASE;
+    var util = denom>0 ? used/denom*100 : 0;
+    var correct = (used+unused)>0 ? used/(used+unused)*100 : 0;
+    var wrong = st.mode==='all';
+
+    kpi.innerHTML=
+      '<div class="kpi"><div class="kpi-label">Used</div><div class="kpi-val">'+num(used)+
+        '</div><div class="kpi-sub">hours consumed</div></div>'+
+      '<div class="kpi bad"><div class="kpi-label">Unused</div><div class="kpi-val">'+num(unused)+
+        '</div><div class="kpi-sub">hours wasted</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Denominator</div><div class="kpi-val">'+num(denom)+
+        '</div><div class="kpi-sub">'+(wrong?'includes the purchase row':'Usage rows only')+'</div></div>'+
+      '<div class="kpi '+(wrong?'bad':'accent')+'"><div class="kpi-label">Reported utilisation</div>'+
+        '<div class="kpi-val">'+util.toFixed(1)+'%</div><div class="kpi-sub">'+
+        (wrong?('true value is '+correct.toFixed(1)+'%'):'defensible')+'</div></div>';
+
+    bar.innerHTML='';
+    var W=900,H=110;
+    var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Rows included in the utilisation denominator'},bar);
+    var x0=190, w=W-x0-60;
+    var rows=[
+      {n:'Usage · Used',    v:used,     c:'var(--series-c)',    inc: st.mode!=='purchase'},
+      {n:'Usage · Unused',  v:unused,   c:'var(--series-b)',    inc: st.mode!=='purchase'},
+      {n:'Purchase',        v:PURCHASE, c:'var(--series-muted)',inc: st.mode!=='usage'}
+    ];
+    var max=Math.max(used,unused,PURCHASE);
+    rows.forEach(function(r,i){
+      var y=8+i*32;
+      var t=el('text',{x:x0-12,y:y+16,'text-anchor':'end','font-size':12,
+        fill:r.inc?'var(--ink-92)':'var(--ink-56)','font-weight':r.inc?600:400},svg);
+      t.textContent=r.n;
+      el('rect',{x:x0,y:y,width:w,height:22,rx:4,fill:'rgba(0,0,0,.04)'},svg);
+      var bw=Math.max(2,w*r.v/max);
+      el('rect',{x:x0,y:y,width:bw,height:22,rx:4,fill:r.c,opacity:r.inc?1:.28},svg);
+      var v=el('text',{x:x0+bw+9,y:y+16,'font-size':11.5,'font-weight':600,
+        fill:r.inc?'var(--ink-92)':'var(--ink-56)'},svg);
+      v.textContent=num(r.v)+(r.inc?'':'  (excluded)');
+    });
+
+    var notes={
+      usage:'<strong>Usage rows only.</strong> Used + Unused is the period\'s committed capacity, so the ratio '+
+        'means what you expect. This is what the Usability Constraints steer you toward.',
+      purchase:'<strong>Purchase rows only.</strong> A valid but different question — <em>what did I buy?</em> — '+
+        'not <em>how much did I use?</em> Utilisation against a purchase denominator is not meaningful on its own.',
+      all:'<span style="color:#c14a1c;font-weight:600;">Both, which is the error the spec warns about.</span> '+
+        'The purchase row and the usage rows describe the same commitment, so the denominator is roughly doubled '+
+        'and utilisation reads about half its true value. Nothing in the data flags this — the query just returns '+
+        'a plausible wrong number.'
+    };
+    foot.innerHTML=notes[st.mode];
+  }
+  function sync(){ uV.textContent=num(st.used)+' h'; render(); }
+  uEl.addEventListener('input',function(){ st.used=+uEl.value; sync(); });
+  segment(document.getElementById('u-seg'), function(v){ st.mode=v; sync(); });
+})();
+
+})();
+</script>
+</body>
+</html>

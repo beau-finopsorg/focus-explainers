@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cost granularity: public cloud vs data center &mdash; FOCUS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* This page's own token names, remapped onto the site palette in
+     assets/site.css — which already owns --f2-dark and --f2-navy, so those
+     two are deliberately not redeclared here. */
+  --f2-white:#FFFFFF;
+  --f2-light-gray:var(--panel);
+  --f2-mid-gray:var(--ink-3);
+  --f2-border:var(--line);
+  --f2-green:var(--focus-green);
+  /* Deeper green for the second demand-coupled layer. The shipped pair
+     (#00D47E / #00B368) sat at normal-vision OKLab dE 9.3, under the 15 floor —
+     two stacked segments most readers could not separate. This pair is 17.1. */
+  --f2-dark-green:#0f6b55;
+  --f2-warning:#F5A623;
+  --f2-info:var(--focus-purple);
+  --sans:var(--site-font);
+  --mono:"IBM Plex Mono","SF Mono","Consolas",monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--f2-white); color:var(--f2-dark);
+  font-family:var(--sans); font-size:16px; line-height:1.55;
+  font-variant-numeric:tabular-nums;
+}
+.cg-wrap{max-width:1200px;margin:0 auto;padding:0 40px}
+.cg-wrap.narrow{max-width:820px}
+
+/* ---------- doc header (site docs format) ---------- */
+.doc-eyebrow .sep{opacity:.45; margin:0 7px}
+.doc-lede strong{color:var(--ink); font-weight:600}
+.doc-lede .hl{color:#14795f; font-weight:600}
+.status-strip{display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px}
+.status-chip{
+  font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
+  border:1px solid var(--line); color:var(--ink-2); background:#fff
+}
+.status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08)}
+.doc-rule{border:0; border-top:1px solid var(--line-soft); margin:26px auto 0; max-width:780px}
+.cg-head{padding-top:34px}
+/* section eyebrow, matching the other explainer pages */
+.eyebrow{
+  font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--focus-purple); margin:0 0 .6em
+}
+.panels-head{padding:30px 0 0}
+.panels-head h2{font-size:1.5rem; font-weight:700; letter-spacing:-.01em; margin:0 0 6px}
+.panels-head p{margin:0; color:var(--ink-2); max-width:80ch}
+
+/* ---------- grain rail ---------- */
+.rail-band{background:var(--f2-light-gray);border-bottom:1px solid var(--f2-border);padding:22px 0 20px;position:sticky;top:var(--header-h);z-index:20}
+.rail-label{
+  display:flex;justify-content:space-between;align-items:baseline;
+  font-size:12px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;
+  color:var(--f2-mid-gray);margin-bottom:12px
+}
+.rail{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.grain{
+  appearance:none;background:var(--f2-white);border:1px solid var(--f2-border);
+  border-radius:8px;padding:11px 12px 9px;cursor:pointer;text-align:left;
+  font-family:var(--sans);color:var(--f2-dark);transition:border-color .16s,box-shadow .16s,background .16s
+}
+.grain:hover{border-color:var(--f2-mid-gray)}
+.grain:focus-visible{outline:3px solid var(--f2-info);outline-offset:2px}
+.grain .gname{display:block;font-size:14px;font-weight:600;letter-spacing:-0.1px}
+.grain .gsub{display:block;font-family:var(--mono);font-size:10.5px;color:var(--f2-mid-gray);margin-top:1px}
+.grain .spark{display:block;margin-top:8px;width:100%;height:20px}
+.grain[aria-checked="true"]{
+  background:var(--f2-dark);border-color:var(--f2-dark);
+  box-shadow:inset 0 -3px 0 var(--f2-green)
+}
+.grain[aria-checked="true"] .gname{color:var(--f2-white)}
+.grain[aria-checked="true"] .gsub{color:var(--f2-white);opacity:.68}
+
+/* ---------- panels ---------- */
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:36px 0 4px}
+.panel{border:1px solid var(--f2-border);border-radius:12px;background:var(--f2-white);box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column}
+.phead{padding:18px 22px 14px;border-bottom:1px solid var(--f2-border)}
+.ptop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pcat{font-size:11px;font-weight:600;letter-spacing:1.3px;text-transform:uppercase;color:var(--f2-mid-gray);margin:0 0 4px}
+.pname{font-size:22px;font-weight:700;letter-spacing:-0.3px;margin:0}
+.panel .pname{font-family:var(--sans)}
+.ptotal{font-family:var(--mono);font-size:13px;color:var(--f2-mid-gray);margin-top:6px}
+.ptotal b{color:var(--f2-dark);font-weight:500;font-size:15px}
+.viewtoggle{display:inline-flex;border:1px solid var(--f2-border);border-radius:6px;overflow:hidden;flex:0 0 auto}
+.viewtoggle button{
+  appearance:none;border:0;background:var(--f2-white);color:var(--f2-mid-gray);
+  font-family:var(--sans);font-size:11.5px;font-weight:600;padding:6px 11px;cursor:pointer
+}
+.viewtoggle button[aria-pressed="true"]{background:var(--f2-dark);color:var(--f2-white)}
+.viewtoggle button:focus-visible{outline:2px solid var(--f2-info);outline-offset:-2px}
+.chartbox{padding:14px 14px 4px}
+.chartbox svg{display:block;width:100%;height:auto;overflow:visible}
+.bar rect{transition:y .3s ease,height .3s ease}
+@media (prefers-reduced-motion:reduce){.bar rect{transition:none}}
+.bar:hover rect{filter:brightness(1.06)}
+.hitbox{fill:transparent;cursor:crosshair}
+
+/* headline metric */
+.elastic{margin:2px 20px 0;padding:13px 0 0;border-top:1px solid var(--f2-border);display:flex;align-items:baseline;gap:10px}
+.elastic .num{font-size:38px;font-weight:800;letter-spacing:-1.2px;line-height:1;font-family:var(--sans)}
+.elastic .cap{font-size:12.5px;color:var(--f2-mid-gray);line-height:1.35;max-width:24ch}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--f2-border);margin-top:16px;border-top:1px solid var(--f2-border);border-radius:0 0 11px 11px;overflow:hidden}
+.metric{background:var(--f2-light-gray);padding:12px 14px}
+.metric .mv{font-family:var(--mono);font-size:16px;font-weight:500;display:block;letter-spacing:-0.4px}
+.metric .ml{font-size:10.5px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;color:var(--f2-mid-gray);margin-top:3px;display:block;line-height:1.3}
+
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 20px 16px}
+.lg{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--f2-dark)}
+.lg i{width:11px;height:11px;border-radius:2px;flex:0 0 auto;display:block}
+.lg .cf{font-family:var(--mono);font-size:10.5px;color:var(--f2-mid-gray)}
+
+/* ---------- reading note ---------- */
+.note{background:var(--f2-light-gray);border-left:4px solid var(--f2-green);border-radius:0 8px 8px 0;padding:20px 24px;margin:28px 0 0}
+.note h3{margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:var(--f2-mid-gray)}
+.note p{margin:0;font-size:16.5px;line-height:1.6;max-width:92ch}
+.note p+p{margin-top:10px}
+.note b{font-weight:600}
+
+/* ---------- crossover ---------- */
+.cross{background:var(--f2-dark);color:var(--f2-white);margin-top:56px;padding:52px 0 56px}
+.cross h2{font-size:30px;font-weight:700;letter-spacing:-0.5px;margin:0 0 12px}
+.cross .sub{font-size:16.5px;color:var(--f2-white);opacity:.84;max-width:74ch;margin:0 0 28px}
+.crossgrid{display:grid;grid-template-columns:1.35fr 1fr;gap:38px;align-items:start}
+.crosschart{background:var(--f2-navy);border-radius:12px;padding:18px 20px 10px}
+.crosschart svg{display:block;width:100%;height:auto;overflow:visible}
+.findings{display:flex;flex-direction:column;gap:18px}
+.finding{border-left:3px solid var(--f2-green);padding-left:16px}
+.finding .fnum{font-family:var(--mono);font-size:11px;color:var(--f2-green);display:block;margin-bottom:5px;letter-spacing:0.5px}
+.finding p{margin:0;font-size:15px;line-height:1.55;color:var(--f2-white);opacity:.88}
+.finding b{color:var(--f2-white);font-weight:700}
+
+/* ---------- assumptions ---------- */
+.assume{padding:52px 0 20px}
+.assume h2{font-size:22px;font-weight:700;margin:0 0 6px;letter-spacing:-0.3px}
+.assume .lede{font-size:15px;color:var(--f2-mid-gray);margin:0 0 24px;max-width:80ch}
+.acols{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 32px}
+.acard{border:1px solid var(--f2-border);border-radius:10px;padding:16px 18px}
+.acard h4{margin:0 0 8px;font-size:13.5px;font-weight:600}
+.acard ul{margin:0;padding-left:18px}
+.acard li{font-size:13.5px;line-height:1.5;margin-bottom:5px;color:var(--f2-dark)}
+.acard code{font-family:var(--mono);font-size:12.5px;background:var(--f2-light-gray);padding:1px 4px;border-radius:4px}
+.quote{border-left:4px solid var(--f2-green);padding:4px 0 4px 18px;margin:32px 0 0;font-size:17px;line-height:1.55;max-width:80ch}
+.quote cite{display:block;font-size:13px;color:var(--f2-mid-gray);font-style:normal;margin-top:8px}
+footer.doc-footer{border-top:1px solid var(--line-soft);margin-top:40px;padding:22px 0 8px;font-size:.84rem;color:var(--ink-3)}
+footer.doc-footer a{color:var(--ink-3);text-decoration:underline}
+footer.doc-footer p+p{margin-top:8px}
+
+/* ---------- tooltip ---------- */
+#tip{
+  position:fixed;pointer-events:none;opacity:0;transition:opacity .12s;z-index:60;
+  background:var(--f2-navy);color:var(--f2-white);border-radius:8px;padding:10px 12px;
+  font-size:12px;line-height:1.45;box-shadow:0 6px 24px rgba(26,43,60,.32);max-width:270px
+}
+#tip .tt{font-weight:600;font-size:12.5px;margin-bottom:2px}
+#tip .tsum{font-family:var(--mono);font-size:13px;color:var(--f2-green);margin-bottom:7px}
+#tip table{border-collapse:collapse;width:100%}
+#tip td{padding:1px 0;font-size:11.5px;color:var(--f2-white);opacity:.82}
+#tip td.v{text-align:right;font-family:var(--mono);color:var(--f2-white);padding-left:12px}
+#tip td.s{width:9px}
+#tip td.s i{display:block;width:8px;height:8px;border-radius:2px}
+
+@media (max-width:1024px){
+  .cg-wrap{padding:0 30px}
+  h1{font-size:34px}
+  .panels{grid-template-columns:1fr;gap:22px}
+  .crossgrid{grid-template-columns:1fr;gap:28px}
+  .rail{grid-template-columns:repeat(3,1fr)}
+  .rail-band{position:static}
+  .masthead{padding:44px 0 36px}
+}
+@media (max-width:768px){
+  .cg-wrap{padding:0 22px}
+  h1{font-size:29px;letter-spacing:-0.5px}
+  .deck{font-size:16.5px}
+  .cross h2{font-size:24px}
+  .rail{grid-template-columns:repeat(2,1fr)}
+  .acols{grid-template-columns:1fr}
+  .metrics{grid-template-columns:1fr;gap:1px}
+  .elastic .num{font-size:32px}
+  .grain .spark{height:16px}
+}
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content full">
+<div class="wrap"><aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside></div>
+
+<div class="cg-wrap cg-head">
+  <p class="doc-eyebrow">Explainers <span class="sep">/</span> Cost granularity <span class="sep">/</span> Cloud vs data center</p>
+  <h1 class="doc-title">Same workload. Two completely different cost signals.</h1>
+  <p class="doc-lede">Put an hour of <strong>public cloud</strong> spend next to an hour of
+  <strong>data center</strong> spend and the cloud looks violent while the data center looks like a
+  brick. Widen the window and the picture inverts. Cloud variation <span class="hl">averages away</span>;
+  data center variation <span class="hl">accumulates into steps</span> that only become visible once the
+  window is wide enough to contain a capital decision. Pick a grain below and watch both sides change.</p>
+  <div class="status-strip"><span class="status-chip live">Interactive model</span><span class="status-chip">Synthetic data, fixed seed</span><span class="status-chip">6 bucket sizes</span><span class="status-chip">Accrual &amp; cash basis</span></div>
+  <hr class="doc-rule">
+</div>
+
+<div class="rail-band">
+  <div class="cg-wrap">
+    <div class="rail-label">
+      <span>Bucket size</span>
+      <span id="windowLabel"></span>
+    </div>
+    <div class="rail" role="radiogroup" aria-label="Bucket size" id="rail"></div>
+  </div>
+</div>
+
+<section id="side-by-side">
+  <div class="cg-wrap panels-head">
+    <p class="eyebrow">Side by side</p>
+    <h2>Both categories at one grain</h2>
+    <p>The same demand signal, the same year-one spend. Only the bucket size changes.</p>
+  </div>
+  <div class="cg-wrap">
+  <div class="panels">
+    <article class="panel" id="panelCloud">
+      <div class="phead">
+        <div class="ptop">
+          <div>
+            <p class="pcat">Technology category</p>
+            <p class="pname">Public Cloud</p>
+          </div>
+        </div>
+        <p class="ptotal">Window total <b id="cloudTotal"></b> <span id="cloudRate"></span></p>
+      </div>
+      <div class="chartbox"><svg id="svgCloud" viewBox="0 0 560 300" role="img" aria-label="Stacked cost layers for Public Cloud"></svg></div>
+      <div class="elastic">
+        <span class="num" id="cloudElastic" style="color:var(--f2-dark-green)"></span>
+        <span class="cap">of this window&rsquo;s cost moves when the workload moves</span>
+      </div>
+      <div class="legend" id="legendCloud"></div>
+      <div class="metrics" id="metricsCloud"></div>
+    </article>
+
+    <article class="panel" id="panelDC">
+      <div class="phead">
+        <div class="ptop">
+          <div>
+            <p class="pcat">Technology category</p>
+            <p class="pname">Data Center</p>
+          </div>
+          <div class="viewtoggle" role="group" aria-label="Data Center cost basis">
+            <button id="btnAccrued" aria-pressed="true">Accrued</button>
+            <button id="btnCash" aria-pressed="false">Cash out</button>
+          </div>
+        </div>
+        <p class="ptotal">Window total <b id="dcTotal"></b> <span id="dcRate"></span></p>
+      </div>
+      <div class="chartbox"><svg id="svgDC" viewBox="0 0 560 300" role="img" aria-label="Stacked cost layers for Data Center"></svg></div>
+      <div class="elastic">
+        <span class="num" id="dcElastic" style="color:var(--f2-dark)"></span>
+        <span class="cap">of this window&rsquo;s cost moves when the workload moves</span>
+      </div>
+      <div class="legend" id="legendDC"></div>
+      <div class="metrics" id="metricsDC"></div>
+    </article>
+  </div>
+  <div class="note">
+    <h3 id="at-this-grain">What to look at, at this grain</h3>
+    <div id="readingNote"></div>
+  </div>
+  </div>
+</section>
+
+<section class="cross">
+  <div class="cg-wrap">
+    <h2>The crossover</h2>
+    <p class="sub">
+      One line per technology category: how much cost moves around inside a view of that width, after removing
+      the underlying growth trend. Cloud starts high and collapses. Data center starts near zero and climbs.
+      They swap places between weekly and monthly.
+    </p>
+    <div class="crossgrid">
+      <div class="crosschart"><svg id="svgCross" viewBox="0 0 620 330" role="img" aria-label="Within-window cost swing by bucket size"></svg></div>
+      <div class="findings" id="findings"></div>
+    </div>
+  </div>
+</section>
+
+<section class="cg-wrap assume">
+  <h2>What is modelled, and what is asserted</h2>
+  <p class="lede">
+    The series are synthetic and deterministic, generated from an explicit model rather than from any customer data.
+    Both categories are normalised to the same year-one spend so the comparison is about shape, not price.
+    The numbers move because of the assumptions below, so argue with the assumptions.
+  </p>
+  <div class="acols">
+    <div class="acard">
+      <h4>Shared workload</h4>
+      <ul>
+        <li>One demand signal drives both sides: business-hours ramp, weekend drop to about 52 percent, nightly batch window at 01:00 to 04:00, a late-November commerce peak, a late-December dip.</li>
+        <li>Underlying workload grows about <code>1.65%</code> per month across the five years, roughly 22 percent per year.</li>
+        <li>Year one totals about <code>$5.0M</code> on each side by construction.</li>
+      </ul>
+    </div>
+    <div class="acard">
+      <h4>Public Cloud behaviour</h4>
+      <ul>
+        <li>Autoscaled compute, spot or batch, metered transfer and metered managed-service usage track demand within the hour. A reserved floor, storage and marketplace charges do not.</li>
+        <li>Discrete decisions create steps too: a commitment purchase in month 9 cuts on-demand rates about 21 percent, a migration wave lands over months 21 to 23, an optimisation programme trims storage and transfer from month 34, and an AI workload ramps from month 45.</li>
+        <li>Storage accumulates monotonically at about <code>2.1%</code> per month, so part of cloud spend is a ratchet, not a dial.</li>
+      </ul>
+    </div>
+    <div class="acard">
+      <h4>Data Center behaviour</h4>
+      <ul>
+        <li><b>Accrued</b> view: hardware on straight-line depreciation, prepaid support amortised, migration services amortised across the project. Nothing spikes. Capacity is added in three steps at months 18, 31 and 42, matched to the growing workload at improving cost per unit.</li>
+        <li>The only cost that follows load inside an hour is metered power, and even that has a high floor: an idle server still draws a large share of its peak wattage, and neither space nor committed power shrinks at all. Modelled as roughly <code>11.5%</code> of the facilities layer.</li>
+        <li>Cooling load is seasonal, peaking in August at about <code>+11%</code> on facilities.</li>
+        <li><b>Cash out</b> view: the same commitments, posted when money actually leaves. Colocation rent on day 2, power on day 10, carriers on day 5, payroll twice monthly, support prepaid once a year, hardware in five lumps.</li>
+      </ul>
+    </div>
+    <div class="acard">
+      <h4>Metric definitions</h4>
+      <ul>
+        <li><b>Moves with demand</b>: the modelled demand-coupled share of the visible bars, shown as the green area. Within-bucket coupling only. Over longer horizons both sides are more elastic than this, because you can terminate rather than merely autoscale.</li>
+        <li><b>Swing, trend removed</b>: a linear fit is removed from the visible bars, then the 95th percentile minus the 5th percentile of the residuals, over the median. Removing the trend matters, because otherwise five years of cloud growth reads as volatility. Shown as a multiplier once it passes 300 percent, and as <code>n/a</code> when the median bucket is zero, which happens on a cash basis.</li>
+        <li><b>Biggest jump</b>: largest absolute change between two adjacent visible bars, as a percentage of the earlier bar. Shown as a multiplier once it passes 300 percent.</li>
+        <li><b>Cost records</b>: order-of-magnitude estimate of billing rows or ledger postings produced per bucket. Cloud figures assume roughly <code>4M</code> detailed billing-export rows per month; data center figures count journal and invoice postings. Illustrative, not measured.</li>
+        <li><b>Crossover chart</b>: spread of residuals after removing a linear fit inside each window, median across sliding windows of the displayed width. Detrending matters, because otherwise cloud growth masquerades as volatility.</li>
+      </ul>
+    </div>
+  </div>
+
+  <blockquote class="quote">
+    &ldquo;Finance, technology, product, and leaders work together to manage each technology category at the speed and
+    granularity each requires.&rdquo;
+    <cite>FinOps Principle, Teams need to collaborate. FinOps Framework, licensed CC BY 4.0.</cite>
+  </blockquote>
+
+  <footer class="doc-footer">
+    <p>
+      Framework content &copy; FinOps Foundation, a project of the Linux Foundation. Licensed under
+      <a href="https://www.finops.org/introduction/how-to-use/">CC BY 4.0</a>.
+      Cost series are synthetic and generated in the browser from a fixed seed, so every reload shows the same numbers.
+    </p>
+  </footer>
+</section>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+
+<div id="tip" role="tooltip" aria-hidden="true"></div>
+
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+"use strict";
+/* =========================================================================
+   1. MODEL
+   Deterministic. Same seed every load.
+   ========================================================================= */
+function mulberry32(a){return function(){a|=0;a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
+
+/* layer definitions: order is bottom to top of the stack.
+   Fixed layers sit at the base in F2 Dark; demand-coupled layers ride on top in F2 Green.
+   Every colour is an approved palette hex at a stated opacity. */
+const LAYERS={
+  cloud:[
+    {k:'floor',    label:'Reserved and always-on floor',   hex:'#2B3F50', op:0.86, dem:false},
+    {k:'storage',  label:'Storage and snapshots',          hex:'#2B3F50', op:0.44, dem:false},
+    {k:'license',  label:'Marketplace and licences',       hex:'#2B3F50', op:0.24, dem:false},
+    {k:'scale',    label:'Autoscaled compute',             hex:'#1fa382', op:0.95, dem:true },
+    {k:'spot',     label:'Spot and batch compute',         hex:'#0f6b55', op:1.00, dem:true },
+    {k:'metered',  label:'Metered transfer and services',  hex:'#1fa382', op:0.55, dem:true }
+  ],
+  dcA:[
+    {k:'deprec',   label:'Hardware depreciation',          hex:'#2B3F50', op:0.92, dem:false},
+    {k:'space',    label:'Space, cooling, committed power', hex:'#2B3F50', op:0.70, dem:false},
+    {k:'network',  label:'Circuits and transit',           hex:'#2B3F50', op:0.52, dem:false},
+    {k:'software', label:'Software support',               hex:'#2B3F50', op:0.36, dem:false},
+    {k:'labor',    label:'Staff and operations',           hex:'#2B3F50', op:0.20, dem:false},
+    {k:'power',    label:'Metered power following load',   hex:'#1fa382', op:0.95, dem:true }
+  ],
+  dcC:[
+    {k:'colo',     label:'Colocation rent invoice',        hex:'#2B3F50', op:0.70, dem:false},
+    {k:'power',    label:'Power invoice',                  hex:'#2B3F50', op:0.52, dem:false},
+    {k:'circuits', label:'Carrier invoices',               hex:'#2B3F50', op:0.36, dem:false},
+    {k:'payroll',  label:'Payroll runs',                   hex:'#2B3F50', op:0.20, dem:false},
+    {k:'support',  label:'Annual support prepayment',      hex:'#F5A623', op:0.55, dem:false},
+    {k:'services', label:'Migration services',             hex:'#F5A623', op:0.35, dem:false},
+    {k:'capex',    label:'Hardware and build-out',         hex:'#F5A623', op:0.95, dem:false}
+  ]
+};
+const KEYS={cloud:LAYERS.cloud.map(l=>l.k),dcA:LAYERS.dcA.map(l=>l.k),dcC:LAYERS.dcC.map(l=>l.k)};
+const DEM={};['cloud','dcA','dcC'].forEach(s=>{DEM[s]={};LAYERS[s].forEach(l=>DEM[s][l.k]=l.dem);});
+
+function dayShape(h){
+  if(h<5)  return 0.18;
+  if(h<9)  return 0.18+0.72*((h-5)/4);
+  if(h<17) return 0.90+0.10*Math.sin(((h-9)/8)*Math.PI);
+  if(h<22) return 0.90-0.66*((h-17)/5);
+  return 0.24;
+}
+
+/* ---- hourly detail, two weeks starting a Monday, unit level ---- */
+function rawHourly(){
+  const r=mulberry32(20260727), o=[];
+  for(let i=0;i<336;i++){
+    const hod=i%24, dow=(Math.floor(i/24)+1)%7;
+    const wknd=(dow===0||dow===6)?0.52:1;
+    const dN=(dayShape(hod)*wknd*(0.90+0.20*r()))/0.62;
+    const batch=(hod>=1&&hod<=4)?2.6+1.4*r():(r()<0.04?1.8+2.2*r():0.10+0.25*r());
+    const eg=70*(0.18+0.82*dN)*(r()<0.03?2.4:1)*(0.9+0.2*r());
+    const mg=90*(0.48+0.52*dN)*(0.98+0.04*r());
+    const fac=152*(0.998+0.004*r());
+    o.push({i,hod,dow,dN,
+      cloud:{
+        floor:   300*0.34 + 70*0.18 + 90*0.48,
+        storage: 95*(0.995+0.01*r()),
+        license: 30,
+        scale:   300*0.66*dN*(0.97+0.06*r()),
+        spot:    42*batch,
+        metered: eg-70*0.18 + (mg-90*0.48)
+      },
+      dcA:{
+        deprec:300, space:fac*0.885, network:90, software:85, labor:90,
+        power: fac*0.115*dN
+      }
+    });
+  }
+  return o;
+}
+const RH=rawHourly();
+const hMean=(sel,keys)=>{const m={};keys.forEach(k=>m[k]=RH.reduce((s,x)=>s+sel(x)[k],0)/RH.length);return m;};
+const CB=hMean(x=>x.cloud,KEYS.cloud);
+const DB=hMean(x=>x.dcA,KEYS.dcA);
+const DBfac=DB.space+DB.power;   /* facilities base rate per hour */
+
+/* ---- daily series, five calendar years ---- */
+function buildDaily(){
+  const r=mulberry32(99887766), o=[], t0=Date.UTC(2021,0,1);
+  for(let d=0;d<1826;d++){
+    const dt=new Date(t0+d*86400000);
+    const dow=dt.getUTCDay(), mon=dt.getUTCMonth(), dom=dt.getUTCDate();
+    const mi=(dt.getUTCFullYear()-2021)*12+mon;
+    const dim=new Date(Date.UTC(dt.getUTCFullYear(),mon+1,0)).getUTCDate();
+
+    /* cloud drivers */
+    const g=Math.pow(1.0165,mi);
+    const commit=mi>=8?0.79:1;
+    const mig=mi<20?0:Math.min(1,(mi-20)/3)*0.34;
+    const optS=mi<33?1:Math.max(0.80,1-(mi-33)*0.10);
+    const optE=mi<33?1:Math.max(0.74,1-(mi-33)*0.13);
+    const ai=mi<44?1:1+Math.min(0.55,(mi-44)*0.09);
+    const wk=(dow===0||dow===6)?0.66:1;
+    const hol=(mon===11&&dom>20)?0.82:1;
+    const pk=(mon===10&&dom>=24)?1.55:1;
+    const nz=0.955+0.09*r();
+    const demandIdx=g*wk*hol*pk*nz;
+    const cloud={
+      floor:   24*CB.floor*g*commit*(1+mig)*0.98,
+      storage: 24*CB.storage*Math.pow(1.021,mi)*optS*(0.995+0.01*r()),
+      license: 24*CB.license*Math.pow(1.008,mi),
+      scale:   24*CB.scale*g*commit*(1+mig)*wk*hol*pk*nz,
+      spot:    24*CB.spot*g*(0.72+0.56*r())*(pk>1?1.3:1),
+      metered: 24*CB.metered*g*((optE+optS)/2)*wk*pk*ai*(0.92+0.16*r())
+    };
+
+    /* data center accrual drivers: steps and seasonality only */
+    const refresh=(mi>=17?1.20:1)*(mi>=30?1.34:1)*(mi>=41?1.26:1);
+    const cage=(mi>=17?1.20:1)*(mi>=41?1.22:1);
+    const circ=(mi>=22?1.22:1)*(mi>=43?0.90:1);
+    const head=(mi>=26?1.12:1)*(mi>=45?1.11:1);
+    const seas=1+0.11*Math.cos(((mon-7)/12)*2*Math.PI);
+    const util=(dow===0||dow===6)?0.72:1;
+    const supp=(mi>=12?1.06:1)*(mi>=24?1.05:1)*(mi>=30?1.09:1)*(mi>=36?1.05:1)*(mi>=48?1.04:1);
+    const migAmort=(mi>=30&&mi<=32)?340000/91:0;
+    const facRate=24*DBfac*cage*seas*(0.999+0.002*r());
+    const dcA={
+      deprec:  24*DB.deprec*refresh,
+      space:   facRate*0.885,
+      network: 24*DB.network*circ,
+      software:24*DB.software*supp,
+      labor:   24*DB.labor*head+migAmort,
+      power:   facRate*0.115*util
+    };
+
+    /* data center cash: same commitments, posted when money leaves */
+    const dcC={capex:0,colo:0,power:0,circuits:0,support:0,payroll:0,services:0};
+    if(dom===2)  dcC.colo=24*dim*DBfac*cage*0.58;
+    if(dom===10) dcC.power=24*dim*DBfac*cage*seas*0.42;
+    if(dom===5)  dcC.circuits=24*dim*DB.network*circ;
+    if(dom===15||dom===dim) dcC.payroll=24*dim*DB.labor*head/2;
+    if(mi%12===0&&dom===12) dcC.support=24*365*DB.software*supp;
+    if(mi===2 &&dom===9 ) dcC.capex=2800000;
+    if(mi===12&&dom===16) dcC.capex=1300000;
+    if(mi===17&&dom===8 ) dcC.capex=3050000;
+    if(mi===19&&dom===14) dcC.capex=910000;
+    if(mi===30&&dom===7 ) dcC.capex=6100000;
+    if(mi===41&&dom===19) dcC.capex=4400000;
+    if(mi===30&&dom===21) dcC.services=340000;
+
+    o.push({d,dt,dow,mi,dom,dim,demandIdx,cloud,dcA,dcC});
+  }
+  return o;
+}
+const D=buildDaily();
+const sum=(o,keys)=>keys.reduce((s,k)=>s+(o[k]||0),0);
+
+/* normalise: equalise year-one spend, then anchor the hourly window to the month-24 level */
+const y1c=D.slice(0,365).reduce((s,x)=>s+sum(x.cloud,KEYS.cloud),0);
+const y1a=D.slice(0,365).reduce((s,x)=>s+sum(x.dcA,KEYS.dcA),0);
+const KD=y1c/y1a;
+D.forEach(x=>{KEYS.dcA.forEach(k=>x.dcA[k]*=KD);KEYS.dcC.forEach(k=>x.dcC[k]*=KD);});
+
+const m24=D.filter(x=>x.mi===24);
+const c24=m24.reduce((s,x)=>s+sum(x.cloud,KEYS.cloud),0)/m24.length/24;
+const a24=m24.reduce((s,x)=>s+sum(x.dcA,KEYS.dcA),0)/m24.length/24;
+const KHC=c24/(RH.reduce((s,x)=>s+sum(x.cloud,KEYS.cloud),0)/RH.length);
+const KHA=a24/(RH.reduce((s,x)=>s+sum(x.dcA,KEYS.dcA),0)/RH.length);
+const HOURLY=RH.map(x=>{
+  const c={},a={};
+  KEYS.cloud.forEach(k=>c[k]=x.cloud[k]*KHC);
+  KEYS.dcA.forEach(k=>a[k]=x.dcA[k]*KHA);
+  return {i:x.i,hod:x.hod,dow:x.dow,demandIdx:x.dN,cloud:c,dcA:a,dcC:null};
+});
+
+/* =========================================================================
+   2. AGGREGATION AND GRAINS
+   ========================================================================= */
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function blank(){return {cloud:{},dcA:{},dcC:{},days:0,demand:0,n:0};}
+function addInto(b,x,hasCash){
+  KEYS.cloud.forEach(k=>b.cloud[k]=(b.cloud[k]||0)+x.cloud[k]);
+  KEYS.dcA.forEach(k=>b.dcA[k]=(b.dcA[k]||0)+x.dcA[k]);
+  if(hasCash) KEYS.dcC.forEach(k=>b.dcC[k]=(b.dcC[k]||0)+x.dcC[k]);
+  b.demand+=x.demandIdx; b.n++;
+}
+function finish(b,days,label,sub){b.days=days;b.label=label;b.sub=sub;b.demand/=b.n;return b;}
+
+function aggFixed(src,n,labeller,hasCash){
+  const out=[];
+  for(let i=0;i+n<=src.length;i+=n){
+    const b=blank();
+    for(let j=i;j<i+n;j++) addInto(b,src[j],hasCash);
+    const L=labeller(src[i],src[i+n-1],out.length);
+    out.push(finish(b,n,L[0],L[1]));
+  }
+  return out;
+}
+function aggCal(unit){
+  const m=new Map();
+  for(const x of D){
+    const k=unit==='month'?x.mi:unit==='quarter'?Math.floor(x.mi/3):Math.floor(x.mi/12);
+    if(!m.has(k)) m.set(k,{key:k,b:blank(),days:0,first:x});
+    const e=m.get(k); addInto(e.b,x,true); e.days++;
+  }
+  return [...m.values()].sort((p,q)=>p.key-q.key).map(e=>{
+    const y=2021+Math.floor(e.first.mi/12);
+    let label,sub;
+    if(unit==='month'){label=MON[e.first.mi%12];sub=String(y);}
+    else if(unit==='quarter'){label='Q'+(Math.floor((e.first.mi%12)/3)+1);sub=String(y);}
+    else {label=String(y);sub='';}
+    return finish(e.b,e.days,label,sub);
+  });
+}
+
+/* hourly buckets: Tuesday 00:00 to Wednesday 23:00 of the anchor week */
+const HOUR_BUCKETS=(()=>{
+  const out=[];
+  for(let i=24;i<72;i++){
+    const x=HOURLY[i], b=blank();
+    addInto(b,x,false);
+    out.push(finish(b,1/24,String(x.hod).padStart(2,'0'), x.hod===0?DAYN[x.dow]:''));
+  }
+  return out;
+})();
+const DAY_BUCKETS=aggFixed(D.slice(731,761),1,(a)=>[String(a.dt.getUTCDate()),a.dt.getUTCDay()===1?MON[a.dt.getUTCMonth()]:''],true);
+const WEEK_BUCKETS=(()=>{
+  const all=aggFixed(D,7,(a,z,i)=>[String(a.dt.getUTCDate()),(a.dt.getUTCDate()<=7)?MON[a.dt.getUTCMonth()]:''],true);
+  return all;
+})();
+const MONTH_ALL=aggCal('month'), QUARTER_ALL=aggCal('quarter'), YEAR_ALL=aggCal('year');
+
+const GRAINS=[
+  {id:'hour',    name:'Hour',    sub:'48 bars',  window:'Tue 00:00 to Wed 23:00, week of 2 Jan 2023',
+   buckets:HOUR_BUCKETS, all:HOURLY.map(x=>({cloud:x.cloud,dcA:x.dcA,days:1/24})), cash:false,
+   records:['~5,500','under 1'], xevery:6},
+  {id:'day',     name:'Day',     sub:'30 bars',  window:'2 to 31 January 2023',
+   buckets:DAY_BUCKETS, all:aggFixed(D,1,()=>['',''],true), cash:true,
+   records:['~132,000','~1'], xevery:3},
+  {id:'week',    name:'Week',    sub:'26 bars',  window:'26 weeks, 30 December 2022 to 29 June 2023',
+   buckets:WEEK_BUCKETS.slice(104,130), all:WEEK_BUCKETS, cash:true,
+   records:['~924,000','~6'], xevery:3},
+  {id:'month',   name:'Month',   sub:'24 bars',  window:'January 2023 to December 2024',
+   buckets:MONTH_ALL.slice(24,48), all:MONTH_ALL, cash:true,
+   records:['~4,000,000','~26'], xevery:2},
+  {id:'quarter', name:'Quarter', sub:'20 bars',  window:'Q1 2021 to Q4 2025',
+   buckets:QUARTER_ALL, all:QUARTER_ALL, cash:true,
+   records:['~12,000,000','~78'], xevery:2},
+  {id:'year',    name:'Year',    sub:'5 bars',   window:'2021 to 2025',
+   buckets:YEAR_ALL, all:YEAR_ALL, cash:true,
+   records:['~48,000,000','~312'], xevery:1}
+];
+
+/* =========================================================================
+   3. STATISTICS
+   ========================================================================= */
+function pctl(v,p){const s=[...v].sort((a,b)=>a-b);const i=(s.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo);}
+function spread(v){const m=pctl(v,0.5);return m>0?(pctl(v,0.95)-pctl(v,0.05))/m:0;}
+function biggestJump(v){let m=0;for(let i=1;i<v.length;i++) if(v[i-1]>0) m=Math.max(m,Math.abs(v[i]-v[i-1])/v[i-1]);return m;}
+function detrendedSpread(v){
+  const n=v.length; if(n<3) return 0;
+  const mean=v.reduce((a,b)=>a+b,0)/n, xm=(n-1)/2;
+  let num=0,den=0;
+  for(let i=0;i<n;i++){num+=(i-xm)*(v[i]-mean);den+=(i-xm)*(i-xm);}
+  const sl=den?num/den:0;
+  const res=v.map((x,i)=>x-(mean+sl*(i-xm)));
+  const med=pctl(v,0.5);
+  if(med<=0) return null;
+  return (pctl(res,0.95)-pctl(res,0.05))/med;
+}
+function slidingDetrended(v,w){
+  if(v.length<w) return detrendedSpread(v)||0;
+  const step=Math.max(1,Math.floor(w/4)), o=[];
+  for(let i=0;i+w<=v.length;i+=step){const d=detrendedSpread(v.slice(i,i+w));if(d!==null)o.push(d);}
+  return o.length?pctl(o,0.5):0;
+}
+/* crossover curve, computed once from the full series at each grain, on cost per day */
+const CROSS=GRAINS.map(g=>{
+  const w=g.buckets.length;
+  const rc=g.all.map(b=>sum(b.cloud,KEYS.cloud)/b.days);
+  const ra=g.all.map(b=>sum(b.dcA,KEYS.dcA)/b.days);
+  return {id:g.id,name:g.name,cloud:slidingDetrended(rc,w),dc:slidingDetrended(ra,w),n:g.all.length};
+});
+
+/* =========================================================================
+   4. FORMATTING
+   ========================================================================= */
+function money(v){
+  if(v>=1e9) return '$'+(v/1e9).toFixed(2)+'B';
+  if(v>=1e6) return '$'+(v/1e6).toFixed(2)+'M';
+  if(v>=1e4) return '$'+Math.round(v/1e3)+'K';
+  if(v>=1e3) return '$'+(v/1e3).toFixed(1)+'K';
+  return '$'+Math.round(v);
+}
+function axisMoney(v){
+  if(v>=1e6) return (v/1e6).toFixed(v>=1e7?0:1)+'M';
+  if(v>=1e4) return Math.round(v/1e3)+'K';
+  if(v>=1e3) return (v/1e3).toFixed(1)+'K';
+  return String(Math.round(v));
+}
+/* swing is a ratio of a percentile range to the median. Past a few hundred percent
+   a multiplier reads better than a percentage. Undefined when the median is zero. */
+function swingStr(v){
+  if(v===null) return 'n/a';
+  if(v>3) return v.toFixed(1)+'\u00D7';
+  return (v*100).toFixed(v<0.1?1:0)+'%';
+}
+const pctStr=v=>(v*100).toFixed(v<0.1?1:0)+'%';
+function jumpStr(v){return v>3?(v+1).toFixed(0)+'\u00D7':(v*100).toFixed(v<0.1?1:0)+'%';}
+const fill=l=>l.hex, alpha=l=>l.op;
+
+/* =========================================================================
+   5. STATE AND RENDER
+   ========================================================================= */
+let state={grain:'hour',dcBasis:'accrued'};
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function el(n,attrs,parent){
+  const e=document.createElementNS(NS,n);
+  for(const k in attrs) e.setAttribute(k,attrs[k]);
+  if(parent) parent.appendChild(e);
+  return e;
+}
+const grainOf=id=>GRAINS.find(g=>g.id===id);
+
+function seriesKeyFor(side){
+  if(side==='cloud') return 'cloud';
+  return state.dcBasis==='cash'?'dcC':'dcA';
+}
+
+/* ---- sparklines in the rail ---- */
+function buildRail(){
+  const rail=$('rail');
+  GRAINS.forEach(g=>{
+    const b=document.createElement('button');
+    b.className='grain'; b.setAttribute('role','radio'); b.dataset.id=g.id;
+    b.innerHTML='<span class="gname">'+g.name+'</span><span class="gsub">'+g.sub+'</span>';
+    const svg=document.createElementNS(NS,'svg');
+    svg.setAttribute('class','spark'); svg.setAttribute('viewBox','0 0 100 22'); svg.setAttribute('preserveAspectRatio','none');
+    const bk=g.buckets;
+    const c=bk.map(x=>sum(x.cloud,KEYS.cloud)/x.days), a=bk.map(x=>sum(x.dcA,KEYS.dcA)/x.days);
+    const mx=Math.max(...c,...a)||1;
+    const path=v=>v.map((y,i)=>(i?'L':'M')+(i/(v.length-1)*100).toFixed(2)+','+(21-(y/mx)*19).toFixed(2)).join(' ');
+    el('path',{d:path(a),fill:'none',stroke:'rgba(0,0,0,.56)','stroke-width':1.6,'vector-effect':'non-scaling-stroke'},svg);
+    el('path',{d:path(c),fill:'none',stroke:'#1fa382','stroke-width':1.6,'vector-effect':'non-scaling-stroke'},svg);
+    b.appendChild(svg);
+    b.addEventListener('click',()=>setGrain(g.id));
+    b.addEventListener('keydown',e=>{
+      const i=GRAINS.findIndex(x=>x.id===g.id);
+      if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();setGrain(GRAINS[(i+1)%GRAINS.length].id,true);}
+      if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();setGrain(GRAINS[(i-1+GRAINS.length)%GRAINS.length].id,true);}
+    });
+    rail.appendChild(b);
+  });
+}
+function syncRail(){
+  [...$('rail').children].forEach(b=>{
+    const on=b.dataset.id===state.grain;
+    b.setAttribute('aria-checked',on?'true':'false');
+    b.tabIndex=on?0:-1;
+  });
+}
+
+/* ---- stacked bar chart ---- */
+const CH={w:560,h:300,l:46,r:10,t:14,b:34};
+function drawStack(svgId,side,buckets,yMax){
+  const svg=$(svgId); svg.innerHTML='';
+  const sk=seriesKeyFor(side);
+  const layers=LAYERS[sk], keys=KEYS[sk];
+  const iw=CH.w-CH.l-CH.r, ih=CH.h-CH.t-CH.b;
+  const n=buckets.length;
+  const bw=iw/n, gap=Math.min(3,bw*0.16), rw=Math.max(1.5,bw-gap);
+  const y=v=>CH.t+ih-(v/yMax)*ih;
+  const g=grainOf(state.grain);
+
+  /* gridlines */
+  const ticks=4;
+  for(let i=0;i<=ticks;i++){
+    const v=yMax*i/ticks, yy=y(v);
+    el('line',{x1:CH.l,x2:CH.w-CH.r,y1:yy,y2:yy,stroke:'rgba(0,0,0,.12)','stroke-width':1},svg);
+    const t=el('text',{x:CH.l-8,y:yy+3.5,'text-anchor':'end',fill:'rgba(0,0,0,.56)','font-size':10,'font-family':'IBM Plex Mono, monospace'},svg);
+    t.textContent=i===0?'0':axisMoney(v);
+  }
+
+  /* bars */
+  buckets.forEach((b,i)=>{
+    const x=CH.l+i*bw+gap/2;
+    const grp=el('g',{class:'bar'},svg);
+    let acc=0;
+    keys.forEach((k,li)=>{
+      const v=b[sk][k]||0; if(v<=0) return;
+      const h=(v/yMax)*ih;
+      el('rect',{x:x,y:y(acc+v),width:rw,height:Math.max(0.4,h),fill:fill(layers[li]),
+                 'fill-opacity':alpha(layers[li]),stroke:'#FFFFFF','stroke-width':rw>4?0.6:0},grp);
+      acc+=v;
+    });
+    const hit=el('rect',{class:'hitbox',x:CH.l+i*bw,y:CH.t,width:bw,height:ih},svg);
+    hit.addEventListener('mousemove',e=>showTip(e,b,sk,side));
+    hit.addEventListener('mouseleave',hideTip);
+
+    if(i%g.xevery===0||b.sub){
+      const lx=x+rw/2;
+      const t1=el('text',{x:lx,y:CH.h-CH.b+15,'text-anchor':'middle',fill:'rgba(0,0,0,.56)','font-size':9.5,'font-family':'IBM Plex Mono, monospace'},svg);
+      t1.textContent=b.label;
+      if(b.sub){
+        const t2=el('text',{x:lx,y:CH.h-CH.b+27,'text-anchor':'middle',fill:'#2B3F50','font-size':9.5,'font-weight':600},svg);
+        t2.textContent=b.sub;
+      }
+    }
+  });
+
+  /* baseline */
+  el('line',{x1:CH.l,x2:CH.w-CH.r,y1:CH.t+ih,y2:CH.t+ih,stroke:'#2B3F50','stroke-width':1.2},svg);
+
+  /* workload demand line, scaled to this panel's own mean cost */
+  const tot=buckets.map(b=>sum(b[sk],keys));
+  const meanTot=tot.reduce((a,c)=>a+c,0)/n;
+  const meanDem=buckets.reduce((a,b)=>a+b.demand,0)/n;
+  if(meanDem>0&&meanTot>0&&sk!=='dcC'){
+    const pts=buckets.map((b,i)=>{
+      const v=b.demand/meanDem*meanTot;
+      return (CH.l+i*bw+bw/2).toFixed(1)+','+y(Math.min(v,yMax*1.0)).toFixed(1);
+    }).join(' ');
+    el('polyline',{points:pts,fill:'none',stroke:'#F5A623','stroke-width':1.9,
+                   'stroke-linejoin':'round','stroke-dasharray':'5 3'},svg);
+  }
+}
+
+/* ---- tooltip ---- */
+function showTip(e,b,sk,side){
+  const tip=$('tip'), keys=KEYS[sk], layers=LAYERS[sk];
+  const total=sum(b[sk],keys);
+  let rows='';
+  keys.forEach((k,i)=>{
+    const v=b[sk][k]||0; if(v<=0) return;
+    rows+='<tr><td class="s"><i style="background:'+layers[i].hex+';opacity:'+layers[i].op+'"></i></td>'+
+          '<td>'+layers[i].label+'</td><td class="v">'+money(v)+'</td></tr>';
+  });
+  tip.innerHTML='<div class="tt">'+(side==='cloud'?'Public Cloud':'Data Center')+' &middot; '+b.label+(b.sub?' '+b.sub:'')+'</div>'+
+                '<div class="tsum">'+money(total)+'</div><table>'+rows+'</table>';
+  tip.style.opacity='1'; tip.setAttribute('aria-hidden','false');
+  const pad=14, r=tip.getBoundingClientRect();
+  let L=e.clientX+pad, T=e.clientY+pad;
+  if(L+r.width>window.innerWidth-8) L=e.clientX-r.width-pad;
+  if(T+r.height>window.innerHeight-8) T=e.clientY-r.height-pad;
+  tip.style.left=L+'px'; tip.style.top=T+'px';
+}
+function hideTip(){const t=$('tip');t.style.opacity='0';t.setAttribute('aria-hidden','true');}
+
+/* ---- legend, metrics ---- */
+function drawLegend(id,sk,buckets){
+  const box=$(id), keys=KEYS[sk], layers=LAYERS[sk];
+  const total=buckets.reduce((s,b)=>s+sum(b[sk],keys),0)||1;
+  box.innerHTML=layers.map((l,i)=>{
+    const v=buckets.reduce((s,b)=>s+(b[sk][l.k]||0),0);
+    if(v<=0) return '';
+    return '<span class="lg"><i style="background:'+l.hex+';opacity:'+l.op+'"></i>'+l.label+
+           ' <span class="cf">'+(v/total*100).toFixed(v/total<0.01?1:0)+'%</span></span>';
+  }).join('')+
+  (sk==='dcC'?'':'<span class="lg"><i style="background:#F5A623;height:0;border-top:2px dashed #F5A623;border-radius:0"></i>Workload demand, scaled to this panel</span>');
+}
+function drawMetrics(id,sk,buckets,recIdx){
+  const keys=KEYS[sk];
+  const rates=buckets.map(b=>sum(b[sk],keys)/b.days);
+  const g=grainOf(state.grain);
+  const zero=buckets.filter(b=>sum(b[sk],keys)<1).length;
+  const third=sk==='dcC'
+    ? {v:(zero/buckets.length*100).toFixed(0)+'%',l:'Buckets with no outflow at all'}
+    : {v:g.records[sk==='cloud'?0:1],l:'Cost records posted per bucket'};
+  $(id).innerHTML=
+    '<div class="metric"><span class="mv">'+swingStr(detrendedSpread(rates))+'</span><span class="ml">Swing, trend removed</span></div>'+
+    '<div class="metric"><span class="mv">'+jumpStr(biggestJump(rates))+'</span><span class="ml">Biggest jump, bar to bar</span></div>'+
+    '<div class="metric"><span class="mv">'+third.v+'</span><span class="ml">'+third.l+'</span></div>';
+}
+function demandShare(sk,buckets){
+  const keys=KEYS[sk];
+  let dem=0,tot=0;
+  buckets.forEach(b=>keys.forEach(k=>{const v=b[sk][k]||0;tot+=v;if(DEM[sk][k])dem+=v;}));
+  return tot>0?dem/tot:0;
+}
+
+/* ---- reading notes ---- */
+const NOTES={
+  hour:`<p>The cloud bar breathes. Its dark base is the reserved floor, storage and licences, and it barely moves;
+        everything above it is autoscaled compute, spot batch and metered traffic, and it tracks the amber demand line
+        hour by hour. The nightly batch window at 01:00 to 04:00 is visible as a spot bulge while the rest of the
+        estate is asleep.</p>
+        <p>The data center bar is a brick. Depreciation, space, circuits, support and staff are all identical in every
+        hour of every day, because that is what amortisation does. The only thing that moves is the green sliver of
+        metered power, and it moves weakly, because an idle server still draws a large share of its peak wattage
+        while space and committed power do not flex at all.
+        <b>The flatness is not a property of the facility. It is a property of the accounting.</b></p>`,
+  day:`<p>Cloud daily totals still swing hard, but the shape has changed: what you see now is the weekly cycle, with
+       weekends dropping to roughly two thirds of a weekday. Intra-day noise has already averaged out.</p>
+       <p>The data center is still flat, and now you can prove it is flat by construction. Switch the right panel to
+       <b>Cash out</b>. Most days show nothing at all, then rent, power, carrier and payroll days appear as isolated
+       towers. Same commitments, same facility, same workload: a cost signal that is either a brick or a set of
+       spikes depending purely on which basis you chose. Neither one is the true hourly cost of running a server.</p>`,
+  week:`<p>This is the quietest grain for cloud. Fixed seven-day buckets contain the same mix of weekdays and weekends
+        every time, so the weekly cycle cancels and the spread collapses to single digits. If you want a cloud number
+        that is comparable week over week without wrestling calendar effects, this is it.</p>
+        <p>It is also the last grain at which the data center looks boring. This particular twenty-six week window
+        contains no capital event, which is the ordinary case: across all 260 weeks in the model the typical week-level
+        swing is under two percent. That is the problem. The hardware refresh lands two days after this window closes,
+        and nothing in this view hints at it. <b>Weekly data center reporting cannot see a step coming, only going.</b></p>`,
+  month:`<p>The inversion happens here. Cloud months differ mainly through growth and deliberate decisions, so
+         bar-to-bar movement is modest and directional. The data center months are flat, flat, flat, then a step.
+         Capacity was added in month 18, refreshed in month 31 and expanded again in month 42, and each event
+         raises the floor permanently.</p>
+         <p>Watch the amber line diverge from the bars in the right panel. The workload rises smoothly while the cost
+         rises in stairs, so the gap between the two is stranded capacity when cost runs ahead of demand and
+         contention risk when demand catches up. Cloud has steps too, but they come from decisions such as
+         the commitment purchase, not from concrete and steel.</p>
+         <p>One artefact worth naming: month buckets are 28 to 31 days long, so a February always looks cheap.
+         The metrics on this page are computed on cost per day for exactly that reason.</p>`,
+  quarter:`<p>Now the data center is the volatile one. A quarter is wide enough to contain a capital event, and each
+           event is large and irreversible. Cloud, by contrast, has smoothed into a ramp: five years of hourly chaos
+           has averaged into something you could forecast with a ruler.</p>
+           <p>This is the practical asymmetry. In cloud, the variance is high frequency, small and reversible, so you
+           can act on a Tuesday. In the data center, the variance is low frequency, large and permanent, so your next
+           real decision point may be eighteen months out. Same total spend, entirely different decision cadence.</p>`,
+  year:`<p>At annual grain the shapes have swapped completely. Cloud is a clean growth curve. The data center is a
+        staircase that tracks the same workload in three jumps, at improving cost per unit each time. The two totals
+        diverge here by construction, not as an argument: both start at the same year-one spend, then the modelled
+        workload roughly doubles, and the data center absorbs that growth at falling cost per unit while cloud absorbs
+        it at a flat rate card. Read the shapes, not the gap.</p>
+        <p>Then switch to <b>Cash out</b> and watch the annual view fall apart. Cash cost swings from a refresh-year
+        peak to a trough in the year after, with no change whatsoever in the workload or the service delivered.
+        If your data center reporting is on a cash basis, your year-over-year comparisons are measuring your
+        purchasing calendar, not your technology.</p>`
+};
+
+/* ---- crossover chart ---- */
+function drawCross(){
+  const svg=$('svgCross'); svg.innerHTML='';
+  const W=620,H=330,L=52,R=118,T=22,B=44;
+  const iw=W-L-R, ih=H-T-B;
+  const lo=0.006, hi=0.9;
+  const x=i=>L+(i/(CROSS.length-1))*iw;
+  const y=v=>T+ih-(Math.log(Math.max(v,lo)/lo)/Math.log(hi/lo))*ih;
+
+  [0.01,0.03,0.1,0.3].forEach(v=>{
+    const yy=y(v);
+    el('line',{x1:L,x2:L+iw,y1:yy,y2:yy,stroke:'#FFFFFF','stroke-opacity':0.13,'stroke-width':1},svg);
+    const t=el('text',{x:L-9,y:yy+3.5,'text-anchor':'end',fill:'#FFFFFF','fill-opacity':0.7,'font-size':10,'font-family':'IBM Plex Mono, monospace'},svg);
+    t.textContent=(v*100)+'%';
+  });
+
+  /* crossover band between week and month */
+  const bx1=x(2),bx2=x(3);
+  el('rect',{x:bx1,y:T,width:bx2-bx1,height:ih,fill:'#1fa382','fill-opacity':0.07},svg);
+  const bl=el('text',{x:(bx1+bx2)/2,y:T+13,'text-anchor':'middle',fill:'#1fa382','font-size':10,'font-weight':600,'letter-spacing':0.6},svg);
+  bl.textContent='THEY SWAP HERE';
+
+  CROSS.forEach((c,i)=>{
+    const t=el('text',{x:x(i),y:H-B+18,'text-anchor':'middle',fill:'#FFFFFF','fill-opacity':0.88,'font-size':11,'font-weight':500},svg);
+    t.textContent=c.name;
+    const t2=el('text',{x:x(i),y:H-B+31,'text-anchor':'middle',fill:'#FFFFFF','fill-opacity':0.62,'font-size':9,'font-family':'IBM Plex Mono, monospace'},svg);
+    t2.textContent='n='+c.n;
+  });
+  el('line',{x1:L,x2:L+iw,y1:T+ih,y2:T+ih,stroke:'#FFFFFF','stroke-opacity':0.45,'stroke-width':1.2},svg);
+
+  const draw=(key,color,dash)=>{
+    const pts=CROSS.map((c,i)=>x(i).toFixed(1)+','+y(c[key]).toFixed(1)).join(' ');
+    el('polyline',{points:pts,fill:'none',stroke:color,'stroke-width':2.6,'stroke-linejoin':'round',
+                   'stroke-dasharray':dash||'none'},svg);
+    CROSS.forEach((c,i)=>{
+      el('circle',{cx:x(i),cy:y(c[key]),r:4.2,fill:'#1A2B3C',stroke:color,'stroke-width':2.2},svg);
+      const t=el('text',{x:x(i),y:y(c[key])-11,'text-anchor':'middle',fill:color,'font-size':10.5,
+                         'font-family':'IBM Plex Mono, monospace','font-weight':500},svg);
+      t.textContent=(c[key]*100).toFixed(c[key]<0.1?1:0)+'%';
+    });
+    const last=CROSS.length-1;
+    const lab=el('text',{x:x(last)+12,y:y(CROSS[last][key])+4,fill:color,'font-size':12,'font-weight':600},svg);
+    lab.textContent=key==='cloud'?'Public Cloud':'Data Center';
+  };
+  draw('dc','#F5A623');
+  draw('cloud','#1fa382');
+
+  const ax=el('text',{x:L-9,y:T-8,'text-anchor':'end',fill:'#FFFFFF','fill-opacity':0.7,'font-size':9.5,'font-weight':600,'letter-spacing':0.5},svg);
+  ax.textContent='SWING';
+}
+
+function drawFindings(){
+  const f=id=>CROSS.find(c=>c.id===id);
+  const items=[
+    ['01',`At hourly grain cloud moves <b>${(f('hour').cloud/f('hour').dc).toFixed(0)} times</b> more than the data center
+           (${pctStr(f('hour').cloud)} against ${pctStr(f('hour').dc)}). This is the comparison everyone reaches for,
+           and it is the least informative one, because the data center number is an artefact of amortisation rather
+           than a measurement of anything.`],
+    ['02',`By monthly grain the ranking flips: ${pctStr(f('month').dc)} for the data center against
+           ${pctStr(f('month').cloud)} for cloud. Averaging destroys cloud noise but cannot destroy a step change,
+           because a step is not noise.`],
+    ['03',`Weekly is the quiet point for cloud at ${pctStr(f('week').cloud)}. Fixed seven-day buckets cancel the
+           weekday cycle, which is why weekly reporting feels stable in a way that daily never does.`],
+    ['04',`The two categories are not more or less variable than each other. Their variance lives at different
+           frequencies. Cloud variance is high frequency, small and reversible. Data center variance is low frequency,
+           large and permanent. <b>That difference, not the total, is what changes how you manage each one.</b>`],
+    ['05',`The annual points sit on five observations, so treat them as indicative. Everything at quarterly grain
+           and finer rests on twenty or more.`]
+  ];
+  $('findings').innerHTML=items.map(([n,t])=>
+    '<div class="finding"><span class="fnum">'+n+'</span><p>'+t+'</p></div>').join('');
+}
+
+/* ---- master render ---- */
+function render(){
+  const g=grainOf(state.grain);
+  const cb=g.buckets, db=g.buckets;
+
+  /* cash basis is undefined at hourly grain within this model's resolution */
+  const cashOK=g.cash;
+  $('btnCash').disabled=!cashOK;
+  $('btnCash').style.opacity=cashOK?'1':'0.4';
+  $('btnCash').style.cursor=cashOK?'pointer':'not-allowed';
+  if(!cashOK&&state.dcBasis==='cash'){state.dcBasis='accrued';syncBasis();}
+
+  const skDC=seriesKeyFor('dc');
+  const cloudTots=cb.map(b=>sum(b.cloud,KEYS.cloud));
+  const dcTots=db.map(b=>sum(b[skDC],KEYS[skDC]));
+  const yMax=Math.max(...cloudTots,...dcTots)*1.08;
+
+  drawStack('svgCloud','cloud',cb,yMax);
+  drawStack('svgDC','dc',db,yMax);
+
+  const ct=cloudTots.reduce((a,b)=>a+b,0), dt=dcTots.reduce((a,b)=>a+b,0);
+  const days=cb.reduce((s,b)=>s+b.days,0);
+  $('cloudTotal').textContent=money(ct);
+  $('dcTotal').textContent=money(dt);
+  $('cloudRate').textContent='('+money(ct/days)+' per day)';
+  $('dcRate').textContent='('+money(dt/days)+' per day)';
+
+  $('cloudElastic').textContent=pctStr(demandShare('cloud',cb));
+  $('dcElastic').textContent=pctStr(demandShare(skDC,db));
+
+  drawLegend('legendCloud','cloud',cb);
+  drawLegend('legendDC',skDC,db);
+  drawMetrics('metricsCloud','cloud',cb);
+  drawMetrics('metricsDC',skDC,db);
+
+  $('windowLabel').textContent=g.window;
+  $('readingNote').innerHTML=NOTES[g.id];
+  syncRail();
+}
+function setGrain(id,focus){
+  state.grain=id; render();
+  if(focus){const b=[...$('rail').children].find(x=>x.dataset.id===id); if(b) b.focus();}
+}
+function syncBasis(){
+  $('btnAccrued').setAttribute('aria-pressed',state.dcBasis==='accrued'?'true':'false');
+  $('btnCash').setAttribute('aria-pressed',state.dcBasis==='cash'?'true':'false');
+}
+$('btnAccrued').addEventListener('click',()=>{state.dcBasis='accrued';syncBasis();render();});
+$('btnCash').addEventListener('click',()=>{if(grainOf(state.grain).cash){state.dcBasis='cash';syncBasis();render();}});
+
+buildRail();
+syncBasis();
+drawCross();
+drawFindings();
+render();
+window.addEventListener('scroll',hideTip,{passive:true});
+</script>
+</body>
+</html>

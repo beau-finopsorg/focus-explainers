@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOCUS for Security</title>
+<meta name="description" content="A beginner guide to FOCUS for security teams: use consistent cost and usage data as an early-warning signal for anomalies, shadow spend, and unexpected regions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --f2-dark:#2B3F50; --f2-navy:#1A2B3C; --f2-white:#FFFFFF;
+    --focus-purple:#BD3BFD; --focus-purple-dk:#9b2fd6; --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --ink:rgba(0,0,0,.92); --ink-2:rgba(0,0,0,.72); --ink-3:rgba(0,0,0,.56);
+    --line:rgba(0,0,0,.12); --line-soft:rgba(0,0,0,.08);
+    --bg:#fff; --bg-tint:rgba(0,0,0,.02); --panel:#f9fafa;
+    --shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+    --maxw:920px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; font-family:"IBM Plex Sans",sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; -webkit-font-smoothing:antialiased}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  .nav{position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; padding:14px 24px; background:rgba(26,43,60,.72); backdrop-filter:blur(10px); transition:background .25s ease}
+  .nav .brand{display:flex; align-items:center; gap:12px}
+  .nav .brand svg{height:26px; width:auto}
+  .nav .tag{color:#fff; font-size:.72rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; padding:4px 9px; border-radius:999px; background:rgba(189,59,253,.22); border:1px solid rgba(189,59,253,.5)}
+  .nav .cta{color:#fff; text-decoration:none; font-weight:600; font-size:.9rem; padding:8px 16px; border-radius:8px; background:var(--focus-purple)}
+  .nav .cta:hover{background:var(--focus-purple-dk)}
+  .hero{background:linear-gradient(160deg,#1A2B3C 0%,#2B3F50 100%); color:#fff; padding:70px 0 58px}
+  .hero .back{display:inline-block; color:rgba(255,255,255,.7); font-size:.84rem; font-weight:600; margin-bottom:14px; text-decoration:none}
+  .hero .back:hover{color:#fff}
+  .hero .kicker{color:var(--focus-purple); font-weight:600; letter-spacing:.08em; text-transform:uppercase; font-size:.8rem; margin:0 0 12px}
+  .hero h1{font-size:2.6rem; line-height:1.12; margin:0 0 16px; font-weight:700}
+  .hero p{font-size:1.16rem; color:rgba(255,255,255,.82); max-width:660px; margin:0}
+  section{padding:50px 0}
+  section.tint{background:var(--bg-tint)}
+  h2{font-size:1.5rem; margin:0 0 8px; font-weight:700}
+  .lede{font-size:1.08rem; color:var(--ink-2); max-width:680px; margin:0 0 22px}
+  p{margin:0 0 16px}
+  a{color:var(--focus-purple-dk); text-decoration:none; font-weight:500}
+  a:hover{color:var(--focus-purple)}
+  .cares{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:6px}
+  .care{display:flex; gap:12px; align-items:flex-start; border:1px solid var(--line-soft); border-radius:12px; padding:16px 18px; background:#fff; box-shadow:var(--shadow)}
+  .care .ic{flex:none; width:24px; height:24px; color:var(--focus-purple-dk); margin-top:2px}
+  .care h3{margin:0 0 3px; font-size:1rem}
+  .care p{margin:0; font-size:.92rem; color:var(--ink-2)}
+  .map{display:flex; flex-direction:column; gap:12px; margin-top:6px}
+  .row{display:grid; grid-template-columns:1fr auto 1fr; gap:14px; align-items:center}
+  .row .pain{background:var(--panel); border:1px solid var(--line-soft); border-radius:10px; padding:13px 16px; font-size:.95rem; color:var(--ink-2)}
+  .row .arrow{color:var(--focus-purple); font-weight:700}
+  .row .gain{background:var(--focus-purple-tint); border:1px solid rgba(189,59,253,.3); border-radius:10px; padding:13px 16px; font-size:.95rem; color:var(--ink)}
+  .row .gain b{color:var(--focus-purple-dk)}
+  .cols{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:6px}
+  .colcard{border:1px solid var(--line-soft); border-radius:10px; padding:16px 18px; background:#fff; box-shadow:var(--shadow)}
+  .colcard .name{font-family:"IBM Plex Mono",monospace; font-weight:600; color:var(--focus-purple-dk); font-size:.92rem}
+  .colcard p{margin:5px 0 0; font-size:.92rem; color:var(--ink-2)}
+  .steps{counter-reset:s; margin-top:6px}
+  .stepi{display:grid; grid-template-columns:40px 1fr; gap:16px; padding:16px 0; border-top:1px solid var(--line-soft)}
+  .stepi:first-child{border-top:none}
+  .stepi .n{counter-increment:s; width:34px; height:34px; border-radius:50%; background:var(--focus-purple); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center}
+  .stepi .n::before{content:counter(s)}
+  .stepi h3{margin:2px 0 5px; font-size:1.05rem}
+  .stepi p{margin:0; font-size:.96rem; color:var(--ink-2)}
+  .ctas{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:8px}
+  .ctas a{display:inline-block; padding:11px 20px; border-radius:8px; font-weight:600; text-decoration:none}
+  .ctas a.primary{background:var(--focus-purple); color:#fff}
+  .ctas a.primary:hover{background:var(--focus-purple-dk)}
+  .ctas a.ghost{border:1px solid var(--line); color:var(--ink)}
+  .ctas a.ghost:hover{border-color:var(--focus-purple); color:var(--focus-purple-dk)}
+  .reveal{opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease}
+  .reveal.in{opacity:1; transform:none}
+  footer{background:var(--f2-dark); color:rgba(255,255,255,.86); padding:48px 24px 40px; text-align:center; font-size:.92rem}
+  footer .wrap{max-width:760px}
+  footer a{color:#fff}
+  footer .fine{font-size:.78rem; color:rgba(255,255,255,.5); margin-top:14px}
+  @media (max-width:1023px){ .hero h1{font-size:2.2rem} .cares,.cols{grid-template-columns:1fr} }
+  @media (max-width:767px){ html{font-size:12px} .nav .cta{display:none} .row{grid-template-columns:1fr} .row .arrow{transform:rotate(90deg)} }
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+<div class="wrap">
+<p style="margin:0 0 12px"><a href="focus-by-role.html">← FOCUS by role</a></p><p class="doc-eyebrow">for security teams</p>
+<h1 class="doc-title">FOCUS for Security</h1>
+<p class="doc-lede">Cost and usage data is an early-warning signal. FOCUS is not a security tool, but it gives you that signal in one consistent shape across every account and vendor, so unusual spend, shadow usage, and unexpected regions are easier for your existing review to catch.</p>
+</div>
+
+
+<section>
+  <div class="wrap reveal">
+    <h2>What you care about</h2>
+    <p class="lede">FOCUS is a consistent data source your detection and review processes can run on.</p>
+    <div class="cares"><div class="care"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><div><h3>Anomaly detection</h3><p>Catching unusual usage that can signal compromise or abuse.</p></div></div>
+<div class="care"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M19 9l-5 5-4-4-3 3"/></svg><div><h3>Shadow &amp; unsanctioned spend</h3><p>Finding accounts and services no one approved.</p></div></div>
+<div class="care"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><div><h3>Region &amp; residency</h3><p>Seeing where workloads actually run.</p></div></div>
+<div class="care"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><div><h3>Account hygiene</h3><p>Keeping the account and sub-account map clean.</p></div></div></div>
+  </div>
+</section>
+
+<section class="tint">
+  <div class="wrap reveal">
+    <h2>How FOCUS changes your day</h2>
+    <p class="lede">The recurring friction, and what the standard does about each.</p>
+    <div class="map"><div class="row"><div class="pain">Usage anomalies look different on every platform.</div><div class="arrow" aria-hidden="true">→</div><div class="gain">Daily, standardized charge data makes anomaly checks uniform.</div></div>
+<div class="row"><div class="pain">Shadow accounts hide inside vendor-specific exports.</div><div class="arrow" aria-hidden="true">→</div><div class="gain">Consistent account and sub-account fields surface the full map.</div></div>
+<div class="row"><div class="pain">Region data is formatted differently on every cloud.</div><div class="arrow" aria-hidden="true">→</div><div class="gain">Standard region fields make unexpected geographies stand out.</div></div>
+<div class="row"><div class="pain">A compute spike could be mining or a breach, but it is buried.</div><div class="arrow" aria-hidden="true">→</div><div class="gain">Resource-level usage makes spikes visible quickly.</div></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap reveal">
+    <h2>The fields that matter most to you</h2>
+    <p class="lede">A short list you can do real work with. (The technical names are how they appear in any FOCUS file.)</p>
+    <div class="cols"><div class="colcard"><div class="name">ChargePeriodStart / End</div><p>Daily windows, so sudden changes are easy to detect.</p></div>
+<div class="colcard"><div class="name">SubAccountId</div><p>The account a charge belongs to, for surfacing shadow usage.</p></div>
+<div class="colcard"><div class="name">ServiceName</div><p>What was used, to spot unusual or unsanctioned services.</p></div>
+<div class="colcard"><div class="name">RegionId</div><p>Where the charge occurred, for residency and geo checks.</p></div>
+<div class="colcard"><div class="name">ConsumedQuantity</div><p>How much was used, the basis for spotting abuse spikes.</p></div>
+<div class="colcard"><div class="name">ResourceId</div><p>The specific resource, to trace an anomaly to its source.</p></div></div>
+  </div>
+</section>
+
+<section class="tint">
+  <div class="wrap reveal">
+    <h2>Your first move</h2>
+    <p class="lede">Pick the one closest to a problem on your desk this week.</p>
+    <div class="steps"><div class="stepi"><div class="n"></div><div><h3>Detect daily anomalies</h3><p>Use the <a href="https://focus.finops.org/use-cases/#identify-anomalous-daily-spending-by-subaccount-region-and-service" target="_blank" rel="noopener">daily anomaly use case</a> across account, region, and service.</p></div></div>
+<div class="stepi"><div class="n"></div><div><h3>Map accounts by region</h3><p>Run the <a href="https://focus.finops.org/use-cases/#report-subaccounts-by-region" target="_blank" rel="noopener">subaccounts by region use case</a> to see where workloads run.</p></div></div>
+<div class="stepi"><div class="n"></div><div><h3>Watch cost by region</h3><p>Adapt the <a href="https://focus.finops.org/use-cases/#analyze-service-costs-by-region-2" target="_blank" rel="noopener">service costs by region use case</a> to flag unexpected geographies.</p></div></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap reveal" style="text-align:center">
+    <h2>Keep going</h2>
+    <p class="lede" style="margin:0 auto 18px">Short reads that build on this one.</p>
+    <div class="ctas"><a class="primary" href="../intro/focus-in-5-minutes.html">FOCUS in 5 Minutes</a>
+<a class="ghost" href="../intro/focus-anatomy-of-a-dataset.html">Anatomy of a dataset</a>
+<a class="ghost" href="../intro/focus-glossary.html">Plain-English glossary</a>
+<a class="ghost" href="focus-by-role.html">Other roles</a></div>
+  </div>
+</section>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+<footer>
+  <div class="wrap">
+    <p>A role-based beginner guide for <strong>FOCUS</strong>, the FinOps Open Cost and Usage Specification.</p>
+    <p style="margin-top:14px">Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. </p>
+    <p class="fine">Column descriptions are simplified for newcomers; see the Column Library and Specification for normative definitions.</p>
+  </div>
+</footer>
+
+<script>
+  const obs=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});},{threshold:0.12,rootMargin:"0px 0px -6% 0px"});
+  document.querySelectorAll('.reveal:not(.in)').forEach(el=>obs.observe(el));
+</script>
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

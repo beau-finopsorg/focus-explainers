@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supported Features — FOCUS 1.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --focus-purple:#bd3bfd;
+    --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --focus-green-ring:#009e76;
+    --focus-dark:#2B3F50;
+    --ink-92: rgba(0,0,0,.92);
+    --ink-72: rgba(0,0,0,.72);
+    --ink-56: rgba(0,0,0,.56);
+    --line-08: rgba(0,0,0,.08);
+    --line-12: rgba(0,0,0,.12);
+    --line-24: rgba(0,0,0,.24);
+    --bg-tint: rgba(0,0,0,.02);
+    --bg-panel:#f9fafa;
+    --bg-table-head:#f5f5f5;
+    --border-table:#e0e0e0;
+    --row-even:#f9f9f9;
+    --series-a:#2a78d6;
+    --series-b:#eb6834;
+    --series-c:#1baf7a;
+    --series-d:#8a5cd6;
+    --series-muted:#a9a79f;
+    --chart-surface:#fcfcfb;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:16px;}
+  body{
+    margin:0;
+    font-family:"IBM Plex Sans", sans-serif;
+    color:var(--ink-92);
+    background:#fff;
+    line-height:1.6;
+  }
+  .font-mono{font-family:"IBM Plex Mono", monospace;}
+  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
+  code{font-size:.9em;}
+
+  .site-content a{color:var(--focus-purple);}
+  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
+  h2{font-size:1.6rem; letter-spacing:-.01em;}
+  h3{font-size:1.1rem; margin-bottom:.4em;}
+  p{margin:0 0 1em;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+  section{padding:56px 0;}
+  section + section{border-top:1px solid var(--line-08);}
+  section[id]{scroll-margin-top:70px;}
+  h2,h3{scroll-margin-top:70px;}
+  .eyebrow{
+    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--focus-purple); margin-bottom:.6em;
+  }
+
+  /* ---------- doc header ---------- */
+  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
+  .doc-lede strong{color:var(--ink-92); font-weight:600;}
+  .doc-lede code{background:var(--focus-purple-tint); color:var(--focus-purple);
+    padding:1px 5px; border-radius:4px; font-size:.9em;}
+  .status-strip{
+    display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;
+  }
+  .status-chip{
+    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
+    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
+  }
+  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
+  .status-chip.draft{border-color:var(--focus-purple); color:#9b2fd6; background:var(--focus-purple-tint);}
+  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
+
+  /* ---------- generic components ---------- */
+  .callout{
+    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
+    padding:20px 24px; margin:20px 0;
+  }
+  .callout.rules{border-left:3px solid var(--focus-purple);}
+  .callout.warn{border-left:3px solid #eb6834;}
+  .callout.good{border-left:3px solid var(--focus-green);}
+  .callout ul{margin:0; padding-left:1.1em;}
+  .callout li{margin-bottom:.5em;}
+  .callout li:last-child{margin-bottom:0;}
+  .callout p:last-child{margin-bottom:0;}
+
+  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
+  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
+  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
+  thead th{background:var(--bg-table-head); font-weight:600;}
+  tbody tr:nth-child(even){background:var(--row-even);}
+  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
+
+  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
+  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
+  table.data-table th, table.data-table td{
+    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
+    border:1px solid var(--border-table); border-top:none; border-left:none;
+  }
+  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
+  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
+  table.data-table tr:last-child td{border-bottom:none;}
+  table.data-table tbody tr:nth-child(even){background:var(--row-even);}
+  .nullval{color:var(--ink-56); font-style:italic;}
+
+  .col-card{
+    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  }
+  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
+  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
+  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
+    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
+  }
+  .tag.grey{background:rgba(0,0,0,.05); color:var(--ink-56);}
+  .tag.green{background:rgba(31,163,130,.12); color:#14795f;}
+
+  pre.jsonblock{
+    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
+    white-space:pre;
+  }
+  .jsonblock .k{color:#8a3d99;}
+  .jsonblock .v-num{color:#0d6b3c;}
+  .jsonblock .v-str{color:#1c5cab;}
+  .jsonblock .cmt{color:var(--ink-56); font-style:italic;}
+  .jsonblock .hl{background:var(--focus-purple-tint); border-radius:3px; padding:1px 2px;}
+
+  /* ---------- diagrams ---------- */
+  .diagram{margin:28px 0;}
+  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
+  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
+
+  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
+  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
+  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
+  .legend-item .stat{color:var(--ink-56);}
+  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
+
+  .tooltip{
+    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
+    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:250px;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip .t-em{color:#ffd7a8;}
+
+  /* ---------- interactive toy chrome ---------- */
+  .toy{
+    border:1px solid var(--line-12); border-radius:10px; background:var(--chart-surface);
+    padding:0; margin:28px 0; overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  }
+  .toy-head{
+    padding:12px 18px; border-bottom:1px solid var(--line-08); background:#fff;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .toy-title{font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56);}
+  .toy-body{padding:20px 18px;}
+  .toy-foot{
+    padding:12px 18px; border-top:1px solid var(--line-08); background:#fff;
+    font-size:.84rem; color:var(--ink-72);
+  }
+
+  .seg{display:inline-flex; border:1px solid var(--line-12); border-radius:8px; overflow:hidden; background:#fff; flex-wrap:wrap;}
+  .seg button{
+    font-family:inherit; font-size:.85rem; font-weight:500; padding:7px 14px; border:none;
+    background:#fff; color:var(--ink-72); cursor:pointer; border-right:1px solid var(--line-08);
+    transition:background .12s ease, color .12s ease;
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button:hover{background:var(--bg-tint);}
+  .seg button[aria-pressed="true"]{background:var(--focus-purple-tint); color:var(--focus-purple); font-weight:600;}
+  .seg button:focus-visible{outline:2px solid var(--focus-green-ring); outline-offset:-2px;}
+
+  .switch-list{display:grid; gap:2px;}
+  .switch{
+    display:flex; align-items:flex-start; gap:12px; padding:10px 12px; border-radius:8px;
+    cursor:pointer; border:1px solid transparent; transition:background .12s ease;
+  }
+  .switch:hover{background:var(--bg-tint);}
+  .switch input{position:absolute; opacity:0; width:0; height:0;}
+  .switch .track{
+    flex:none; width:38px; height:21px; border-radius:999px; background:rgba(0,0,0,.16);
+    position:relative; transition:background .15s ease; margin-top:2px;
+  }
+  .switch .track::after{
+    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s ease;
+  }
+  .switch input:checked + .track{background:var(--focus-purple);}
+  .switch input:checked + .track::after{transform:translateX(17px);}
+  .switch input:focus-visible + .track{outline:2px solid var(--focus-green-ring); outline-offset:2px;}
+  .switch .sw-label{font-size:.9rem; line-height:1.4;}
+  .switch .sw-label .sw-id{font-family:"IBM Plex Mono", monospace; font-size:.84rem; font-weight:500;}
+  .switch .sw-label .sw-desc{display:block; color:var(--ink-56); font-size:.82rem; margin-top:1px;}
+
+  .slider-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
+  .slider-row label{font-size:.88rem; font-weight:500; min-width:190px;}
+  .slider-row input[type=range]{
+    flex:1; min-width:160px; accent-color:var(--focus-purple); height:4px;
+  }
+  .slider-row .val{
+    font-family:"IBM Plex Mono", monospace; font-size:.88rem; font-weight:600;
+    min-width:72px; text-align:right; color:var(--focus-purple);
+  }
+
+  .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;}
+  .kpi{
+    flex:1 1 150px; border:1px solid var(--line-12); border-radius:8px; padding:12px 14px; background:#fff;
+  }
+  .kpi .kpi-label{font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-56); margin-bottom:4px;}
+  .kpi .kpi-val{font-family:"IBM Plex Mono", monospace; font-size:1.28rem; font-weight:600; line-height:1.2;}
+  .kpi .kpi-sub{font-size:.78rem; color:var(--ink-56); margin-top:3px;}
+  .kpi.accent .kpi-val{color:var(--focus-purple);}
+  .kpi.good .kpi-val{color:#14795f;}
+  .kpi.bad .kpi-val{color:#c14a1c;}
+
+  .pill-list{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0;}
+  .pill{
+    font-size:.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line-12);
+    background:#fff; color:var(--ink-72); font-family:"IBM Plex Mono", monospace;
+  }
+  .pill.on{background:var(--focus-purple-tint); border-color:var(--focus-purple); color:var(--focus-purple); font-weight:600;}
+  .pill.off{opacity:.4; text-decoration:line-through;}
+  .pill.new{background:rgba(31,163,130,.1); border-color:var(--focus-green); color:#14795f; font-weight:600;}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0;}
+  .panel{
+    border:1px solid var(--line-12); border-radius:8px; background:#fff; padding:16px 18px;
+  }
+  .panel h4{margin:0 0 .5em; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); font-weight:600;}
+  .panel.bad{border-top:3px solid #eb6834;}
+  .panel.good{border-top:3px solid var(--focus-green);}
+
+  .steps{counter-reset:step; margin:20px 0; padding:0; list-style:none;}
+  .steps li{
+    counter-increment:step; position:relative; padding-left:40px; margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step); position:absolute; left:0; top:1px;
+    width:26px; height:26px; border-radius:50%; background:var(--focus-purple-tint);
+    color:var(--focus-purple); font-weight:700; font-size:.82rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+
+  footer.doc-footer{padding:30px 0 0; font-size:.84rem; color:var(--ink-56); border-top:1px solid var(--line-08);}
+  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
+  footer.doc-footer .attn{color:var(--ink-72);}
+  footer.doc-footer .draft-note{
+    border-left:3px solid var(--focus-purple); padding:2px 0 2px 14px; margin-bottom:16px; color:var(--ink-72);
+  }
+
+  @media (max-width: 1023px){
+    .two-col{grid-template-columns:1fr;}
+  }
+  @media (max-width: 767px){
+    html{font-size:12px;}
+    table{font-size:1rem;}
+    .slider-row label{min-width:100%;}
+    /* prose tables scroll rather than pushing the page wide */
+    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
+    .seg{max-width:100%;}
+    .seg button{padding:7px 10px;}
+  }
+#f-table{min-width:0;} #f-table th,#f-table td{padding:8px 10px; font-size:.76rem;}</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+
+<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.2 <span class="sep">/</span> Supported Features</p>
+<h1 class="doc-title">The section that requires nothing</h1>
+<p class="doc-lede">v1.2 added a whole new section 2 and renumbered the rest of the specification. It contains sixteen features, <strong>none of them new</strong>, and not one of them is something a provider is obliged to support.</p>
+<div class="status-strip"><span class="status-chip live">Ratified · FOCUS v1.2</span><span class="status-chip ">§2 · 16 features</span><span class="status-chip ">Descriptive, not normative</span><span class="status-chip ">Renumbered everything below</span></div>
+<hr class="doc-rule">
+
+
+<section id="change">
+  <div class="wrap">
+    <div class="eyebrow">The change</div>
+    <h2>A whole section appeared, and every citation moved</h2>
+
+    <p>FOCUS v1.2 inserted a new section 2, <strong>Supported Features</strong>, ahead of the columns. That
+    pushed everything below it down by one. Columns went from &sect;2 to &sect;3, attributes from &sect;3 to
+    &sect;4, metadata from &sect;4 to &sect;5, and so on.</p>
+
+    <p>Every column citation anyone had written became wrong. Billing Account ID was &sect;2.3 in v1.1 and
+    &sect;3.3 in v1.2, and the column itself did not change at all.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">Top-level sections</span>
+        <div class="seg" id="s-seg">
+          <button data-seg="v11">v1.1</button>
+          <button data-seg="v12">v1.2</button>
+        </div>
+      </div>
+      <div class="toy-body"><div id="s-list"></div></div>
+      <div class="toy-foot" id="s-foot"></div>
+    </div>
+
+    <p>So what is the new section for? Its preamble is short and worth reading in full, because it tells you
+    exactly how much authority to give it:</p>
+
+    <div class="callout rules">
+      <p><em>&ldquo;The FOCUS specification is designed to meet the needs of FinOps practitioners in numerous
+      scenarios. The following section contains features supported by the FOCUS specification. This list does
+      not represent all possible combinations or use of FOCUS data but does represent core capabilities that
+      the FOCUS specification supports.&rdquo;</em></p>
+      <p style="margin-top:.7em; font-size:.86rem; color:var(--ink-56);">&mdash; FOCUS v1.2 &sect;2, complete preamble</p>
+    </div>
+  </div>
+</section>
+
+<section id="notnormative">
+  <div class="wrap">
+    <div class="eyebrow">The status</div>
+    <h2>Section 2 is documentation, not requirements</h2>
+
+    <p>Read that preamble again for what is absent. No MUST. No SHOULD. No MAY. Not a single RFC 2119 keyword
+    in the whole introduction, and an explicit disclaimer that the list is incomplete.</p>
+
+    <p><strong>There is no requirement anywhere in FOCUS that a data generator support any &sect;2
+    feature.</strong> Conformance is established entirely at the column level, through each column's own
+    normative requirements and its feature level designation.</p>
+
+    <div class="callout warn">
+      <p><strong>Which brings us to the worst piece of naming in the specification.</strong> FOCUS has two
+      distinct concepts that both use the word "feature":</p>
+      <div class="two-col" style="margin-top:.8em;">
+        <div class="panel">
+          <h4>Feature <em>Level</em> &mdash; &sect;1.7</h4>
+          <p style="margin:0;font-size:.92rem;">A per-column conformance designation. Mandatory, Conditional,
+          Recommended, Optional. <strong>Normative.</strong> Determines whether a dataset conforms.</p>
+        </div>
+        <div class="panel">
+          <h4>Supported <em>Features</em> &mdash; &sect;2</h4>
+          <p style="margin:0;font-size:.92rem;">A catalogue of capabilities FOCUS enables, each with the
+          columns it needs. <strong>Descriptive.</strong> Determines nothing.</p>
+        </div>
+      </div>
+      <p style="margin-top:.8em;">They are unrelated. A column's feature level has nothing to do with which
+      &sect;2 features exist. If a conversation about "features" is going in circles, this is usually why.</p>
+    </div>
+
+    <p>Worth noting in passing: &sect;1.7's opening sentence says a column is designated
+    <em>&ldquo;'Mandatory', 'Conditional', or 'Optional'&rdquo;</em> &mdash; three levels &mdash; while the
+    criteria list immediately below defines four, including Recommended. That inconsistency is present in
+    v1.2 and still present in v1.4. The set is four.</p>
+  </div>
+</section>
+
+<section id="catalogue">
+  <div class="wrap">
+    <div class="eyebrow">The catalogue</div>
+    <h2>Sixteen features, and not one of them is new</h2>
+
+    <p>Here is the detail that reframes the whole section. Every feature in v1.2 &sect;2 carries an
+    "Introduced (Version)" of <strong>0.5, 1.0, or 1.1</strong>. None says 1.2.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">v1.2 §2, by the version each feature dates from</span>
+        <div class="seg" id="f-seg">
+          <button data-seg="all">All 16</button>
+          <button data-seg="0.5">From 0.5</button>
+          <button data-seg="1.0">From 1.0</button>
+          <button data-seg="1.1">From 1.1</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <div class="table-scroll" style="margin:0;">
+          <table class="data-table" id="f-table">
+            <thead><tr><th>§</th><th>Feature</th><th>Introduced (Version)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="kpi-row" id="f-kpi" style="margin-top:18px;"></div>
+      </div>
+      <div class="toy-foot" id="f-foot"></div>
+    </div>
+
+    <p>v1.2 did not add capabilities at the feature layer. It <em>documented</em> capabilities that had
+    existed since 0.5 and had never been written down as such. That is a modest-sounding contribution and a
+    genuinely valuable one: before &sect;2, working out which columns you needed for chargeback meant reading
+    fifty column definitions and inferring.</p>
+  </div>
+</section>
+
+<section id="anatomy">
+  <div class="wrap">
+    <div class="eyebrow">The shape</div>
+    <h2>What a feature entry contains</h2>
+
+    <p>Each entry follows the same five-part structure. The subsection names, quoted exactly from
+    &sect;2.1:</p>
+
+    <table>
+      <caption>Feature entry structure, &sect;2.1 Account Structures</caption>
+      <thead><tr><th style="width:22%">Subsection</th><th>What it gives you</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">2.1.1 Description</td><td>Prose explaining the FinOps scenario and why it matters</td></tr>
+        <tr><td class="mono">2.1.2 Directly Dependent Columns</td><td>The columns without which the feature does not work</td></tr>
+        <tr><td class="mono">2.1.3 Supporting Columns</td><td>Columns that enrich it but are not load-bearing</td></tr>
+        <tr><td class="mono">2.1.4 Example SQL Query</td><td>A worked query you can adapt</td></tr>
+        <tr><td class="mono">2.1.5 Introduced (Version)</td><td>When the capability first existed</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <p><strong>The pattern bends in four places</strong>, which matters if you are parsing &sect;2
+      programmatically rather than reading it:</p>
+      <ul style="margin-top:.6em;">
+        <li><strong>&sect;2.4</strong> (Commit Usage and Under Usage) splits the query into two &mdash; one for
+        commitment discounts, one for capacity reservations &mdash; pushing Introduced to 2.4.6.</li>
+        <li><strong>&sect;2.11</strong> (Marketplace Purchases) likewise has two queries, one per dataset
+        perspective. Introduced sits at 2.11.6.</li>
+        <li><strong>&sect;2.7</strong> (Custom Columns) has no Supporting Columns subsection at all.</li>
+        <li><strong>&sect;2.14</strong> (Schema Metadata) has only three subsections and substitutes
+        <em>Applicable Metadata</em> for the column lists, because it describes metadata rather than columns
+        &mdash; so it has no query either.</li>
+      </ul>
+    </div>
+
+    <p>Note the singular in "Example SQL <em>Query</em>". It is not "Example Queries", and the two entries
+    that carry more than one spell out what each is for in the subsection heading.</p>
+  </div>
+</section>
+
+<section id="growth">
+  <div class="wrap">
+    <div class="eyebrow">Since then</div>
+    <h2>Sixteen, then twenty-one, then twenty-three</h2>
+
+    <div class="diagram" id="dg-growth"></div>
+    <p class="diagram-caption">Feature count by release. v1.3's five additions are the ones that describe the
+    datasets pivot; v1.4's two describe the invoice work.</p>
+
+    <table>
+      <caption>What each later release added to &sect;2</caption>
+      <thead><tr><th style="width:14%">Release</th><th>Added</th></tr></thead>
+      <tbody>
+        <tr><td><strong>v1.3</strong></td>
+            <td>Contract Commitments &middot; Data Generator-Calculated Split Cost Allocation &middot;
+            Dataset Instance Metadata &middot; Recency Metadata &middot; Participating Entity Identification.
+            Also renamed "Provider Services" to "Service Provider Services".</td></tr>
+        <tr><td><strong>v1.4</strong></td>
+            <td>Commitment Program Eligibility Details &middot; Invoice Reconciliation.</td></tr>
+      </tbody>
+    </table>
+
+    <p>Read that v1.3 list against <a href="../spec-1-3/focus-13-datasets.html">the datasets pivot</a> and the pattern is
+    clear: when FOCUS adds a structural capability, it now also adds the &sect;2 entry that explains what the
+    capability is for. The section has become the place where the specification says what it is <em>for</em>,
+    as opposed to what it <em>requires</em>.</p>
+
+    <div class="callout warn">
+      <p><strong>One caution if you build tooling from &sect;2.</strong> The feature entries can lag the
+      column definitions. &sect;2.6 Contract Commitments in v1.4 still lists only the thirteen v1.3-era
+      Contract Commitment columns under Supporting Columns, although &sect;3.3 defines thirty. Generate
+      checklists from &sect;3, and use &sect;2 for orientation.</p>
+    </div>
+  </div>
+</section>
+
+<section id="practice">
+  <div class="wrap">
+    <div class="eyebrow">In practice</div>
+    <h2>How to actually use section 2</h2>
+
+    <ol class="steps">
+      <li><strong>Start here when scoping, not when validating.</strong> "Which columns do I need for
+      chargeback?" is a &sect;2 question and it answers in seconds. "Is this dataset conformant?" is a
+      &sect;3 question and &sect;2 cannot answer it.</li>
+      <li><strong>Use Directly Dependent Columns as your minimum viable ingest.</strong> If you only need
+      three features, the union of their dependent columns is a defensible starting subset &mdash; and v1.4's
+      Dataset Configuration attribute explicitly permits a provider to give you only the columns you
+      select.</li>
+      <li><strong>Do not ask a vendor which &sect;2 features they support.</strong> The question has no
+      defined answer; nothing obliges a generator to support any of them. Ask which <em>columns</em> they
+      populate, and derive the features yourself.</li>
+      <li><strong>Take the example queries.</strong> Sixteen worked SQL examples written by the people who
+      wrote the spec, and they are the fastest correction available for anyone whose mental model of a FOCUS
+      query is slightly off.</li>
+    </ol>
+  </div>
+</section>
+
+
+<footer class="doc-footer">
+  <div class="wrap">
+
+    <p class="attn">&sect;2 Supported Features was introduced in <strong>FOCUS v1.2</strong>, ratified
+    29 May 2025. Section structure, the &sect;2 preamble, subsection names and the "Introduced (Version)"
+    value for every feature are read verbatim from the ratified v1.1 and v1.2 specifications. Per-feature column
+    lists are not reproduced here &mdash; &sect;2 carries the Directly Dependent and Supporting Columns for
+    each feature, and &sect;2.1 is shown above as the worked example. The &sect;1.7 three-versus-four feature-level inconsistency
+    noted above is present in the published text of both v1.2 and v1.4.</p>
+    <p>Sources: <a href="https://focus.finops.org/focus-specification/v1-2/" target="_blank" rel="noopener">FOCUS Specification v1.2</a>
+    &sect;1.7, &sect;2, &sect;2.1; and <a href="https://focus.finops.org/focus-specification/v1-1/" target="_blank" rel="noopener">v1.1</a>.
+    Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under CC BY 4.0.</p>
+
+  </div>
+</footer>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+
+/* ---- tiny helpers shared by every FOCUS explainer ---- */
+var NS='http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){
+  var isSvg = ['svg','g','rect','text','line','path','circle','polygon','polyline','tspan','defs','marker','ellipse'].indexOf(tag)>-1;
+  var n = isSvg ? document.createElementNS(NS, tag) : document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==='text'){ n.textContent = attrs[k]; }
+    else if(k==='html'){ n.innerHTML = attrs[k]; }
+    else { n.setAttribute(k, attrs[k]); }
+  }
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function money(n, dp){ dp = (dp===undefined)?2:dp;
+  return '$' + n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+function num(n, dp){ dp = (dp===undefined)?0:dp;
+  return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+
+var TIP = document.getElementById('tooltip');
+function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('show'); tipMove(evt); }
+function tipMove(evt){
+  if(!TIP) return;
+  var x = (evt.clientX!==undefined) ? evt.clientX : 0, y = (evt.clientY!==undefined) ? evt.clientY : 0;
+  if(evt.type==='focus' && evt.target.getBoundingClientRect){
+    var r = evt.target.getBoundingClientRect(); x = r.left + r.width/2; y = r.top;
+  }
+  var w = TIP.offsetWidth, h = TIP.offsetHeight;
+  var left = Math.min(Math.max(8, x + 14), window.innerWidth - w - 8);
+  var top  = Math.max(8, y - h - 12);
+  TIP.style.left = left+'px'; TIP.style.top = top+'px';
+}
+function tipOff(){ if(TIP) TIP.classList.remove('show'); }
+function bindTip(node, htmlFn){
+  node.addEventListener('mouseenter', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('mousemove', tipMove);
+  node.addEventListener('mouseleave', tipOff);
+  node.addEventListener('focus', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('blur', tipOff);
+  if(!node.hasAttribute('tabindex')) node.setAttribute('tabindex','0');
+}
+/* segmented control: container with [data-seg] buttons */
+function segment(container, onChange){
+  var btns = container.querySelectorAll('button');
+  function set(v){
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed', btns[i].dataset.seg===v ? 'true':'false'); }
+    onChange(v);
+  }
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click', function(){ set(b.dataset.seg); }); })(btns[i]);
+  }
+  set(container.querySelector('button').dataset.seg);
+  return set;
+}
+
+
+/* ---------------- section renumbering ---------------- */
+var SECS={
+  v11:[['1','Introduction'],['2','Columns (50)'],['3','Attributes (9)'],['4','Metadata'],
+       ['5','Use Case Library'],['6','Glossary'],['7','Appendix']],
+  v12:[['1','Introduction'],['2','Supported Features (16)'],['3','Columns (57)'],['4','Attributes (9)'],
+       ['5','Metadata'],['6','Use Case Library'],['7','Glossary'],['8','Appendix']]
+};
+(function(){
+  var host=document.getElementById('s-list'), foot=document.getElementById('s-foot');
+  segment(document.getElementById('s-seg'), function(v){
+    host.innerHTML='';
+    SECS[v].forEach(function(s,i){
+      var isNew = (v==='v12' && s[0]==='2');
+      var shifted = (v==='v12' && +s[0]>2);
+      var row=el('div',{},host);
+      row.style.cssText='display:flex;gap:14px;align-items:baseline;padding:8px 6px;border-bottom:1px solid var(--line-08);'+
+        (isNew?'background:var(--focus-purple-tint);border-radius:6px;':'');
+      var n=el('span',{text:'§'+s[0]},row);
+      n.style.cssText='flex:none;width:34px;font-family:"IBM Plex Mono",monospace;font-weight:600;'+
+        (isNew?'color:var(--focus-purple);':'color:var(--ink-56);');
+      var t=el('span',{text:s[1]},row);
+      t.style.cssText='font-size:.95rem;'+(isNew?'font-weight:700;color:var(--focus-purple);':'');
+      if(shifted){
+        var tag=el('span',{text:'was §'+(+s[0]-1)},row);
+        tag.style.cssText='margin-left:auto;font-size:.78rem;color:var(--ink-56);font-family:"IBM Plex Mono",monospace;';
+      }
+      if(isNew){
+        var nt=el('span',{text:'NEW'},row);
+        nt.style.cssText='margin-left:auto;font-size:.7rem;font-weight:700;letter-spacing:.05em;color:var(--focus-purple);';
+      }
+    });
+    foot.innerHTML = v==='v11'
+      ? 'Seven top-level sections. Columns sat at §2, so every column in the spec was cited as §2.something.'
+      : 'Eight. One insertion at §2 shifted six sections down and invalidated every column citation anyone had written &mdash; '+
+        'without changing a single column.';
+  });
+})();
+
+/* ---------------- feature catalogue ---------------- */
+var FEATURES=[
+  ['2.1','Account Structures','0.5'],
+  ['2.2','Billed Cost and Invoice Alignment','0.5'],
+  ['2.3','Charge Categorization','1.0'],
+  ['2.4','Commit Usage and Under Usage','1.0'],
+  ['2.5','Cost and Usage Attribution','1.0'],
+  ['2.6','Cost Comparison','0.5'],
+  ['2.7','Custom Columns','0.5'],
+  ['2.8','Data Granularity','0.5'],
+  ['2.9','Effective Cost Analysis','0.5'],
+  ['2.10','Location','1.0'],
+  ['2.11','Marketplace Purchases','1.0'],
+  ['2.12','Provider Services','0.5'],
+  ['2.13','Resource Usage','1.0'],
+  ['2.14','Schema Metadata','1.1'],
+  ['2.15','Service Categorization','1.1'],
+  ['2.16','Verification, Comparison, and Fluctuation Tracking of Unit Prices','1.0']
+];
+(function(){
+  var tbody=document.querySelector('#f-table tbody'), kpi=document.getElementById('f-kpi'), foot=document.getElementById('f-foot');
+  segment(document.getElementById('f-seg'), function(v){
+    var rows = v==='all' ? FEATURES : FEATURES.filter(function(f){ return f[2]===v; });
+    tbody.innerHTML='';
+    rows.forEach(function(f){
+      var tr=el('tr',{},tbody);
+      el('td',{text:f[0]},tr);
+      var n=el('td',{text:f[1]},tr); n.style.whiteSpace='normal';
+      var iv=el('td',{text:f[2]},tr); iv.style.cssText='font-weight:600;color:var(--focus-purple);';
+    });
+    var counts={'0.5':0,'1.0':0,'1.1':0,'1.2':0};
+    FEATURES.forEach(function(f){ counts[f[2]]++; });
+    kpi.innerHTML=
+      '<div class="kpi"><div class="kpi-label">Shown</div><div class="kpi-val">'+rows.length+
+        '</div><div class="kpi-sub">of 16 features</div></div>'+
+      '<div class="kpi"><div class="kpi-label">From 0.5</div><div class="kpi-val">'+counts['0.5']+
+        '</div><div class="kpi-sub">predate 1.0</div></div>'+
+      '<div class="kpi"><div class="kpi-label">From 1.0 / 1.1</div><div class="kpi-val">'+
+        (counts['1.0']+counts['1.1'])+'</div><div class="kpi-sub">already shipped</div></div>'+
+      '<div class="kpi bad"><div class="kpi-label">Introduced in 1.2</div><div class="kpi-val">'+counts['1.2']+
+        '</div><div class="kpi-sub">none of them</div></div>';
+    foot.innerHTML = v==='all'
+      ? '<strong>Zero features carry “Introduced 1.2.”</strong> The section is new; its contents are not. '+
+        'v1.2 wrote down capabilities that had existed since 0.5 and had never been catalogued.'
+      : 'Filtered to features dating from <strong>'+v+'</strong>. Each entry in §2 also carries its Directly '+
+        'Dependent and Supporting Columns — see §2.1 above for the shape.';
+  });
+})();
+
+/* ---------------- growth ---------------- */
+(function(){
+  var host=document.getElementById('dg-growth'); if(!host) return;
+  var W=900,H=200;
+  var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img',
+    'aria-label':'Supported feature count: none in 1.1, 16 in 1.2, 21 in 1.3, 23 in 1.4.'},host);
+  el('rect',{x:0,y:0,width:W,height:H,fill:'var(--chart-surface)',rx:10},svg);
+  var R=[{v:'v1.1',n:0,c:'var(--series-muted)',note:'no §2 at all'},
+         {v:'v1.2',n:16,c:'var(--focus-purple)',note:'section created'},
+         {v:'v1.3',n:21,c:'var(--series-a)',note:'+5 · datasets, recency'},
+         {v:'v1.4',n:23,c:'var(--series-c)',note:'+2 · invoice, eligibility'}];
+  var x0=110, colW=196, base=140, max=24;
+  R.forEach(function(r,i){
+    var x=x0+i*colW, h=r.n/max*96;
+    if(r.n===0){
+      el('line',{x1:x,y1:base,x2:x+140,y2:base,stroke:r.c,'stroke-width':2,'stroke-dasharray':'5 4'},svg);
+    } else {
+      el('rect',{x:x,y:base-h,width:140,height:h,rx:4,fill:r.c},svg);
+      var n=el('text',{x:x+70,y:base-h-8,'text-anchor':'middle','font-size':15,'font-weight':700,fill:r.c},svg);
+      n.textContent=r.n;
+    }
+    var v=el('text',{x:x+70,y:base+20,'text-anchor':'middle','font-size':12.5,'font-weight':600},svg);
+    v.textContent=r.v;
+    var nt=el('text',{x:x+70,y:base+37,'text-anchor':'middle','font-size':10.5,fill:'var(--ink-56)'},svg);
+    nt.textContent=r.note;
+  });
+  var t=el('text',{x:30,y:26,'font-size':11.5,'font-weight':600,fill:'var(--ink-56)'},svg);
+  t.textContent='SUPPORTED FEATURES PER RELEASE';
+})();
+
+})();
+</script>
+</body>
+</html>

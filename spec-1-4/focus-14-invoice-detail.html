@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Invoice Detail dataset — FOCUS 1.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --focus-purple:#bd3bfd;
+    --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --focus-green-ring:#009e76;
+    --focus-dark:#2B3F50;
+    --ink-92: rgba(0,0,0,.92);
+    --ink-72: rgba(0,0,0,.72);
+    --ink-56: rgba(0,0,0,.56);
+    --line-08: rgba(0,0,0,.08);
+    --line-12: rgba(0,0,0,.12);
+    --line-24: rgba(0,0,0,.24);
+    --bg-tint: rgba(0,0,0,.02);
+    --bg-panel:#f9fafa;
+    --bg-table-head:#f5f5f5;
+    --border-table:#e0e0e0;
+    --row-even:#f9f9f9;
+    --series-a:#2a78d6;
+    --series-b:#eb6834;
+    --series-c:#1baf7a;
+    --series-d:#8a5cd6;
+    --series-muted:#a9a79f;
+    --chart-surface:#fcfcfb;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:16px;}
+  body{
+    margin:0;
+    font-family:"IBM Plex Sans", sans-serif;
+    color:var(--ink-92);
+    background:#fff;
+    line-height:1.6;
+  }
+  .font-mono{font-family:"IBM Plex Mono", monospace;}
+  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
+  code{font-size:.9em;}
+
+  .site-content a{color:var(--focus-purple);}
+  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
+  h2{font-size:1.6rem; letter-spacing:-.01em;}
+  h3{font-size:1.1rem; margin-bottom:.4em;}
+  p{margin:0 0 1em;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+  section{padding:56px 0;}
+  section + section{border-top:1px solid var(--line-08);}
+  section[id]{scroll-margin-top:70px;}
+  h2,h3{scroll-margin-top:70px;}
+  .eyebrow{
+    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--focus-purple); margin-bottom:.6em;
+  }
+
+  /* ---------- doc header ---------- */
+  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
+  .doc-lede strong{color:var(--ink-92); font-weight:600;}
+  .doc-lede code{background:var(--focus-purple-tint); color:var(--focus-purple);
+    padding:1px 5px; border-radius:4px; font-size:.9em;}
+  .status-strip{
+    display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;
+  }
+  .status-chip{
+    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
+    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
+  }
+  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
+  .status-chip.draft{border-color:var(--focus-purple); color:#9b2fd6; background:var(--focus-purple-tint);}
+  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
+
+  /* ---------- generic components ---------- */
+  .callout{
+    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
+    padding:20px 24px; margin:20px 0;
+  }
+  .callout.rules{border-left:3px solid var(--focus-purple);}
+  .callout.warn{border-left:3px solid #eb6834;}
+  .callout.good{border-left:3px solid var(--focus-green);}
+  .callout ul{margin:0; padding-left:1.1em;}
+  .callout li{margin-bottom:.5em;}
+  .callout li:last-child{margin-bottom:0;}
+  .callout p:last-child{margin-bottom:0;}
+
+  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
+  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
+  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
+  thead th{background:var(--bg-table-head); font-weight:600;}
+  tbody tr:nth-child(even){background:var(--row-even);}
+  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
+
+  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
+  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
+  table.data-table th, table.data-table td{
+    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
+    border:1px solid var(--border-table); border-top:none; border-left:none;
+  }
+  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
+  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
+  table.data-table tr:last-child td{border-bottom:none;}
+  table.data-table tbody tr:nth-child(even){background:var(--row-even);}
+  .nullval{color:var(--ink-56); font-style:italic;}
+
+  .col-card{
+    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  }
+  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
+  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
+  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
+    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
+  }
+  .tag.grey{background:rgba(0,0,0,.05); color:var(--ink-56);}
+  .tag.green{background:rgba(31,163,130,.12); color:#14795f;}
+
+  pre.jsonblock{
+    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
+    white-space:pre;
+  }
+  .jsonblock .k{color:#8a3d99;}
+  .jsonblock .v-num{color:#0d6b3c;}
+  .jsonblock .v-str{color:#1c5cab;}
+  .jsonblock .cmt{color:var(--ink-56); font-style:italic;}
+  .jsonblock .hl{background:var(--focus-purple-tint); border-radius:3px; padding:1px 2px;}
+
+  /* ---------- diagrams ---------- */
+  .diagram{margin:28px 0;}
+  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
+  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
+
+  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
+  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
+  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
+  .legend-item .stat{color:var(--ink-56);}
+  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
+
+  .tooltip{
+    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
+    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:250px;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip .t-em{color:#ffd7a8;}
+
+  /* ---------- interactive toy chrome ---------- */
+  .toy{
+    border:1px solid var(--line-12); border-radius:10px; background:var(--chart-surface);
+    padding:0; margin:28px 0; overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  }
+  .toy-head{
+    padding:12px 18px; border-bottom:1px solid var(--line-08); background:#fff;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .toy-title{font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56);}
+  .toy-body{padding:20px 18px;}
+  .toy-foot{
+    padding:12px 18px; border-top:1px solid var(--line-08); background:#fff;
+    font-size:.84rem; color:var(--ink-72);
+  }
+
+  .seg{display:inline-flex; border:1px solid var(--line-12); border-radius:8px; overflow:hidden; background:#fff; flex-wrap:wrap;}
+  .seg button{
+    font-family:inherit; font-size:.85rem; font-weight:500; padding:7px 14px; border:none;
+    background:#fff; color:var(--ink-72); cursor:pointer; border-right:1px solid var(--line-08);
+    transition:background .12s ease, color .12s ease;
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button:hover{background:var(--bg-tint);}
+  .seg button[aria-pressed="true"]{background:var(--focus-purple-tint); color:var(--focus-purple); font-weight:600;}
+  .seg button:focus-visible{outline:2px solid var(--focus-green-ring); outline-offset:-2px;}
+
+  .switch-list{display:grid; gap:2px;}
+  .switch{
+    display:flex; align-items:flex-start; gap:12px; padding:10px 12px; border-radius:8px;
+    cursor:pointer; border:1px solid transparent; transition:background .12s ease;
+  }
+  .switch:hover{background:var(--bg-tint);}
+  .switch input{position:absolute; opacity:0; width:0; height:0;}
+  .switch .track{
+    flex:none; width:38px; height:21px; border-radius:999px; background:rgba(0,0,0,.16);
+    position:relative; transition:background .15s ease; margin-top:2px;
+  }
+  .switch .track::after{
+    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s ease;
+  }
+  .switch input:checked + .track{background:var(--focus-purple);}
+  .switch input:checked + .track::after{transform:translateX(17px);}
+  .switch input:focus-visible + .track{outline:2px solid var(--focus-green-ring); outline-offset:2px;}
+  .switch .sw-label{font-size:.9rem; line-height:1.4;}
+  .switch .sw-label .sw-id{font-family:"IBM Plex Mono", monospace; font-size:.84rem; font-weight:500;}
+  .switch .sw-label .sw-desc{display:block; color:var(--ink-56); font-size:.82rem; margin-top:1px;}
+
+  .slider-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
+  .slider-row label{font-size:.88rem; font-weight:500; min-width:190px;}
+  .slider-row input[type=range]{
+    flex:1; min-width:160px; accent-color:var(--focus-purple); height:4px;
+  }
+  .slider-row .val{
+    font-family:"IBM Plex Mono", monospace; font-size:.88rem; font-weight:600;
+    min-width:72px; text-align:right; color:var(--focus-purple);
+  }
+
+  .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;}
+  .kpi{
+    flex:1 1 150px; border:1px solid var(--line-12); border-radius:8px; padding:12px 14px; background:#fff;
+  }
+  .kpi .kpi-label{font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-56); margin-bottom:4px;}
+  .kpi .kpi-val{font-family:"IBM Plex Mono", monospace; font-size:1.28rem; font-weight:600; line-height:1.2;}
+  .kpi .kpi-sub{font-size:.78rem; color:var(--ink-56); margin-top:3px;}
+  .kpi.accent .kpi-val{color:var(--focus-purple);}
+  .kpi.good .kpi-val{color:#14795f;}
+  .kpi.bad .kpi-val{color:#c14a1c;}
+
+  .pill-list{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0;}
+  .pill{
+    font-size:.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line-12);
+    background:#fff; color:var(--ink-72); font-family:"IBM Plex Mono", monospace;
+  }
+  .pill.on{background:var(--focus-purple-tint); border-color:var(--focus-purple); color:var(--focus-purple); font-weight:600;}
+  .pill.off{opacity:.4; text-decoration:line-through;}
+  .pill.new{background:rgba(31,163,130,.1); border-color:var(--focus-green); color:#14795f; font-weight:600;}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0;}
+  .panel{
+    border:1px solid var(--line-12); border-radius:8px; background:#fff; padding:16px 18px;
+  }
+  .panel h4{margin:0 0 .5em; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); font-weight:600;}
+  .panel.bad{border-top:3px solid #eb6834;}
+  .panel.good{border-top:3px solid var(--focus-green);}
+
+  .steps{counter-reset:step; margin:20px 0; padding:0; list-style:none;}
+  .steps li{
+    counter-increment:step; position:relative; padding-left:40px; margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step); position:absolute; left:0; top:1px;
+    width:26px; height:26px; border-radius:50%; background:var(--focus-purple-tint);
+    color:var(--focus-purple); font-weight:700; font-size:.82rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+
+  footer.doc-footer{padding:30px 0 0; font-size:.84rem; color:var(--ink-56); border-top:1px solid var(--line-08);}
+  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
+  footer.doc-footer .attn{color:var(--ink-72);}
+  footer.doc-footer .draft-note{
+    border-left:3px solid var(--focus-purple); padding:2px 0 2px 14px; margin-bottom:16px; color:var(--ink-72);
+  }
+
+  @media (max-width: 1023px){
+    .two-col{grid-template-columns:1fr;}
+  }
+  @media (max-width: 767px){
+    html{font-size:12px;}
+    table{font-size:1rem;}
+    .slider-row label{min-width:100%;}
+    /* prose tables scroll rather than pushing the page wide */
+    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
+    .seg{max-width:100%;}
+    .seg button{padding:7px 10px;}
+  }
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+
+<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.4 <span class="sep">/</span> Invoice Detail</p>
+<h1 class="doc-title">Making the bill and the data agree</h1>
+<p class="doc-lede">Finance has an invoice, you have a dataset, and they disagree. The <strong>Invoice Detail dataset</strong> connects the two line for line &mdash; and, more usefully, defines exactly how far apart they are allowed to be.</p>
+<div class="status-strip"><span class="status-chip live">Ratified · FOCUS v1.4</span><span class="status-chip ">22 columns</span><span class="status-chip ">Transaction · Conditional</span><span class="status-chip ">Joins on issuer + invoice</span></div>
+<hr class="doc-rule">
+
+
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The problem</div>
+    <h2>Two numbers that are supposed to be the same one</h2>
+
+    <p>Finance has an invoice. You have a FOCUS dataset. Both claim to describe the same month of spend, and
+    they do not agree. Somebody now has to work out whether the gap is tax, timing, a credit that landed late,
+    or an actual error &mdash; and until they do, nobody trusts either number.</p>
+
+    <p>Before FOCUS v1.4 there was no standard way to close that loop. Cost and Usage told you what you
+    <em>consumed</em>. The invoice told you what you <em>owe</em>. Nothing in the specification connected a
+    consumption row to an invoice line, so every reconciliation was a bespoke exercise against a provider's
+    own billing export.</p>
+
+    <p>v1.4 adds the <strong>Invoice Detail</strong> dataset. The spec is unusually direct about what it is
+    for:</p>
+
+    <div class="callout rules">
+      <p><em>&ldquo;The financial record of charges as they appear on invoices provided by an invoice
+      issuer.&rdquo;</em></p>
+      <p style="margin-top:.7em; font-size:.86rem; color:var(--ink-56);">&mdash; FOCUS v1.4 &sect;3.4</p>
+    </div>
+
+    <p>Not a summary of your usage. Not a derived rollup. The invoice, as a queryable table, in the same
+    schema family as everything else you already query.</p>
+  </div>
+</section>
+
+<section id="shape">
+  <div class="wrap">
+    <div class="eyebrow">The shape</div>
+    <h2>A transaction dataset, conditional on getting invoices at all</h2>
+
+    <table>
+      <caption>Invoice Detail, FOCUS v1.4 &sect;3.4</caption>
+      <thead><tr><th style="width:30%">Property</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Dataset ID</td><td class="mono">InvoiceDetail</td></tr>
+        <tr><td>Dataset Type</td><td><strong>Transaction</strong> <span style="color:var(--ink-56);">&mdash; the spec assigns this type but never defines it; see the note below</span></td></tr>
+        <tr><td>Feature Level</td><td><strong>Conditional</strong></td></tr>
+        <tr><td>Presence condition</td><td><em>&ldquo;InvoiceDetail MUST be present when the invoice issuer supports payable invoices.&rdquo;</em></td></tr>
+        <tr><td>Columns</td><td>22 &mdash; 18 Mandatory, 4 Conditional</td></tr>
+        <tr><td>Version introduced</td><td>1.4</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn">
+      <p><strong>A caveat on &ldquo;Transaction&rdquo; and &ldquo;Reference&rdquo;.</strong> These two labels appear
+      in the v1.4 Dataset List table and <em>nowhere else</em> in the specification. There is no glossary entry
+      and no definition in &sect;3 or &sect;4 &mdash; the term <code class="font-mono">Dataset Type</code> occurs
+      exactly once in the whole document, as that table's column header. So the natural reading &mdash;
+      transaction datasets record events, reference datasets describe the standing facts those events point at
+      &mdash; is an inference from how the four datasets are assigned, not something FOCUS states. Useful as a
+      mental model; do not cite it as spec.</p>
+    </div>
+
+    <p>That condition is narrower than it looks and worth reading carefully. It is not "when the provider
+    bills you" &mdash; it is <em>payable invoices</em>. An internal platform team publishing FOCUS to its own
+    business units issues no payable invoice and is correct to omit the whole dataset.</p>
+
+    <h3 style="margin-top:32px;">Where it joins</h3>
+    <p>Three keys, and a warning attached to them.</p>
+
+    <div class="diagram" id="dg-join"></div>
+    <p class="diagram-caption">Invoice Detail joins Cost and Usage on issuer plus invoice, optionally down to
+    the individual invoice line. Billing Period joins both from the side.</p>
+
+    <div class="callout warn">
+      <p style="margin-bottom:.6em;">The spec attaches two cautions to that join, both verbatim:</p>
+      <p><em>&ldquo;Take note: one or both datasets will need to be aggregated in order to facilitate any
+      comparison.&rdquo;</em></p>
+      <p style="margin-top:.6em;"><em>&ldquo;The timing of Invoice ID and Invoice Detail ID availability in
+      Cost and Usage varies across data generators. Some data generators populate these values while the
+      billing period is still open, while others do not populate them until after the billing period is
+      closed and invoices have been issued.&rdquo;</em></p>
+      <p style="margin-top:.7em;">So a null <code class="font-mono">InvoiceId</code> on a Cost and Usage row
+      mid-month tells you nothing about that provider's conformance. It may simply mean the invoice does not
+      exist yet.</p>
+    </div>
+  </div>
+</section>
+
+<section id="tolerance">
+  <div class="wrap">
+    <div class="eyebrow">The mechanic</div>
+    <h2>Reconciliation has a defined tolerance, and it is not zero</h2>
+
+    <p>This is the most useful thing in the dataset and the part most likely to be misread. FOCUS does not
+    require the two datasets to match exactly. It requires them to match within a stated band, because
+    rounding at scale makes exact equality impossible. The rule, verbatim:</p>
+
+    <div class="callout rules">
+      <p><em>&ldquo;When ChargeCategory is not 'Tax' and InvoiceIssueStatus is not 'Open', the sum of
+      BilledCost MUST NOT differ from the sum of CostAndUsage.BilledCost by more than
+      MAX(100 &times; Subunit, (SQRT(Rows) &times; 0.5) &times; Subunit) as defined in Rounding Variance
+      Tolerance.&rdquo;</em></p>
+    </div>
+
+    <p>Subunit is the smallest unit of the billing currency &mdash; one cent for USD. Move the row count and
+    watch which half of that <code class="font-mono">MAX</code> is actually doing the work.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">Rounding variance tolerance</span>
+        <div class="seg" id="t-cur">
+          <button data-seg="usd">USD &middot; subunit 0.01</button>
+          <button data-seg="jpy">JPY &middot; subunit 1</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <div class="slider-row">
+          <label for="t-rows">Rows being reconciled</label>
+          <input type="range" id="t-rows" min="2" max="7" step="0.05" value="4">
+          <span class="val" id="t-rows-v"></span>
+        </div>
+        <div class="kpi-row" id="t-kpi"></div>
+        <div class="diagram" id="t-bar" style="margin:20px 0 0;"></div>
+      </div>
+      <div class="toy-foot" id="t-foot"></div>
+    </div>
+
+    <div class="callout">
+      <p><strong>The crossover sits at 40,000 rows.</strong> Below that, the flat floor of 100 subunits
+      governs and your tolerance is a fixed $1.00. Above it, the square-root term takes over and tolerance
+      grows with the size of the dataset &mdash; deliberately, because rounding error accumulates with row
+      count rather than with spend. A reconciliation check hard-coded to "must match to the penny" will fire
+      constantly on a large estate and be ignored within a week.</p>
+    </div>
+
+    <p>Note also what the rule <em>excludes</em>. Tax rows and open invoices are explicitly carved out:
+    <em>&ldquo;When ChargeCategory is 'Tax' or InvoiceIssueStatus is 'Open', the sum of BilledCost MAY differ
+    from the sum of CostAndUsage.BilledCost.&rdquo;</em> Tax is computed at invoice level and cannot be
+    attributed cleanly back to consumption rows, so FOCUS declines to pretend otherwise.</p>
+  </div>
+</section>
+
+<section id="status">
+  <div class="wrap">
+    <div class="eyebrow">The states</div>
+    <h2>Open, Issued, Voided &mdash; and a one-way door</h2>
+
+    <p><code class="font-mono">InvoiceIssueStatus</code> is Mandatory, non-nullable, and has exactly three
+    allowed values. Their descriptions are worth reading in full, because they tell you precisely how much to
+    trust a row.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">What each status licenses you to do</span>
+        <div class="seg" id="s-seg">
+          <button data-seg="Open">Open</button>
+          <button data-seg="Issued">Issued</button>
+          <button data-seg="Voided">Voided</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <div class="callout" id="s-def" style="margin-top:0;"></div>
+        <div id="s-can"></div>
+      </div>
+      <div class="toy-foot" id="s-foot"></div>
+    </div>
+
+    <div class="callout rules">
+      <p><strong>The one-way door.</strong> <em>&ldquo;InvoiceIssueStatus MUST NOT be 'Open' following a
+      previous status of 'Issued', except when explicitly requested or approved by the customer.&rdquo;</em></p>
+      <p style="margin-top:.7em;">An issued invoice does not quietly revert to provisional. If you see that
+      transition without having asked for it, that is a conformance failure and a real one &mdash; it means a
+      number you already booked has been reopened underneath you.</p>
+    </div>
+
+    <p>The correction path is <code class="font-mono">ReferenceInvoiceId</code> instead, which is Mandatory
+    and non-nullable on every row:</p>
+    <ul>
+      <li><em>&ldquo;ReferenceInvoiceId MUST match the InvoiceId of the original invoice when it adjusts
+      another invoice.&rdquo;</em></li>
+      <li><em>&ldquo;ReferenceInvoiceId MUST match the InvoiceId of the current invoice when it does not
+      adjust another invoice.&rdquo;</em></li>
+    </ul>
+    <p>So the column is never null and never ambiguous: it either points at the invoice this one corrects, or
+    at itself. <code class="font-mono">WHERE ReferenceInvoiceId &lt;&gt; InvoiceId</code> is your complete
+    list of adjustment invoices, with no join required.</p>
+  </div>
+</section>
+
+<section id="columns">
+  <div class="wrap">
+    <div class="eyebrow">The columns</div>
+    <h2>Twenty-two columns, four jobs</h2>
+
+    <div class="two-col">
+      <div class="panel">
+        <h4>Identity and lineage</h4>
+        <div class="pill-list" style="margin:0;">
+          <span class="pill">InvoiceDetailId</span><span class="pill">InvoiceId</span>
+          <span class="pill">ReferenceInvoiceId</span><span class="pill">InvoiceIssuerName</span>
+          <span class="pill">InvoiceDetailDescription</span><span class="pill">InvoiceDetailGrain</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>State and timing</h4>
+        <div class="pill-list" style="margin:0;">
+          <span class="pill">InvoiceIssueStatus</span><span class="pill">InvoiceIssueDate</span>
+          <span class="pill">InvoiceDetailCreated</span><span class="pill">InvoiceDetailLastUpdated</span>
+          <span class="pill">BillingPeriodStart</span><span class="pill">BillingPeriodEnd</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>The money</h4>
+        <div class="pill-list" style="margin:0;">
+          <span class="pill">BilledCost</span><span class="pill">BillingCurrency</span>
+          <span class="pill">ChargeCategory</span><span class="pill">BillingAccountId</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>Settlement <span class="tag grey">Conditional</span></h4>
+        <div class="pill-list" style="margin:0;">
+          <span class="pill">PaymentTerms</span><span class="pill">PaymentDueDate</span>
+          <span class="pill">PurchaseOrderNumber</span><span class="pill">PaymentCurrency</span>
+          <span class="pill">PaymentCurrencyBilledCost</span><span class="pill">PaymentCurrencyInvoiceDetailId</span>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:32px;">InvoiceDetailGrain, the column that explains the others</h3>
+    <p>An invoice line is almost never as granular as a usage row. <code class="font-mono">InvoiceDetailGrain</code>
+    is a JSON column that tells you <em>how far down</em> this particular invoice line was broken out, using
+    FOCUS-defined property keys drawn from Cost and Usage: Contract ID, Region ID, Resource ID, Resource Type,
+    Service Name, SKU ID, SKU Meter, SKU Price ID and Sub Account ID.</p>
+
+    <p>That is what makes the "one or both datasets will need to be aggregated" warning actionable. The grain
+    column tells you exactly which columns to <code class="font-mono">GROUP BY</code> on the Cost and Usage
+    side before comparing. Without it you would be guessing.</p>
+
+    <div class="callout warn">
+      <p><strong>A rule that changes your row counts.</strong> Verbatim:
+      <em>&ldquo;the InvoiceDetail dataset permits the 'Usage' category to represent an aggregate of multiple
+      charge categories, provided that 'Tax' charges are kept distinctly separate.&rdquo;</em>
+      So <code class="font-mono">ChargeCategory = 'Usage'</code> in Invoice Detail does not mean the same thing
+      as it does in Cost and Usage. It may be a bucket containing purchases and adjustments too. Tax is the
+      only category guaranteed to stay separate. Do not compare category-by-category across the two datasets
+      and expect it to balance.</p>
+    </div>
+
+    <div class="callout good">
+      <p><strong>The completeness guarantee, and its documented escape hatch.</strong>
+      <em>&ldquo;InvoiceDetail MUST represent all invoice line items with a non-zero BilledCost on any invoice
+      associated with a BillingAccountId.&rdquo;</em> Zero-cost lines are the exception, and the spec closes
+      the loop on them: <em>&ldquo;InvoiceDetail documentation MUST specify whether invoice line items with
+      BilledCost of 0 are excluded.&rdquo;</em> You are entitled to a documented answer either way.</p>
+    </div>
+  </div>
+</section>
+
+<section id="practice">
+  <div class="wrap">
+    <div class="eyebrow">In practice</div>
+    <h2>What to do with it</h2>
+
+    <ol class="steps">
+      <li><strong>Build the tolerance into your check, not a fixed threshold.</strong>
+      <code class="font-mono">MAX(100 * subunit, SQRT(rows) * 0.5 * subunit)</code> is a one-line expression
+      and it is the difference between an alert people act on and an alert people mute.</li>
+      <li><strong>Filter tax out of the comparison, then reconcile it separately.</strong> The spec exempts
+      it, so a combined check will always drift. Tax variance is its own report &mdash; the spec ships an
+      example query for exactly that.</li>
+      <li><strong>Never reconcile against an Open invoice.</strong> It is provisional by definition, the
+      tolerance rule does not apply to it, and any variance you find is meaningless.</li>
+      <li><strong>Read <code class="font-mono">InvoiceDetailGrain</code> before writing the join.</strong> It
+      names the aggregation level. Writing the GROUP BY from assumption rather than from that column is the
+      most common way this reconciliation silently produces the wrong answer.</li>
+    </ol>
+
+    <div class="callout">
+      <p><strong>Why this matters beyond tidiness.</strong> FinOps has always had a credibility problem at the
+      boundary with accounting: the practitioner's numbers and the AP ledger disagree, and the practitioner's
+      numbers lose. Invoice Detail does not make the two agree &mdash; it makes the disagreement
+      <em>measurable and bounded</em>, which is the thing that actually settles arguments.</p>
+    </div>
+  </div>
+</section>
+
+
+<footer class="doc-footer">
+  <div class="wrap">
+
+    <p class="attn">The Invoice Detail dataset shipped in <strong>FOCUS v1.4</strong>, ratified
+    4 June 2026. It is Conditional: required when the invoice issuer supports payable invoices, and correctly
+    absent otherwise. Every column id, feature level, allowed value and quoted requirement on this page is
+    read from the ratified specification.</p>
+    <p>Source: <a href="https://focus.finops.org/focus-specification/v1-4/" target="_blank" rel="noopener">FOCUS Specification v1.4</a>,
+    &sect;2.14 (Invoice Reconciliation), &sect;3.4 (Invoice Detail), &sect;3.4.15 (Invoice Issue Status),
+    &sect;3.4.9 (Invoice Detail Grain).
+    Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under CC BY 4.0.</p>
+
+  </div>
+</footer>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+
+/* ---- tiny helpers shared by every FOCUS explainer ---- */
+var NS='http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){
+  var isSvg = ['svg','g','rect','text','line','path','circle','polygon','polyline','tspan','defs','marker','ellipse'].indexOf(tag)>-1;
+  var n = isSvg ? document.createElementNS(NS, tag) : document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==='text'){ n.textContent = attrs[k]; }
+    else if(k==='html'){ n.innerHTML = attrs[k]; }
+    else { n.setAttribute(k, attrs[k]); }
+  }
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function money(n, dp){ dp = (dp===undefined)?2:dp;
+  return '$' + n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+function num(n, dp){ dp = (dp===undefined)?0:dp;
+  return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+
+var TIP = document.getElementById('tooltip');
+function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('show'); tipMove(evt); }
+function tipMove(evt){
+  if(!TIP) return;
+  var x = (evt.clientX!==undefined) ? evt.clientX : 0, y = (evt.clientY!==undefined) ? evt.clientY : 0;
+  if(evt.type==='focus' && evt.target.getBoundingClientRect){
+    var r = evt.target.getBoundingClientRect(); x = r.left + r.width/2; y = r.top;
+  }
+  var w = TIP.offsetWidth, h = TIP.offsetHeight;
+  var left = Math.min(Math.max(8, x + 14), window.innerWidth - w - 8);
+  var top  = Math.max(8, y - h - 12);
+  TIP.style.left = left+'px'; TIP.style.top = top+'px';
+}
+function tipOff(){ if(TIP) TIP.classList.remove('show'); }
+function bindTip(node, htmlFn){
+  node.addEventListener('mouseenter', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('mousemove', tipMove);
+  node.addEventListener('mouseleave', tipOff);
+  node.addEventListener('focus', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('blur', tipOff);
+  if(!node.hasAttribute('tabindex')) node.setAttribute('tabindex','0');
+}
+/* segmented control: container with [data-seg] buttons */
+function segment(container, onChange){
+  var btns = container.querySelectorAll('button');
+  function set(v){
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed', btns[i].dataset.seg===v ? 'true':'false'); }
+    onChange(v);
+  }
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click', function(){ set(b.dataset.seg); }); })(btns[i]);
+  }
+  set(container.querySelector('button').dataset.seg);
+  return set;
+}
+
+
+/* ---------------- join diagram ---------------- */
+(function(){
+  var host=document.getElementById('dg-join'); if(!host) return;
+  var W=900,H=280;
+  var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img',
+    'aria-label':'Invoice Detail joins Cost and Usage on Invoice Issuer Name and Invoice ID, optionally also Invoice Detail ID. Billing Period joins both on Billing Period Start and Invoice Issuer Name.'},host);
+  el('rect',{x:0,y:0,width:W,height:H,fill:'var(--chart-surface)',rx:10},svg);
+
+  function ds(x,y,w,title,sub,accent){
+    el('rect',{x:x,y:y,width:w,height:62,rx:8,fill:'#fff',stroke:accent,'stroke-width':1.8},svg);
+    var t=el('text',{x:x+w/2,y:y+26,'text-anchor':'middle','font-size':13.5,'font-weight':700,fill:accent},svg);
+    t.textContent=title;
+    var s=el('text',{x:x+w/2,y:y+45,'text-anchor':'middle','font-size':11,fill:'var(--ink-56)'},svg);
+    s.textContent=sub;
+  }
+  ds(40,150,250,'Cost and Usage','Transaction · Mandatory','var(--series-a)');
+  ds(610,150,250,'Invoice Detail','Transaction · Conditional','var(--series-b)');
+  ds(325,30,250,'Billing Period','Reference · Conditional','var(--series-c)');
+
+  /* CU <-> ID */
+  el('line',{x1:290,y1:172,x2:610,y2:172,stroke:'var(--ink-56)','stroke-width':1.5},svg);
+  var k1=el('text',{x:450,y:165,'text-anchor':'middle','font-size':11.5,'font-weight':600,
+    'font-family':'IBM Plex Mono, monospace'},svg);
+  k1.textContent='InvoiceIssuerName + InvoiceId';
+  el('line',{x1:290,y1:196,x2:610,y2:196,stroke:'var(--ink-56)','stroke-width':1.5,'stroke-dasharray':'5 4'},svg);
+  var k2=el('text',{x:450,y:214,'text-anchor':'middle','font-size':11.5,fill:'var(--ink-56)',
+    'font-family':'IBM Plex Mono, monospace'},svg);
+  k2.textContent='+ InvoiceDetailId  (optional, finer)';
+
+  /* BP down to both */
+  el('path',{d:'M 400 92 C 400 130, 200 120, 165 150',fill:'none',stroke:'var(--series-c)','stroke-width':1.4},svg);
+  el('path',{d:'M 500 92 C 500 130, 700 120, 735 150',fill:'none',stroke:'var(--series-c)','stroke-width':1.4},svg);
+  var k3=el('text',{x:450,y:112,'text-anchor':'middle','font-size':11,fill:'var(--series-c)',
+    'font-family':'IBM Plex Mono, monospace'},svg);
+  k3.textContent='BillingPeriodStart + InvoiceIssuerName';
+
+  var n=el('text',{x:450,y:258,'text-anchor':'middle','font-size':11.5,fill:'var(--ink-56)','font-style':'italic'},svg);
+  n.textContent='One or both sides must be aggregated before the totals can be compared.';
+})();
+
+/* ---------------- tolerance ---------------- */
+(function(){
+  var CUR={usd:{sub:0.01,code:'USD',dp:2},jpy:{sub:1,code:'JPY',dp:0}};
+  var st={cur:'usd', rows:1e4};
+  var kpi=document.getElementById('t-kpi'), foot=document.getElementById('t-foot');
+  var bar=document.getElementById('t-bar');
+  var rEl=document.getElementById('t-rows'), rV=document.getElementById('t-rows-v');
+
+  function render(){
+    var C=CUR[st.cur], rows=st.rows;
+    var floor = 100*C.sub;
+    var sqrtT = Math.sqrt(rows)*0.5*C.sub;
+    var tol   = Math.max(floor, sqrtT);
+    var governing = sqrtT>floor ? 'sqrt' : 'floor';
+    var crossover = 40000;
+
+    kpi.innerHTML=
+      '<div class="kpi"><div class="kpi-label">Flat floor</div><div class="kpi-val">'+
+        (C.code==='USD'?'$':'¥')+floor.toFixed(C.dp)+'</div><div class="kpi-sub">100 × subunit</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Square-root term</div><div class="kpi-val">'+
+        (C.code==='USD'?'$':'¥')+sqrtT.toFixed(C.dp)+'</div><div class="kpi-sub">√rows × 0.5 × subunit</div></div>'+
+      '<div class="kpi accent"><div class="kpi-label">Tolerance</div><div class="kpi-val">'+
+        (C.code==='USD'?'$':'¥')+tol.toFixed(C.dp)+'</div><div class="kpi-sub">the MAX of the two</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Rows</div><div class="kpi-val">'+
+        (rows>=1e6?(rows/1e6).toFixed(1)+'M':(rows>=1e3?(rows/1e3).toFixed(0)+'K':rows.toFixed(0)))+
+        '</div><div class="kpi-sub">'+(rows>crossover?'past':'below')+' the 40K crossover</div></div>';
+
+    bar.innerHTML='';
+    var W=900,H=96;
+    var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Which term governs the tolerance'},bar);
+    var x0=170, w=W-x0-150, max=Math.max(floor,sqrtT)*1.12;
+    function row(y,label,val,on){
+      var t=el('text',{x:x0-12,y:y+17,'text-anchor':'end','font-size':12.5,
+        fill:on?'var(--ink-92)':'var(--ink-56)','font-weight':on?600:400},svg);
+      t.textContent=label;
+      el('rect',{x:x0,y:y,width:w,height:24,rx:4,fill:'rgba(0,0,0,.035)'},svg);
+      var bw=Math.max(3,w*val/max);
+      el('rect',{x:x0,y:y,width:bw,height:24,rx:4,
+        fill:on?'var(--focus-purple)':'var(--series-muted)',opacity:on?1:.55},svg);
+      var v=el('text',{x:x0+bw+10,y:y+17,'font-size':12.5,'font-weight':600,
+        fill:on?'var(--focus-purple)':'var(--ink-56)'},svg);
+      v.textContent=(C.code==='USD'?'$':'¥')+val.toFixed(C.dp);
+    }
+    row(10,'100 × subunit',floor,governing==='floor');
+    row(52,'√rows × 0.5 × subunit',sqrtT,governing==='sqrt');
+
+    foot.innerHTML = governing==='floor'
+      ? 'The <strong>flat floor</strong> governs. Below 40,000 rows the tolerance is constant at '+
+        (C.code==='USD'?'$':'¥')+floor.toFixed(C.dp)+' no matter how small the dataset — a hundred subunits of slack.'
+      : 'The <strong>square-root term</strong> governs. Past 40,000 rows tolerance grows with dataset size, '+
+        'because rounding error accumulates per row rather than per dollar. At '+
+        (rows>=1e6?(rows/1e6).toFixed(1)+'M':(rows/1e3).toFixed(0)+'K')+' rows you are allowed '+
+        (C.code==='USD'?'$':'¥')+tol.toFixed(C.dp)+' of drift and still conformant.';
+  }
+  function sync(){
+    st.rows = Math.pow(10, +rEl.value);
+    rV.textContent = st.rows>=1e6 ? (st.rows/1e6).toFixed(1)+'M'
+                   : st.rows>=1e3 ? (st.rows/1e3).toFixed(0)+'K' : st.rows.toFixed(0);
+    render();
+  }
+  rEl.addEventListener('input', sync);
+  segment(document.getElementById('t-cur'), function(v){ st.cur=v; sync(); });
+})();
+
+/* ---------------- issue status ---------------- */
+var STATUS={
+  Open:{def:'The invoice is provisional and subject to change. It is not a valid financial obligation and the associated delivered data is preliminary.',
+    can:[['Preview likely charges',true],['Reconcile against Cost and Usage',false],
+         ['Book it to the ledger',false],['Expect the numbers to hold',false]],
+    foot:'The tolerance rule explicitly does not apply here — <em>"When ChargeCategory is \'Tax\' or InvoiceIssueStatus is \'Open\', the sum of BilledCost MAY differ."</em> Any variance you measure against an Open invoice is noise.'},
+  Issued:{def:'The invoice has been formally issued by the provider. It represents a valid financial obligation with finalized associated data.',
+    can:[['Preview likely charges',true],['Reconcile against Cost and Usage',true],
+         ['Book it to the ledger',true],['Expect the numbers to hold',true]],
+    foot:'This is the only status where reconciliation means anything. <em>"The sum of BilledCost … MUST be equal to the payable amount provided in the corresponding entries on the issued invoice."</em>'},
+  Voided:{def:'The invoice was previously issued but has been retracted or nullified. It is not a valid financial obligation.',
+    can:[['Preview likely charges',false],['Reconcile against Cost and Usage',false],
+         ['Book it to the ledger',false],['Keep it for audit history',true]],
+    foot:'Voided rows stay in the dataset. Exclude them from every total, and keep them for the audit trail — a voided invoice is a fact about what happened, not an error to filter away permanently.'}
+};
+(function(){
+  var def=document.getElementById('s-def'), can=document.getElementById('s-can'), foot=document.getElementById('s-foot');
+  segment(document.getElementById('s-seg'), function(v){
+    var S=STATUS[v];
+    def.innerHTML='<p style="margin:0;"><strong>'+v+'.</strong> <em>&ldquo;'+S.def+'&rdquo;</em></p>';
+    can.innerHTML='';
+    S.can.forEach(function(pair){
+      var row=el('div',{},can);
+      row.style.cssText='display:flex; gap:12px; align-items:center; padding:8px 4px; border-bottom:1px solid var(--line-08);';
+      var m=el('span',{},row);
+      m.style.cssText='flex:none; width:20px; text-align:center; font-weight:700;'+
+        (pair[1]?'color:var(--focus-green);':'color:rgba(0,0,0,.25);');
+      m.textContent=pair[1]?'✓':'✕';
+      var t=el('span',{text:pair[0]},row);
+      t.style.cssText='font-size:.94rem;'+(pair[1]?'':'color:var(--ink-56);');
+    });
+    foot.innerHTML=S.foot;
+  });
+})();
+
+})();
+</script>
+</body>
+</html>

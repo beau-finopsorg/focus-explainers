@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quantities, units and periods — FOCUS 1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --focus-purple:#bd3bfd;
+    --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --focus-green-ring:#009e76;
+    --focus-dark:#2B3F50;
+    --ink-92: rgba(0,0,0,.92);
+    --ink-72: rgba(0,0,0,.72);
+    --ink-56: rgba(0,0,0,.56);
+    --line-08: rgba(0,0,0,.08);
+    --line-12: rgba(0,0,0,.12);
+    --line-24: rgba(0,0,0,.24);
+    --bg-tint: rgba(0,0,0,.02);
+    --bg-panel:#f9fafa;
+    --bg-table-head:#f5f5f5;
+    --border-table:#e0e0e0;
+    --row-even:#f9f9f9;
+    --series-a:#2a78d6;
+    --series-b:#eb6834;
+    --series-c:#1baf7a;
+    --series-d:#8a5cd6;
+    --series-muted:#a9a79f;
+    --chart-surface:#fcfcfb;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:16px;}
+  body{
+    margin:0;
+    font-family:"IBM Plex Sans", sans-serif;
+    color:var(--ink-92);
+    background:#fff;
+    line-height:1.6;
+  }
+  .font-mono{font-family:"IBM Plex Mono", monospace;}
+  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
+  code{font-size:.9em;}
+
+  .site-content a{color:var(--focus-purple);}
+  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
+  h2{font-size:1.6rem; letter-spacing:-.01em;}
+  h3{font-size:1.1rem; margin-bottom:.4em;}
+  p{margin:0 0 1em;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+  section{padding:56px 0;}
+  section + section{border-top:1px solid var(--line-08);}
+  section[id]{scroll-margin-top:70px;}
+  h2,h3{scroll-margin-top:70px;}
+  .eyebrow{
+    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--focus-purple); margin-bottom:.6em;
+  }
+
+  /* ---------- doc header ---------- */
+  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
+  .doc-lede strong{color:var(--ink-92); font-weight:600;}
+  .doc-lede code{background:var(--focus-purple-tint); color:var(--focus-purple);
+    padding:1px 5px; border-radius:4px; font-size:.9em;}
+  .status-strip{
+    display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;
+  }
+  .status-chip{
+    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
+    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
+  }
+  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
+  .status-chip.draft{border-color:var(--focus-purple); color:#9b2fd6; background:var(--focus-purple-tint);}
+  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
+
+  /* ---------- generic components ---------- */
+  .callout{
+    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
+    padding:20px 24px; margin:20px 0;
+  }
+  .callout.rules{border-left:3px solid var(--focus-purple);}
+  .callout.warn{border-left:3px solid #eb6834;}
+  .callout.good{border-left:3px solid var(--focus-green);}
+  .callout ul{margin:0; padding-left:1.1em;}
+  .callout li{margin-bottom:.5em;}
+  .callout li:last-child{margin-bottom:0;}
+  .callout p:last-child{margin-bottom:0;}
+
+  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
+  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
+  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
+  thead th{background:var(--bg-table-head); font-weight:600;}
+  tbody tr:nth-child(even){background:var(--row-even);}
+  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
+
+  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
+  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
+  table.data-table th, table.data-table td{
+    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
+    border:1px solid var(--border-table); border-top:none; border-left:none;
+  }
+  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
+  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
+  table.data-table tr:last-child td{border-bottom:none;}
+  table.data-table tbody tr:nth-child(even){background:var(--row-even);}
+  .nullval{color:var(--ink-56); font-style:italic;}
+
+  .col-card{
+    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  }
+  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
+  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
+  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
+    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
+  }
+  .tag.grey{background:rgba(0,0,0,.05); color:var(--ink-56);}
+  .tag.green{background:rgba(31,163,130,.12); color:#14795f;}
+
+  pre.jsonblock{
+    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
+    white-space:pre;
+  }
+  .jsonblock .k{color:#8a3d99;}
+  .jsonblock .v-num{color:#0d6b3c;}
+  .jsonblock .v-str{color:#1c5cab;}
+  .jsonblock .cmt{color:var(--ink-56); font-style:italic;}
+  .jsonblock .hl{background:var(--focus-purple-tint); border-radius:3px; padding:1px 2px;}
+
+  /* ---------- diagrams ---------- */
+  .diagram{margin:28px 0;}
+  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
+  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
+
+  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
+  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
+  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
+  .legend-item .stat{color:var(--ink-56);}
+  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
+
+  .tooltip{
+    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
+    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:250px;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip .t-em{color:#ffd7a8;}
+
+  /* ---------- interactive toy chrome ---------- */
+  .toy{
+    border:1px solid var(--line-12); border-radius:10px; background:var(--chart-surface);
+    padding:0; margin:28px 0; overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  }
+  .toy-head{
+    padding:12px 18px; border-bottom:1px solid var(--line-08); background:#fff;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .toy-title{font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56);}
+  .toy-body{padding:20px 18px;}
+  .toy-foot{
+    padding:12px 18px; border-top:1px solid var(--line-08); background:#fff;
+    font-size:.84rem; color:var(--ink-72);
+  }
+
+  .seg{display:inline-flex; border:1px solid var(--line-12); border-radius:8px; overflow:hidden; background:#fff; flex-wrap:wrap;}
+  .seg button{
+    font-family:inherit; font-size:.85rem; font-weight:500; padding:7px 14px; border:none;
+    background:#fff; color:var(--ink-72); cursor:pointer; border-right:1px solid var(--line-08);
+    transition:background .12s ease, color .12s ease;
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button:hover{background:var(--bg-tint);}
+  .seg button[aria-pressed="true"]{background:var(--focus-purple-tint); color:var(--focus-purple); font-weight:600;}
+  .seg button:focus-visible{outline:2px solid var(--focus-green-ring); outline-offset:-2px;}
+
+  .switch-list{display:grid; gap:2px;}
+  .switch{
+    display:flex; align-items:flex-start; gap:12px; padding:10px 12px; border-radius:8px;
+    cursor:pointer; border:1px solid transparent; transition:background .12s ease;
+  }
+  .switch:hover{background:var(--bg-tint);}
+  .switch input{position:absolute; opacity:0; width:0; height:0;}
+  .switch .track{
+    flex:none; width:38px; height:21px; border-radius:999px; background:rgba(0,0,0,.16);
+    position:relative; transition:background .15s ease; margin-top:2px;
+  }
+  .switch .track::after{
+    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s ease;
+  }
+  .switch input:checked + .track{background:var(--focus-purple);}
+  .switch input:checked + .track::after{transform:translateX(17px);}
+  .switch input:focus-visible + .track{outline:2px solid var(--focus-green-ring); outline-offset:2px;}
+  .switch .sw-label{font-size:.9rem; line-height:1.4;}
+  .switch .sw-label .sw-id{font-family:"IBM Plex Mono", monospace; font-size:.84rem; font-weight:500;}
+  .switch .sw-label .sw-desc{display:block; color:var(--ink-56); font-size:.82rem; margin-top:1px;}
+
+  .slider-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
+  .slider-row label{font-size:.88rem; font-weight:500; min-width:190px;}
+  .slider-row input[type=range]{
+    flex:1; min-width:160px; accent-color:var(--focus-purple); height:4px;
+  }
+  .slider-row .val{
+    font-family:"IBM Plex Mono", monospace; font-size:.88rem; font-weight:600;
+    min-width:72px; text-align:right; color:var(--focus-purple);
+  }
+
+  .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;}
+  .kpi{
+    flex:1 1 150px; border:1px solid var(--line-12); border-radius:8px; padding:12px 14px; background:#fff;
+  }
+  .kpi .kpi-label{font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-56); margin-bottom:4px;}
+  .kpi .kpi-val{font-family:"IBM Plex Mono", monospace; font-size:1.28rem; font-weight:600; line-height:1.2;}
+  .kpi .kpi-sub{font-size:.78rem; color:var(--ink-56); margin-top:3px;}
+  .kpi.accent .kpi-val{color:var(--focus-purple);}
+  .kpi.good .kpi-val{color:#14795f;}
+  .kpi.bad .kpi-val{color:#c14a1c;}
+
+  .pill-list{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0;}
+  .pill{
+    font-size:.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line-12);
+    background:#fff; color:var(--ink-72); font-family:"IBM Plex Mono", monospace;
+  }
+  .pill.on{background:var(--focus-purple-tint); border-color:var(--focus-purple); color:var(--focus-purple); font-weight:600;}
+  .pill.off{opacity:.4; text-decoration:line-through;}
+  .pill.new{background:rgba(31,163,130,.1); border-color:var(--focus-green); color:#14795f; font-weight:600;}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0;}
+  .panel{
+    border:1px solid var(--line-12); border-radius:8px; background:#fff; padding:16px 18px;
+  }
+  .panel h4{margin:0 0 .5em; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); font-weight:600;}
+  .panel.bad{border-top:3px solid #eb6834;}
+  .panel.good{border-top:3px solid var(--focus-green);}
+
+  .steps{counter-reset:step; margin:20px 0; padding:0; list-style:none;}
+  .steps li{
+    counter-increment:step; position:relative; padding-left:40px; margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step); position:absolute; left:0; top:1px;
+    width:26px; height:26px; border-radius:50%; background:var(--focus-purple-tint);
+    color:var(--focus-purple); font-weight:700; font-size:.82rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+
+  footer.doc-footer{padding:30px 0 0; font-size:.84rem; color:var(--ink-56); border-top:1px solid var(--line-08);}
+  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
+  footer.doc-footer .attn{color:var(--ink-72);}
+  footer.doc-footer .draft-note{
+    border-left:3px solid var(--focus-purple); padding:2px 0 2px 14px; margin-bottom:16px; color:var(--ink-72);
+  }
+
+  @media (max-width: 1023px){
+    .two-col{grid-template-columns:1fr;}
+  }
+  @media (max-width: 767px){
+    html{font-size:12px;}
+    table{font-size:1rem;}
+    .slider-row label{min-width:100%;}
+    /* prose tables scroll rather than pushing the page wide */
+    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
+    .seg{max-width:100%;}
+    .seg button{padding:7px 10px;}
+  }
+#q-table{min-width:0;} #q-table th,#q-table td{padding:9px 12px;font-size:.82rem;}</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+
+<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.0 <span class="sep">/</span> Quantities and periods</p>
+<h1 class="doc-title">Two quantities, two units, two clocks</h1>
+<p class="doc-lede">FOCUS gives you two ways to measure the same event and two ways to date it. Pick the wrong quantity and your cost is out by a factor of a thousand; pick the wrong clock and <strong>your report will not tie to the invoice</strong>.</p>
+<div class="status-strip"><span class="status-chip live">Ratified · FOCUS v1.0</span><span class="status-chip ">8 columns</span><span class="status-chip ">1 prohibition dropped in 1.1</span><span class="status-chip ">Unit Format &sect;4.15</span></div>
+<hr class="doc-rule">
+
+
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The problem</div>
+    <h2>Two columns called quantity, and only one of them may touch a price</h2>
+
+    <p>Every FOCUS row can carry two measurements of the same event. One says how much of the thing you
+    used. The other says how much of it you were rated for. On a virtual machine they are frequently the
+    same number. On an API, a storage bucket, or an inference endpoint they differ by a factor of a
+    thousand, and multiplying the wrong one by the unit price produces a cost figure that is wrong by
+    exactly that factor.</p>
+
+    <p>The specification is not subtle about which is which. It just puts the distinction in the prose
+    rather than in a rule you would trip over.</p>
+
+    <table>
+      <caption>The two quantity pairs, FOCUS v1.4 &mdash; verbatim descriptions</caption>
+      <thead><tr><th style="width:22%">Column</th><th>Description, verbatim</th><th style="width:14%">Level</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">PricingQuantity</td>
+            <td><em>&ldquo;The volume of a given SKU associated with a resource or service used or purchased,
+            based on the Pricing Unit.&rdquo;</em></td>
+            <td><strong>Mandatory</strong></td></tr>
+        <tr><td class="mono">PricingUnit</td>
+            <td><em>&ldquo;Service-provider-specified measurement unit for determining unit prices, indicating
+            how the service provider rates measured usage and purchase quantities after applying pricing
+            rules like block pricing.&rdquo;</em></td>
+            <td><strong>Mandatory</strong></td></tr>
+        <tr><td class="mono">ConsumedQuantity</td>
+            <td><em>&ldquo;The volume of a metered SKU associated with a resource or service used, based on
+            the Consumed Unit.&rdquo;</em></td>
+            <td>Conditional</td></tr>
+        <tr><td class="mono">ConsumedUnit</td>
+            <td><em>&ldquo;Service-provider-specified measurement unit indicating how a service provider
+            measures usage of a metered SKU associated with a resource or service.&rdquo;</em></td>
+            <td>Conditional</td></tr>
+      </tbody>
+    </table>
+
+    <p>Note the asymmetry. The pricing pair is <strong>Mandatory</strong> and the consumption pair is
+    <strong>Conditional</strong>. FOCUS guarantees you can always compute cost from quantity. It does not
+    guarantee you can always see consumption at all.</p>
+
+    <div class="callout">
+      <p><strong>A dating detail worth knowing.</strong> <code class="font-mono">PricingQuantity</code> and
+      <code class="font-mono">PricingUnit</code> both carry <em>Version Introduced: 1.0-preview</em>.
+      <code class="font-mono">ConsumedQuantity</code> and <code class="font-mono">ConsumedUnit</code> carry
+      <em>1.0</em>. The pricing pair is the older, load-bearing one; consumption was added on top.</p>
+    </div>
+  </div>
+</section>
+
+<section id="split">
+  <div class="eyebrow">The mechanic</div>
+  <div class="wrap">
+    <h2>Same event, two numbers, one correct multiplication</h2>
+
+    <p>Four charges. In each, the provider metered one way and priced another. Step through and watch what
+    happens to the cost when you multiply the unit price by the wrong quantity.</p>
+  </div>
+
+  <div class="wrap">
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">Pricing quantity versus consumed quantity</span>
+        <div class="seg" id="q-seg">
+          <button data-seg="0">Compute</button>
+          <button data-seg="1">API requests</button>
+          <button data-seg="2">Object storage</button>
+          <button data-seg="3">Unused commitment</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <div class="table-scroll" style="margin:0;">
+          <table class="data-table" id="q-table">
+            <thead><tr>
+              <th>Column</th><th>Value</th><th>Unit</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="kpi-row" id="q-kpi" style="margin-top:18px;"></div>
+      </div>
+      <div class="toy-foot" id="q-foot"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <p>The fourth case is the one people never anticipate. When a commitment goes unused, FOCUS
+    <em>requires</em> <code class="font-mono">ConsumedQuantity</code> to be null:</p>
+
+    <div class="callout rules">
+      <p><em>&ldquo;ConsumedQuantity MUST be null when ChargeCategory is not &lsquo;Usage&rsquo;, or when
+      ChargeCategory is &lsquo;Usage&rsquo; and CommitmentDiscountStatus is &lsquo;Unused&rsquo;.&rdquo;</em></p>
+      <p style="margin-top:.7em;">And <code class="font-mono">ConsumedUnit</code> follows it:
+      <em>&ldquo;ConsumedUnit MUST be null when ConsumedQuantity is null.&rdquo;</em></p>
+    </div>
+
+    <p>So a report that measures utilisation by summing
+    <code class="font-mono">ConsumedQuantity</code> does not merely understate waste. It cannot see waste at
+    all, because every wasted hour is a null. <code class="font-mono">PricingQuantity</code> is populated on
+    those same rows, which is why commitment utilisation math is built on the pricing pair.</p>
+  </div>
+</section>
+
+<section id="rule">
+  <div class="wrap">
+    <div class="eyebrow">The rule</div>
+    <h2>PricingQuantity is anchored to the price list. ConsumedQuantity is anchored to nothing.</h2>
+
+    <p>Three normative requirements do all the work here, and they all sit on the pricing pair.</p>
+
+    <div class="callout rules">
+      <p><strong>The multiplication rule</strong>, &sect;3.1.47.1:
+      <em>&ldquo;Cost metric (e.g., ContractedCost) MUST equal the product of the corresponding unit price
+      (e.g., ContractedUnitPrice) and PricingQuantity when the unit price is not null and PricingQuantity is
+      not null.&rdquo;</em></p>
+      <p style="margin-top:.7em;">Note what it names. Not <em>a</em> quantity.
+      <code class="font-mono">PricingQuantity</code>, explicitly.</p>
+    </div>
+
+    <div class="callout rules">
+      <p><strong>The two anchors on PricingUnit</strong>, &sect;3.1.48.1:</p>
+      <p style="margin-top:.7em;"><em>&ldquo;PricingUnit MUST be semantically equal to the corresponding
+      pricing measurement unit provided in service-provider-published price list.&rdquo;</em></p>
+      <p style="margin-top:.7em;"><em>&ldquo;PricingUnit MUST be semantically equal to the corresponding
+      pricing measurement unit provided in invoice, when the invoice includes a pricing measurement
+      unit.&rdquo;</em></p>
+    </div>
+
+    <p>That is a strong claim and it is why the pricing pair is trustworthy. The value in
+    <code class="font-mono">PricingUnit</code> is required to be the same unit the vendor publishes a price
+    against and the same unit the invoice prints. It is a join key to the outside world.</p>
+
+    <p>Now compare the full normative surface of <code class="font-mono">ConsumedUnit</code>, &sect;3.1.31.1.
+    It is four bullets: be a String, conform to StringHandling, <em>SHOULD</em> conform to UnitFormat, and be
+    null exactly when <code class="font-mono">ConsumedQuantity</code> is null. There is no anchor to a price
+    list, no anchor to an invoice, and not even a MUST on the unit format.</p>
+
+    <div class="diagram" id="dg-anchor"></div>
+    <p class="diagram-caption">The pricing pair is tied to two external documents by normative requirement.
+    The consumption pair is tied to nothing outside the row.</p>
+  </div>
+</section>
+
+<section id="dropped">
+  <div class="wrap">
+    <div class="eyebrow">A finding</div>
+    <h2>The prohibition that quietly stopped being normative</h2>
+
+    <p>FOCUS v1.0 contained an explicit ban. &sect;2.20, Consumed Unit, verbatim:</p>
+
+    <div class="callout rules">
+      <p><em>&ldquo;Units of measure used in ConsumedUnit SHOULD adhere to the values and format requirements
+      specified in the UnitFormat attribute. The ConsumedUnit column MUST NOT be used to determine values
+      related to any pricing or cost metrics.&rdquo;</em></p>
+    </div>
+
+    <p>That second sentence is a MUST NOT. It is the strongest form of prohibition RFC 2119 offers, and it
+    says in one line what this entire page is about.</p>
+
+    <p>It is not in v1.1. It is not in v1.4. What survives is descriptive prose in the section preamble,
+    which is not a requirement: <em>&ldquo;focuses on resource and service consumption, not pricing and
+    cost.&rdquo;</em></p>
+
+    <div class="two-col">
+      <div class="panel bad">
+        <h4>v1.0 &sect;2.20 &mdash; normative</h4>
+        <p style="margin:0;font-size:.93rem;">&ldquo;The ConsumedUnit column <strong>MUST NOT</strong> be
+        used to determine values related to any pricing or cost metrics.&rdquo;</p>
+      </div>
+      <div class="panel good">
+        <h4>v1.4 &sect;3.1.31 &mdash; descriptive</h4>
+        <p style="margin:0;font-size:.93rem;">&ldquo;&hellip;and focuses on resource and service consumption,
+        not pricing and cost.&rdquo; The requirements list contains no equivalent prohibition.</p>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <p><strong>Why this matters to anyone writing a conformance test.</strong> Under v1.0 you could assert
+      the rule. Under v1.4 there is no requirement to assert against, because a preamble sentence is not
+      testable and was never intended to be. The behaviour the working group wants has not changed; the
+      instrument that compelled it has gone.</p>
+      <p style="margin-top:.7em;">A reasonable reading is that the bullet was pruned as redundant once
+      &sect;3.1.47.1 named <code class="font-mono">PricingQuantity</code> in the multiplication rule. That
+      covers the quantity. It does not cover the unit, which is what the deleted sentence was about, and it
+      does not stop a data generator from populating a rate card keyed off
+      <code class="font-mono">ConsumedUnit</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="units">
+  <div class="eyebrow">The grammar</div>
+  <div class="wrap">
+    <h2>Unit Format is a real grammar, and it is stricter than people expect</h2>
+
+    <p><code class="font-mono">PricingUnit</code> MUST conform to the Unit Format attribute, &sect;4.15.
+    <code class="font-mono">ConsumedUnit</code> only SHOULD. The grammar has three separators and a small
+    fixed vocabulary. Most units that fail do so for the same handful of reasons.</p>
+  </div>
+
+  <div class="wrap">
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">Valid and invalid unit strings, &sect;4.15</span>
+        <div class="seg" id="u-seg">
+          <button data-seg="0">Compound</button>
+          <button data-seg="1">Ratio</button>
+          <button data-seg="2">Quantity prefix</button>
+          <button data-seg="3">Data size</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <div id="u-list"></div>
+      </div>
+      <div class="toy-foot" id="u-foot"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="callout">
+      <p><strong>The vocabulary is small and closed in two of three categories.</strong> Data size units are
+      a fixed table of twenty-six abbreviations, decimal and binary. Time-based units are a fixed list of
+      eight, singular and plural. Count-based units are only <em>recommended</em>, and &sect;4.15.3.3 permits
+      new ones: <em>&ldquo;When a count-based base unit is not covered by the recommended values, a new value
+      can be used as long as it is capitalized.&rdquo;</em></p>
+    </div>
+  </div>
+</section>
+
+<section id="clocks">
+  <div class="wrap">
+    <div class="eyebrow">The other pair</div>
+    <h2>Two clocks: charge period and billing period</h2>
+
+    <p>Four more Mandatory, non-nullable columns, all introduced in 0.5, all with the same bracket
+    convention: <strong>inclusive start, exclusive end</strong>. The specification spells the convention out
+    in the preamble of each rather than assuming you know it.</p>
+
+    <div class="callout rules">
+      <p><em>&ldquo;&hellip;a time period where Charge Period Start is &lsquo;2024-01-01T00:00:00Z&rsquo; and
+      Charge Period End is &lsquo;2024-01-02T00:00:00Z&rsquo; includes charges for January 1 since Charge
+      Period Start represents the inclusive start bound, but does not include charges for January 2 since
+      Charge Period End represents the exclusive end bound.&rdquo;</em></p>
+      <p style="margin-top:.7em;">Practical consequence: range filters use
+      <code class="font-mono">&gt;= start AND &lt; end</code>. Using
+      <code class="font-mono">BETWEEN</code> double-counts every boundary row.</p>
+    </div>
+
+    <p>The two clocks answer different questions, and the glossary says so directly.</p>
+
+    <div class="two-col">
+      <div class="panel good">
+        <h4>Billing Period</h4>
+        <p style="margin:0;font-size:.93rem;">&ldquo;The time window that an organization receives an invoice
+        for, inclusive of the start date and exclusive of the end date. <strong>It is independent of the time
+        of usage and consumption of resources and services.</strong>&rdquo;</p>
+      </div>
+      <div class="panel good">
+        <h4>Charge Period</h4>
+        <p style="margin:0;font-size:.93rem;">&ldquo;The time window for which a charge is effective,
+        inclusive of the start date and exclusive of the end date. The charge period for continuous usage
+        should match the time granularity of the dataset instance&hellip;&rdquo;</p>
+      </div>
+    </div>
+
+    <div class="diagram" id="dg-clock"></div>
+    <p class="diagram-caption">Three charges on one January invoice. Only the first has a charge period that
+    sits inside the billing period.</p>
+
+    <div class="callout warn">
+      <p><strong>The thing nobody tells you.</strong> No normative requirement anywhere in FOCUS v1.4
+      constrains a charge period to fall within the billing period on the same row. The requirements for all
+      four columns cover type, format, nullability and which bound is which. That is the complete list.</p>
+      <p style="margin-top:.7em;">This is deliberate, and the glossary confirms it by asserting that the
+      billing period is independent of when usage happened. A prepaid annual support fee legitimately carries
+      a twelve-month charge period on a one-month invoice. A late-arriving correction legitimately carries a
+      charge period from three months ago.</p>
+      <p style="margin-top:.7em;">The consequence for you: <em>grouping by
+      <code class="font-mono">BillingPeriodStart</code> and grouping by
+      <code class="font-mono">ChargePeriodStart</code> are different reports and will not agree.</em>
+      Reconciliation to an invoice must group by billing period, because that is what the invoice is. Trend
+      and unit-economics analysis should group by charge period, because that is when the money was earned.
+      Mixing them is a common and silent source of variance nobody can explain.</p>
+    </div>
+  </div>
+</section>
+
+<section id="related">
+  <div class="wrap">
+    <div class="eyebrow">Where this goes next</div>
+    <h2>What builds on this</h2>
+
+    <ul>
+      <li><a href="focus-10-four-costs.html">The four cost columns</a> are the other half of this page. Cost
+      is unit price times <code class="font-mono">PricingQuantity</code>; this page is the quantity side of
+      that multiplication.</li>
+      <li><a href="../spec-1-5/focus-15-pricing-columns.html">Pricing columns in FOCUS 1.5</a> revisits
+      <code class="font-mono">ListUnitPrice</code> and tiered-pricing behaviour, which is where the phrase
+      &ldquo;after applying pricing rules like block pricing&rdquo; in the
+      <code class="font-mono">PricingUnit</code> definition earns its keep.</li>
+      <li><a href="../spec-1-5/focus-15-ai-pricing-dimensions.html">AI pricing dimensions</a> is where unit format stops
+      being academic. <code class="font-mono">Request-Tokens</code> is the specification's own compound-unit
+      example, and it exists because token pricing needed it.</li>
+      <li><a href="../spec-1-1/focus-11-commitment-quantity.html">Commitment discount quantity</a> is a third quantity
+      column with its own unit, its own nullability matrix, and its own double-count warning.</li>
+      <li><a href="../spec-1-4/focus-14-billing-period.html">Billing period and data recency</a> covers what happens to a
+      billing period after it closes and gets restated.</li>
+    </ul>
+  </div>
+</section>
+
+
+<footer class="doc-footer">
+  <div class="wrap">
+
+    <p class="attn">Column requirements, descriptions, feature levels and version-introduced values are read
+    verbatim from the <strong>FOCUS Specification v1.4</strong>, &sect;3.1.12&ndash;13 (Billing Period
+    End/Start), &sect;3.1.20&ndash;21 (Charge Period End/Start), &sect;3.1.30&ndash;31 (Consumed
+    Quantity/Unit), &sect;3.1.47&ndash;48 (Pricing Quantity/Unit) and &sect;4.15 (Unit Format). The dropped
+    prohibition is quoted from <strong>v1.0 &sect;2.20</strong>; its absence was confirmed against v1.1
+    &sect;2.24 and v1.4 &sect;3.1.31. Glossary definitions are from v1.4 &sect;7. Quantities, rates and costs
+    in the widgets are illustrative.</p>
+    <p>Sources: <a href="https://focus.finops.org/focus-specification/v1-4/" target="_blank" rel="noopener">FOCUS Specification v1.4</a>
+    and <a href="https://focus.finops.org/focus-specification/v1-0/" target="_blank" rel="noopener">FOCUS Specification v1.0</a>.
+    Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under CC BY 4.0.</p>
+
+  </div>
+</footer>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+
+/* ---- tiny helpers shared by every FOCUS explainer ---- */
+var NS='http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){
+  var isSvg = ['svg','g','rect','text','line','path','circle','polygon','polyline','tspan','defs','marker','ellipse'].indexOf(tag)>-1;
+  var n = isSvg ? document.createElementNS(NS, tag) : document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==='text'){ n.textContent = attrs[k]; }
+    else if(k==='html'){ n.innerHTML = attrs[k]; }
+    else { n.setAttribute(k, attrs[k]); }
+  }
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function money(n, dp){ dp = (dp===undefined)?2:dp;
+  return '$' + n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+function num(n, dp){ dp = (dp===undefined)?0:dp;
+  return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+
+var TIP = document.getElementById('tooltip');
+function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('show'); tipMove(evt); }
+function tipMove(evt){
+  if(!TIP) return;
+  var x = (evt.clientX!==undefined) ? evt.clientX : 0, y = (evt.clientY!==undefined) ? evt.clientY : 0;
+  if(evt.type==='focus' && evt.target.getBoundingClientRect){
+    var r = evt.target.getBoundingClientRect(); x = r.left + r.width/2; y = r.top;
+  }
+  var w = TIP.offsetWidth, h = TIP.offsetHeight;
+  var left = Math.min(Math.max(8, x + 14), window.innerWidth - w - 8);
+  var top  = Math.max(8, y - h - 12);
+  TIP.style.left = left+'px'; TIP.style.top = top+'px';
+}
+function tipOff(){ if(TIP) TIP.classList.remove('show'); }
+function bindTip(node, htmlFn){
+  node.addEventListener('mouseenter', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('mousemove', tipMove);
+  node.addEventListener('mouseleave', tipOff);
+  node.addEventListener('focus', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('blur', tipOff);
+  if(!node.hasAttribute('tabindex')) node.setAttribute('tabindex','0');
+}
+/* segmented control: container with [data-seg] buttons */
+function segment(container, onChange){
+  var btns = container.querySelectorAll('button');
+  function set(v){
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed', btns[i].dataset.seg===v ? 'true':'false'); }
+    onChange(v);
+  }
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click', function(){ set(b.dataset.seg); }); })(btns[i]);
+  }
+  set(container.querySelector('button').dataset.seg);
+  return set;
+}
+
+
+/* ---------------- quantity divergence ---------------- */
+var CASES=[
+ {rows:[['ChargeCategory','Usage','&mdash;'],
+        ['ConsumedQuantity','720','Hours'],
+        ['PricingQuantity','720','Hours'],
+        ['ContractedUnitPrice','0.096','per Hour']],
+  correct:'$69.12', naive:'$69.12', same:true,
+  kpi3:['Divergence','1&times;','the benign case'],
+  foot:'A virtual machine running for a 30-day month. The provider meters in hours and prices in hours, so '+
+    'both quantities are 720 and either multiplication gives the right answer. <strong>This is the case that '+
+    'teaches people the wrong lesson</strong>, because it works.'},
+
+ {rows:[['ChargeCategory','Usage','&mdash;'],
+        ['ConsumedQuantity','1,450,000','Requests'],
+        ['PricingQuantity','1,450','1000 Requests'],
+        ['ContractedUnitPrice','0.40','per 1000 Requests']],
+  correct:'$580.00', naive:'$580,000.00', same:false,
+  kpi3:['Divergence','1,000&times;','block pricing'],
+  foot:'The provider meters every request but prices in blocks of a thousand. '+
+    '<code class="font-mono">PricingUnit</code> is literally the string <code class="font-mono">1000 '+
+    'Requests</code>, which &sect;4.15 permits as a unit quantity prefix. Multiply the price by '+
+    '<code class="font-mono">ConsumedQuantity</code> and you have just reported a thousand times your '+
+    'actual API spend.'},
+
+ {rows:[['ChargeCategory','Usage','&mdash;'],
+        ['ConsumedQuantity','744,000','GB-Hours'],
+        ['PricingQuantity','1,000','GB-Months'],
+        ['ContractedUnitPrice','0.021','per GB-Month']],
+  correct:'$21.00', naive:'$15,624.00', same:false,
+  kpi3:['Divergence','744&times;','different time base'],
+  foot:'One terabyte stored for a 31-day month. Metering is hourly, so consumption is 1,000 GB &times; 744 '+
+    'hours. Pricing is monthly. Here the two units are not even the same shape &mdash; the divergence factor '+
+    'is the number of hours in the month, so it changes between February and March. Any hard-coded '+
+    'conversion you write will be wrong eleven months a year.'},
+
+ {rows:[['ChargeCategory','Usage','&mdash;'],
+        ['CommitmentDiscountStatus','Unused','&mdash;'],
+        ['ConsumedQuantity','<em>null</em>','<em>null</em>'],
+        ['PricingQuantity','120','Hours'],
+        ['ContractedUnitPrice','0.058','per Hour']],
+  correct:'$6.96', naive:'$0.00', same:false,
+  kpi3:['Divergence','total','the row disappears'],
+  foot:'120 reserved hours nobody used. FOCUS <strong>requires</strong> '+
+    '<code class="font-mono">ConsumedQuantity</code> to be null here, because nothing was consumed. A '+
+    'utilisation report built on the consumption pair returns nothing for this row and reports 100% '+
+    'utilisation. The waste is only visible through <code class="font-mono">PricingQuantity</code>.'}
+];
+(function(){
+  var tbody=document.querySelector('#q-table tbody'),
+      kpi=document.getElementById('q-kpi'), foot=document.getElementById('q-foot');
+  segment(document.getElementById('q-seg'), function(i){
+    var C=CASES[+i];
+    tbody.innerHTML='';
+    C.rows.forEach(function(r){
+      var tr=el('tr',{},tbody);
+      var c0=el('td',{},tr); c0.innerHTML=r[0];
+      c0.style.cssText='font-family:\'IBM Plex Mono\',monospace;font-size:.8rem;';
+      var c1=el('td',{},tr); c1.innerHTML=r[1];
+      var c2=el('td',{},tr); c2.innerHTML=r[2];
+      if(r[0]==='PricingQuantity'){ c1.style.cssText='font-weight:700;color:var(--series-a);'; }
+      if(r[0]==='ConsumedQuantity'){ c1.style.cssText='font-weight:700;color:var(--series-c);'; }
+    });
+    kpi.innerHTML=
+      '<div class="kpi accent"><div class="kpi-label">Cost via Pricing Quantity</div><div class="kpi-val">'+
+        C.correct+'</div><div class="kpi-sub">correct, per &sect;3.1.47.1</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Cost via Consumed Quantity</div><div class="kpi-val" style="color:'+
+        (C.same?'inherit':'var(--series-b)')+';">'+C.naive+'</div><div class="kpi-sub">'+
+        (C.same?'happens to agree':'wrong')+'</div></div>'+
+      '<div class="kpi"><div class="kpi-label">'+C.kpi3[0]+'</div><div class="kpi-val">'+C.kpi3[1]+
+        '</div><div class="kpi-sub">'+C.kpi3[2]+'</div></div>';
+    foot.innerHTML=C.foot;
+  });
+})();
+
+/* ---------------- unit format grammar ---------------- */
+var UNITS=[
+ {items:[
+   ['GB-Hours',1,'Hyphen separates the base units. Follows the SHOULD format <em>singular-base-unit</em>-<em>plural-base-unit</em>.'],
+   ['Core-Hours',1,'Same shape. <code class="font-mono">Core</code> is a recommended count-based unit in &sect;4.15.3.3.'],
+   ['Request-Tokens',1,'The specification&rsquo;s own example. Two count-based units combined.'],
+   ['GB Hours',0,'&ldquo;A column expressing a compound unit MUST use a hyphen (-) to separate base units.&rdquo; A space is not a hyphen.'],
+   ['GBHours',0,'No separator at all. Same MUST violated, and unparseable.']],
+  foot:'Compound units multiply two base units together. The hyphen is a MUST, not a style preference.'},
+
+ {items:[
+   ['GB/Hour',1,'Slash separates numerator and denominator. Follows the SHOULD format <em>plural-units</em>/<em>singular-time-unit</em>.'],
+   ['Units/3 Months',1,'A denominator quantity is permitted. SHOULD format is <em>plural-units</em>/<em>denominator-quantity</em> <em>plural-time-units</em>, and this matches it exactly.'],
+   ['Core-Hours/Day',1,'A compound numerator over a time denominator. SHOULD format <em>compound-unit</em>/<em>singular-time-unit</em>.'],
+   ['GB per Hour',0,'&ldquo;A column expressing a ratio unit MUST use a slash (/) to separate the numerator and denominator.&rdquo;'],
+   ['GB-Hour',0,'Not invalid grammar, but it means something else. A hyphen multiplies; a slash divides. This is gigabyte-hours, not gigabytes per hour.']],
+  foot:'Hyphen multiplies, slash divides. Confusing the two changes the meaning of the number without breaking any parser.'},
+
+ {items:[
+   ['1000 Tokens',1,'&ldquo;A column MAY include a unit quantity expressed as a positive integer.&rdquo; SHOULD format is <em>unit-quantity</em> <em>plural-units</em>.'],
+   ['1000 Requests',1,'Same shape. This is how block pricing is expressed in a unit string.'],
+   ['1000 Characters',1,'<code class="font-mono">Character</code> is not in the recommended list, which is fine: uncovered count-based units are allowed if capitalized.'],
+   ['1K Tokens',0,'The quantity MUST be a positive integer. <code class="font-mono">1K</code> is not an integer.'],
+   ['Thousand Tokens',0,'Same problem, spelled out. Not an integer.']],
+  foot:'The quantity prefix is what lets a unit string carry block pricing. It is also the single most common source of a thousand-fold cost error.'},
+
+ {items:[
+   ['GB',1,'Gigabyte, 10^9. One of twenty-six allowed abbreviations in the &sect;4.15.3.1 table.'],
+   ['GiB',1,'Gibibyte, 2^30. The binary abbreviations are separately listed and separately valid.'],
+   ['TBs',0,'The specification names this one directly: &ldquo;TB is a valid base unit name, while TBs and terabyte are considered invalid.&rdquo; One abbreviation serves both singular and plural.'],
+   ['terabyte',0,'Same sentence. Spelled-out names are invalid; only the abbreviation is allowed.'],
+   ['Gigabytes',0,'&ldquo;A column MUST use one of the allowed data size unit abbreviations listed below for data size base units.&rdquo;']],
+  foot:'Twenty-six abbreviations &mdash; thirteen for bits, thirteen for bytes &mdash; from bit and byte up to exabyte and exbibyte. Nothing else is a valid data size unit.'}
+];
+(function(){
+  var host=document.getElementById('u-list'), foot=document.getElementById('u-foot');
+  segment(document.getElementById('u-seg'), function(i){
+    var U=UNITS[+i];
+    host.innerHTML=U.items.map(function(it){
+      var ok=it[1]===1;
+      return '<div style="display:flex;gap:14px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--border-table);">'+
+        '<div style="flex:0 0 26px;font-size:1.05rem;line-height:1.3;color:'+
+          (ok?'var(--series-a)':'var(--series-b)')+';font-weight:700;">'+(ok?'&#10003;':'&#10007;')+'</div>'+
+        '<div style="flex:0 0 150px;font-family:\'IBM Plex Mono\',monospace;font-size:.86rem;font-weight:600;'+
+          'color:'+(ok?'var(--ink-72)':'var(--ink-56)')+';'+(ok?'':'text-decoration:line-through;')+'">'+it[0]+'</div>'+
+        '<div style="flex:1;font-size:.89rem;color:var(--ink-72);line-height:1.5;">'+it[2]+'</div></div>';
+    }).join('');
+    foot.innerHTML=U.foot;
+  });
+})();
+
+/* ---------------- anchor diagram ---------------- */
+(function(){
+  var host=document.getElementById('dg-anchor'); if(!host) return;
+  var W=900,H=250;
+  var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img',
+    'aria-label':'PricingUnit is bound by normative requirement to the published price list and to the invoice. ConsumedUnit has no external anchor.'},host);
+  el('rect',{x:0,y:0,width:W,height:H,fill:'var(--chart-surface)',rx:10},svg);
+
+  function box(x,y,w,h,label,sub,stroke,fill){
+    el('rect',{x:x,y:y,width:w,height:h,rx:8,fill:fill||'#fff',stroke:stroke,'stroke-width':1.8},svg);
+    var t=el('text',{x:x+w/2,y:y+h/2-4,'font-size':12.5,'font-weight':700,'text-anchor':'middle',
+      'font-family':'IBM Plex Mono, monospace',fill:stroke},svg);
+    t.textContent=label;
+    if(sub){ var s=el('text',{x:x+w/2,y:y+h/2+14,'font-size':10.5,'text-anchor':'middle',fill:'var(--ink-56)'},svg);
+      s.textContent=sub; }
+  }
+  function arrow(x1,y1,x2,y2,color,label){
+    el('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:color,'stroke-width':1.8},svg);
+    var a=el('polygon',{points:(x2)+','+y2+' '+(x2-8)+','+(y2-4)+' '+(x2-8)+','+(y2+4),fill:color},svg);
+    if(label){ var t=el('text',{x:(x1+x2)/2,y:y1-14,'font-size':10,'text-anchor':'middle','font-weight':600,
+      'letter-spacing':'.05em',fill:color},svg); t.textContent=label; }
+  }
+
+  box(40,50,210,60,'PricingUnit','Mandatory','var(--series-a)');
+  box(40,160,210,60,'ConsumedUnit','Conditional','var(--series-c)');
+  box(620,26,240,52,'Published price list','external document','var(--series-a)');
+  box(620,96,240,52,'Invoice','external document','var(--series-a)');
+  box(620,164,240,52,'(nothing)','no normative anchor','var(--ink-56)','#fff');
+
+  arrow(255,66,615,52,'var(--series-a)','MUST BE SEMANTICALLY EQUAL');
+  arrow(255,88,615,122,'var(--series-a)','');
+  var l2=el('text',{x:435,y:128,'font-size':10,'text-anchor':'middle','font-weight':600,
+    'letter-spacing':'.05em',fill:'var(--series-a)'},svg);
+  l2.textContent='MUST BE SEMANTICALLY EQUAL';
+
+  el('line',{x1:255,y1:190,x2:610,y2:190,stroke:'var(--ink-56)','stroke-width':1.4,
+    'stroke-dasharray':'5 5'},svg);
+  var n=el('text',{x:432,y:182,'font-size':10,'text-anchor':'middle','font-weight':600,
+    'letter-spacing':'.05em',fill:'var(--ink-56)'},svg);
+  n.textContent='NO REQUIREMENT';
+})();
+
+/* ---------------- clocks diagram ---------------- */
+(function(){
+  var host=document.getElementById('dg-clock'); if(!host) return;
+  var W=900,H=300;
+  var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img',
+    'aria-label':'Three charges on one January invoice: an hourly usage charge inside the billing period, an annual support fee whose charge period spans a year, and a correction whose charge period is in a prior month.'},host);
+  el('rect',{x:0,y:0,width:W,height:H,fill:'var(--chart-surface)',rx:10},svg);
+
+  /* honest 14-month scale: month 0 = 2025-12-01, 47px per month */
+  var X0=200, PM=47;
+  function X(m){ return X0 + m*PM; }
+  var DEC=X(0), JAN=X(1), FEB=X(2), END=X(13);   /* 200, 247, 294, 811 */
+  var y0=70;
+
+  /* billing period band */
+  el('rect',{x:JAN,y:y0-6,width:FEB-JAN,height:184,fill:'var(--series-a)','fill-opacity':.10,
+    stroke:'var(--series-a)','stroke-width':1.4,'stroke-dasharray':'4 4',rx:4},svg);
+  var bs=el('text',{x:FEB+12,y:y0-26,'font-size':10.5,'text-anchor':'start',fill:'var(--ink-56)'},svg);
+  bs.textContent='2026-01-01  →  2026-02-01  (inclusive start, exclusive end)';
+  var bt=el('text',{x:FEB+12,y:y0-42,'font-size':11,'font-weight':700,'text-anchor':'start',
+    'letter-spacing':'.06em',fill:'var(--series-a)'},svg);
+  bt.textContent='BILLING PERIOD ON THE JANUARY INVOICE';
+
+  /* axis */
+  el('line',{x1:DEC,y1:246,x2:END,y2:246,stroke:'var(--ink-56)','stroke-width':1},svg);
+  [[0,'Dec 1'],[1,'Jan 1'],[2,'Feb 1'],[7,'Jul 1'],[13,'Jan 1 2027']].forEach(function(t){
+    el('line',{x1:X(t[0]),y1:242,x2:X(t[0]),y2:250,stroke:'var(--ink-56)','stroke-width':1},svg);
+    var x=el('text',{x:X(t[0]),y:264,'font-size':10,'text-anchor':'middle',fill:'var(--ink-56)'},svg);
+    x.textContent=t[1];
+  });
+
+  function row(y,x1,x2,color,label,note){
+    el('rect',{x:x1,y:y,width:Math.max(x2-x1,5),height:22,rx:4,fill:color,'fill-opacity':.85},svg);
+    var t=el('text',{x:20,y:y+15,'font-size':11,'font-weight':600,fill:'var(--ink-72)'},svg);
+    t.textContent=label;
+    var n=el('text',{x:20,y:y+31,'font-size':10,fill:'var(--ink-56)'},svg);
+    n.textContent=note;
+  }
+  row(y0+6,   JAN+18, JAN+22, 'var(--series-a)', 'Hourly usage', 'ChargePeriod 1 hour');
+  row(y0+66,  JAN,    END,    'var(--series-c)', 'Annual support fee', 'ChargePeriod 12 months');
+  row(y0+126, DEC,    JAN,    'var(--series-d)', 'December correction', 'ChargePeriod in a prior month');
+
+  function ann(y,x,text,color){
+    var t=el('text',{x:x,y:y,'font-size':10.5,fill:color||'var(--ink-72)'},svg);
+    t.textContent=text;
+  }
+  ann(y0+21, FEB+14, 'inside the billing period, the only one of the three that is');
+  ann(y0+81, JAN+10, 'runs into 2027, invoiced in full in January 2026', '#fff');
+  ann(y0+141, FEB+14, 'entirely before the billing period it is invoiced in');
+})();
+
+})();
+</script>
+</body>
+</html>

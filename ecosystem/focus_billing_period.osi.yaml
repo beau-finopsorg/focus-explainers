@@ -1,0 +1,172 @@
+# FOCUS Billing Period — worked OSI example
+# OSI Core Metadata Specification v0.2.0.dev0 (draft)
+# FOCUS columns: v1.3 / v1.4
+#
+# Scope: the FOCUS "Billing Period" dataset — one row per billing account per
+# billing period. Chosen deliberately as a small, self-contained slice to show
+# how FOCUS column definitions map onto OSI datasets, fields, dimensions, the
+# `dialects` array, and `ai_context.synonyms`.
+#
+# Key FOCUS facts encoded below:
+#   BillingPeriodStart (FOCUS 3.1.13): inclusive start bound. Mandatory, non-null, Date/Time (UTC, ISO 8601).
+#   BillingPeriodEnd   (FOCUS 3.1.12): exclusive end bound.   Mandatory, non-null, Date/Time (UTC, ISO 8601).
+#   => A billing period is a half-open interval [Start, End).
+
+semantic_model:
+  - name: focus_billing_period
+    description: >-
+      Minimal FinOps Open Cost and Usage Specification (FOCUS) semantic model
+      scoped to the Billing Period dataset. One row uniquely describes a single
+      provider billing period for a billing account.
+    ai_context:
+      instructions: >-
+        Use this model to reason about cloud/SaaS billing periods. Billing
+        periods are half-open intervals: BillingPeriodStart is inclusive and
+        BillingPeriodEnd is exclusive. To select charges "in January 2024",
+        filter BillingPeriodStart = '2024-01-01T00:00:00Z' and
+        BillingPeriodEnd = '2024-02-01T00:00:00Z'. Never filter with a
+        closed range on both bounds — that double-counts period edges.
+      synonyms:
+        - "FOCUS billing periods"
+        - "invoice periods"
+        - "billing cycles"
+
+    datasets:
+      - name: billing_period
+        source: finops.focus.billing_period   # replace with your physical table/view
+        description: FOCUS Billing Period dataset — invoice/period metadata, one row per account per period.
+        # In FOCUS each row of this dataset is one billing period for one account,
+        # so a composite key of account + period bounds is unique.
+        primary_key: [BillingAccountId, BillingPeriodStart, BillingPeriodEnd]
+        ai_context:
+          synonyms:
+            - "billing periods"
+            - "invoice header"
+            - "billing cycle table"
+        fields:
+
+          - name: BillingPeriodStart
+            label: Timeframe
+            description: >-
+              Inclusive start bound of a billing period (FOCUS 3.1.13).
+              Mandatory, non-null, Date/Time in UTC (ISO 8601).
+            dimension:
+              is_time: true
+            expression:
+              dialects:
+                - dialect: ANSI_SQL
+                  expression: BillingPeriodStart
+                - dialect: SNOWFLAKE
+                  expression: "TO_TIMESTAMP_TZ(BillingPeriodStart)"
+                - dialect: DATABRICKS
+                  expression: "to_timestamp(BillingPeriodStart)"
+            ai_context:
+              synonyms:
+                - "billing period start"
+                - "billing start date"
+                - "invoice period start"
+                - "charge period start"
+                - "start of the billing cycle"
+              examples:
+                - "Show the period that started on 2024-01-01"
+
+          - name: BillingPeriodEnd
+            label: Timeframe
+            description: >-
+              Exclusive end bound of a billing period (FOCUS 3.1.12).
+              Mandatory, non-null, Date/Time in UTC (ISO 8601).
+            dimension:
+              is_time: true
+            expression:
+              dialects:
+                - dialect: ANSI_SQL
+                  expression: BillingPeriodEnd
+                - dialect: SNOWFLAKE
+                  expression: "TO_TIMESTAMP_TZ(BillingPeriodEnd)"
+                - dialect: DATABRICKS
+                  expression: "to_timestamp(BillingPeriodEnd)"
+            ai_context:
+              synonyms:
+                - "billing period end"
+                - "billing end date"
+                - "invoice period end"
+                - "charge period end"
+                - "end of the billing cycle"
+              examples:
+                - "What period ended 2024-02-01 (exclusive)?"
+
+          - name: BillingAccountId
+            description: >-
+              Provider-assigned identifier for the billing account the period
+              belongs to. Mandatory, non-null, String.
+            expression:
+              dialects:
+                - dialect: ANSI_SQL
+                  expression: BillingAccountId
+            ai_context:
+              synonyms:
+                - "billing account"
+                - "payer account"
+                - "billing profile"
+
+          - name: BillingCurrency
+            description: >-
+              Currency the charges in this period are billed in (ISO 4217).
+              Mandatory, non-null, String.
+            expression:
+              dialects:
+                - dialect: ANSI_SQL
+                  expression: BillingCurrency
+            ai_context:
+              synonyms:
+                - "invoice currency"
+                - "billing currency code"
+
+          - name: InvoiceId
+            description: >-
+              Provider-assigned identifier for the invoice covering the period
+              (FOCUS, v1.2+). String; nullable where the provider issues no invoice.
+            expression:
+              dialects:
+                - dialect: ANSI_SQL
+                  expression: InvoiceId
+            ai_context:
+              synonyms:
+                - "invoice number"
+                - "bill id"
+
+    # -----------------------------------------------------------------------
+    # OPTIONAL EXTENSION — showing how a metric attaches once you join the
+    # Billing Period dimension to the Cost and Usage fact. Kept out of the core
+    # example above to stay "clear and simple," included here so the pattern for
+    # metrics + relationships is visible.
+    # -----------------------------------------------------------------------
+    relationships:
+      - name: cost_and_usage_to_billing_period
+        from: cost_and_usage          # many charges...
+        to: billing_period            # ...belong to one billing period
+        from_columns: [BillingAccountId, BillingPeriodStart, BillingPeriodEnd]
+        to_columns:   [BillingAccountId, BillingPeriodStart, BillingPeriodEnd]
+
+    metrics:
+      - name: billed_cost
+        description: >-
+          Total BilledCost (invoice-facing cost) within the selected billing
+          period(s). BilledCost is the FOCUS cash/invoice cost metric.
+        expression:
+          dialects:
+            - dialect: ANSI_SQL
+              expression: "SUM(cost_and_usage.BilledCost)"
+            - dialect: MDX
+              expression: "[Measures].[BilledCost]"
+        ai_context:
+          synonyms:
+            - "invoiced cost"
+            - "billed spend"
+            - "cash cost"
+          examples:
+            - "Total billed cost for the January 2024 billing period"
+
+    custom_extensions:
+      - vendor_name: FOCUS
+        data: '{"spec_version": "1.4", "dataset": "Billing Period", "conformance": "columns map 1:1 to FOCUS display names"}'

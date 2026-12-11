@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ways to Contribute to FOCUS</title>
+<meta name="description" content="Every level of contribution to FOCUS, mapped by how much time it takes per week — from reading Slack to becoming a maintainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --f2-dark:#2B3F50; --f2-navy:#1A2B3C; --f2-white:#FFFFFF;
+    --focus-purple:#BD3BFD; --focus-purple-dk:#9b2fd6; --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382; --focus-teal:#0080AF;
+    --ink:rgba(0,0,0,.92); --ink-2:rgba(0,0,0,.72); --ink-3:rgba(0,0,0,.56);
+    --line:rgba(0,0,0,.12); --line-soft:rgba(0,0,0,.08);
+    --bg:#fff; --bg-tint:rgba(0,0,0,.02); --panel:#f9fafa;
+    --shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+    --maxw:1040px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; font-family:"IBM Plex Sans",sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; -webkit-font-smoothing:antialiased}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  .nav{position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; padding:14px 24px; background:rgba(26,43,60,.72); backdrop-filter:blur(10px); transition:background .25s ease}
+  .nav .brand{display:flex; align-items:center; gap:12px}
+  .nav .brand svg{height:26px; width:auto}
+  .nav .tag{color:#fff; font-size:.72rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; padding:4px 9px; border-radius:999px; background:rgba(189,59,253,.22); border:1px solid rgba(189,59,253,.5)}
+  .nav .cta{color:#fff; text-decoration:none; font-weight:600; font-size:.9rem; padding:8px 16px; border-radius:8px; background:var(--focus-purple); transition:background .2s ease}
+  .nav .cta:hover{background:var(--focus-purple-dk)}
+  .hero{background:linear-gradient(160deg,#1A2B3C 0%,#2B3F50 100%); color:#fff; padding:70px 0 56px; text-align:center}
+  .hero .kicker{color:var(--focus-purple); font-weight:600; letter-spacing:.08em; text-transform:uppercase; font-size:.8rem; margin:0 0 14px}
+  .hero h1{font-size:2.8rem; line-height:1.1; margin:0 0 16px; font-weight:700}
+  .hero p{font-size:1.18rem; color:rgba(255,255,255,.82); max-width:600px; margin:0 auto}
+  section{padding:50px 0}
+  section.tint{background:var(--bg-tint)}
+  .center{text-align:center}
+  h2{font-size:1.6rem; margin:0 0 8px; font-weight:700}
+  .sub{color:var(--ink-2); max-width:640px; margin:0 auto 8px; font-size:1.05rem}
+  a{color:var(--focus-purple-dk); text-decoration:none; font-weight:500}
+  a:hover{color:var(--focus-purple)}
+
+  .chart{width:100%; height:auto; display:block; margin:8px auto 0}
+  .chartcap{text-align:center; color:var(--ink-3); font-size:.9rem; margin-top:10px}
+
+  /* tier columns */
+  .tiers{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:10px}
+  .tier{border:1px solid var(--line-soft); border-radius:14px; background:#fff; box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column}
+  .tier .head{padding:16px 18px; color:#fff}
+  .tier.t1 .head{background:var(--focus-green)}
+  .tier.t2 .head{background:var(--focus-purple)}
+  .tier.t3 .head{background:var(--focus-teal)}
+  .tier.t4 .head{background:var(--focus-purple-dk)}
+  .tier .head .tname{font-weight:700; font-size:1.05rem}
+  .tier .head .ttime{font-family:"IBM Plex Mono",monospace; font-size:.78rem; opacity:.92; margin-top:2px}
+  .tier .body{padding:14px 16px; display:flex; flex-direction:column; gap:12px}
+  .act{border:1px solid var(--line-soft); border-radius:10px; padding:12px 13px; background:var(--panel)}
+  .act .top{display:flex; align-items:center; gap:9px; margin-bottom:5px}
+  .act .ic{flex:none; width:26px; height:26px}
+  .act .nm{font-weight:600; font-size:.96rem; line-height:1.2}
+  .act .badge{display:inline-block; font-family:"IBM Plex Mono",monospace; font-size:.68rem; font-weight:600; padding:2px 7px; border-radius:999px; background:var(--focus-purple-tint); color:var(--focus-purple-dk); margin-bottom:6px}
+  .act p{margin:0; font-size:.86rem; color:var(--ink-2)}
+  .act a{font-weight:600; font-size:.84rem}
+
+  .closer{border:1px solid var(--line); border-radius:12px; padding:24px 28px; background:#fff; box-shadow:var(--shadow); font-size:1.08rem; text-align:center}
+  .closer b{color:var(--focus-purple-dk)}
+  .ctas{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:22px}
+  .ctas a{display:inline-block; padding:11px 20px; border-radius:8px; font-weight:600; text-decoration:none}
+  .ctas a.primary{background:var(--focus-purple); color:#fff}
+  .ctas a.primary:hover{background:var(--focus-purple-dk)}
+  .ctas a.ghost{border:1px solid var(--line); color:var(--ink)}
+  .ctas a.ghost:hover{border-color:var(--focus-purple); color:var(--focus-purple-dk)}
+
+  /* why-contribute strip */
+  .why-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-top:14px}
+  .why-card{text-align:center; padding:6px 8px}
+  .why-card .wic{width:42px; height:42px; margin:0 auto 12px; display:block}
+  .why-card h3{font-size:1.02rem; margin:0 0 5px}
+  .why-card p{font-size:.9rem; color:var(--ink-2); margin:0}
+
+  /* contributor journey arrow */
+  .journey-row{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; margin-top:16px}
+  .jnode{flex:1 1 0; min-width:148px; border-radius:12px; padding:16px 14px; color:#fff; text-align:center; box-shadow:var(--shadow)}
+  .jnode.t1{background:var(--focus-green)} .jnode.t2{background:var(--focus-purple)}
+  .jnode.t3{background:var(--focus-teal)}  .jnode.t4{background:var(--focus-purple-dk)}
+  .jnode .jn{font-weight:700; font-size:1rem; line-height:1.2}
+  .jnode .js{font-family:"IBM Plex Mono",monospace; font-size:.72rem; opacity:.92; margin-top:4px}
+  .jarrow{color:var(--ink-3); font-size:1.5rem; font-weight:700; flex:none}
+  .jends{display:flex; justify-content:space-between; max-width:680px; margin:14px auto 0; font-size:.84rem; color:var(--ink-3); font-weight:600}
+
+  .reveal{opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease}
+  .reveal.in{opacity:1; transform:none}
+  footer{background:var(--f2-dark); color:rgba(255,255,255,.86); padding:48px 24px 40px; text-align:center; font-size:.92rem}
+  footer .wrap{max-width:760px}
+  footer a{color:#fff}
+  footer .fine{font-size:.78rem; color:rgba(255,255,255,.5); margin-top:14px}
+  @media (max-width:1023px){ .hero h1{font-size:2.3rem} .tiers{grid-template-columns:1fr 1fr} .why-grid{grid-template-columns:1fr 1fr} }
+  @media (max-width:767px){ html{font-size:12px} .nav .cta{display:none} .tiers{grid-template-columns:1fr} .why-grid{grid-template-columns:1fr 1fr} .jarrow{transform:rotate(90deg)} .jnode{flex:1 1 100%} }
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+<div class="wrap">
+<p class="doc-eyebrow">Every level welcome</p>
+<h1 class="doc-title">Ways to contribute to FOCUS</h1>
+<p class="doc-lede">FOCUS is built by its community. You can help in five minutes a week or make it your craft. Find your level below — and start anywhere.</p>
+</div>
+
+
+<!-- why contribute strip -->
+<section class="tint">
+  <div class="wrap reveal">
+    <h2 class="center">Why contribute?</h2>
+    <p class="sub center">A standard is only as good as the people who shape it. Here&rsquo;s what you get back.</p>
+    <div class="why-grid">
+      <div class="why-card">
+        <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="#BD3BFD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <h3>Shape what you use</h3>
+        <p>Your real-world needs become columns, use cases, and rules in the spec you rely on.</p>
+      </div>
+      <div class="why-card">
+        <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="#BD3BFD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7-6.3-4.6L5.7 21l2.3-7-6-4.6h7.6z"/></svg>
+        <h3>Build your reputation</h3>
+        <p>Visible work in an open, vendor-neutral standard travels with you across the industry.</p>
+      </div>
+      <div class="why-card">
+        <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="#BD3BFD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <h3>Learn from the best</h3>
+        <p>Work alongside practitioners, cloud providers, and tool vendors solving the same problems.</p>
+      </div>
+      <div class="why-card">
+        <svg class="wic" viewBox="0 0 24 24" fill="none" stroke="#BD3BFD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <h3>Move the field forward</h3>
+        <p>Every contribution means less data wrangling and clearer cost decisions for everyone.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- staircase diagram -->
+<section>
+  <div class="wrap reveal">
+    <h2 class="center">The contribution staircase</h2>
+    <p class="sub center">Activities arranged by how much time they typically take per week. There&rsquo;s no wrong door, and no need to climb.</p>
+    <svg class="chart" viewBox="0 0 1000 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Contribution activities arranged by time per week, in four rising tiers.">
+      <style>
+        .stepLabel{font-family:"IBM Plex Sans",sans-serif; font-weight:700; fill:#fff; font-size:17px}
+        .stepTime{font-family:"IBM Plex Mono",monospace; fill:#fff; font-size:12px; opacity:.92}
+        .chip{font-family:"IBM Plex Sans",sans-serif; fill:rgba(0,0,0,.82); font-size:12.5px}
+        .axis{font-family:"IBM Plex Sans",sans-serif; fill:rgba(0,0,0,.55); font-size:13px; font-weight:600}
+        .num{font-family:"IBM Plex Mono",monospace; fill:#fff; font-size:13px; font-weight:600}
+      </style>
+
+      <!-- step 4 (back) -->
+      <rect x="715" y="70"  width="235" height="300" rx="10" fill="#9b2fd6"/>
+      <rect x="715" y="70"  width="235" height="44"  rx="10" fill="#7d23bb"/>
+      <text class="stepLabel" x="732" y="99">Build &amp; steward</text>
+      <text class="stepTime"  x="732" y="132">~3–6+ hrs / week, sustained</text>
+      <circle cx="735" cy="160" r="3" fill="#fff"/><text class="chip" x="747" y="164" fill="#fff">Open your own PRs</text>
+      <circle cx="735" cy="186" r="3" fill="#fff"/><text class="chip" x="747" y="190" fill="#fff">Become a maintainer</text>
+
+      <!-- step 3 -->
+      <rect x="490" y="140" width="235" height="230" rx="10" fill="#0080AF"/>
+      <rect x="490" y="140" width="235" height="44"  rx="10" fill="#016a91"/>
+      <text class="stepLabel" x="507" y="169">Shape the spec</text>
+      <text class="stepTime"  x="507" y="202">A few hours / week</text>
+      <circle cx="510" cy="230" r="3" fill="#fff"/><text class="chip" x="522" y="234" fill="#fff">Review others&rsquo; PRs</text>
+      <circle cx="510" cy="256" r="3" fill="#fff"/><text class="chip" x="522" y="260" fill="#fff">Develop supporting content</text>
+
+      <!-- step 2 -->
+      <rect x="265" y="210" width="235" height="160" rx="10" fill="#BD3BFD"/>
+      <rect x="265" y="210" width="235" height="44"  rx="10" fill="#a92fe3"/>
+      <text class="stepLabel" x="282" y="239">Amplify &amp; request</text>
+      <text class="stepTime"  x="282" y="272">~1 hr, often occasional</text>
+      <circle cx="285" cy="300" r="3" fill="#fff"/><text class="chip" x="297" y="304" fill="#fff">Post content online</text>
+      <circle cx="285" cy="324" r="3" fill="#fff"/><text class="chip" x="297" y="328" fill="#fff">File feature requests</text>
+      <circle cx="285" cy="348" r="3" fill="#fff"/><text class="chip" x="297" y="352" fill="#fff">Speak at events</text>
+
+      <!-- step 1 (front) -->
+      <rect x="40"  y="280" width="235" height="90"  rx="10" fill="#1fa382"/>
+      <rect x="40"  y="280" width="235" height="44"  rx="10" fill="#17886c"/>
+      <text class="stepLabel" x="57" y="309">Listen &amp; learn</text>
+      <text class="stepTime"  x="57" y="342">Minutes / week</text>
+      <circle cx="60" cy="354" r="3" fill="#fff"/><text class="chip" x="72" y="358" fill="#fff" font-size="11.5">Read &amp; comment on Slack &middot; join calls</text>
+
+      <!-- big step numbers -->
+      <text class="num" x="250" y="306">1</text>
+      <text class="num" x="475" y="236">2</text>
+      <text class="num" x="700" y="166">3</text>
+      <text class="num" x="925" y="96">4</text>
+
+      <!-- time arrow -->
+      <line x1="40" y1="400" x2="950" y2="400" stroke="rgba(0,0,0,.25)" stroke-width="2"/>
+      <polygon points="950,400 940,395 940,405" fill="rgba(0,0,0,.25)"/>
+      <text class="axis" x="40" y="421">More time &amp; depth of contribution per week  &#8594;</text>
+    </svg>
+    <p class="chartcap">Time figures are typical ranges, not requirements. The project itself notes contribution &ldquo;can require a few hours per week of meeting attendance and independent work.&rdquo;</p>
+  </div>
+</section>
+
+<!-- detailed activity cards -->
+<section class="tint">
+  <div class="wrap reveal">
+    <div class="tiers">
+
+      <!-- TIER 1 -->
+      <div class="tier t1">
+        <div class="head"><div class="tname">1 · Listen &amp; learn</div><div class="ttime">Minutes a week</div></div>
+        <div class="body">
+          <div class="act">
+            <div class="top">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#1fa382" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span class="nm">Read &amp; comment on Slack</span>
+            </div>
+            <span class="badge">~5–15 min/wk</span>
+            <p>Lurk or chime in on the <span class="mono">#chat-focus</span> channels. The lowest-effort way to stay current and be heard.</p>
+            <a href="https://focus.finops.org/feedback/" target="_blank" rel="noopener">Find the channel →</a>
+          </div>
+          <div class="act">
+            <div class="top">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#1fa382" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <span class="nm">Attend community calls</span>
+            </div>
+            <span class="badge">~30–60 min/wk</span>
+            <p>Drop into the recurring FOCUS community calls. Listen first; questions always welcome.</p>
+            <a href="https://focus.finops.org/feedback/" target="_blank" rel="noopener">Join a call →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIER 2 -->
+      <div class="tier t2">
+        <div class="head"><div class="tname">2 · Amplify &amp; request</div><div class="ttime">~1 hr, often occasional</div></div>
+        <div class="body">
+          <div class="act">
+            <div class="top">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#9b2fd6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+              <span class="nm">Post content online</span>
+            </div>
+            <span class="badge">~1–2 hrs, occasional</span>
+            <p>Write a blog, record a demo, share a how-to. Teaching FOCUS spreads it.</p>
+            <a href="https://focus.finops.org/feedback/" target="_blank" rel="noopener">Share it with us →</a>
+          </div>
+          <div class="act">
+            <div class="top">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#9b2fd6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+              <span class="nm">File feature requests</span>
+            </div>
+            <span class="badge">~15–30 min, one-off</span>
+            <p>Spot a gap in the spec? Open an issue on GitHub. Your real-world need shapes the roadmap.</p>
+            <a href="https://github.com/FinOps-Open-Cost-and-Usage-Spec" target="_blank" rel="noopener">Open an issue →</a>
+          </div>
+          <div class="act">
+            <div class="top">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#9b2fd6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+              <span class="nm">Speak at events</span>
+            </div>
+            <span class="badge">episodic, a few hrs prep</span>
+            <p>Present FOCUS at a meetup, conference, or FinOps X. Real stories move adoption.</p>
+            <a href="https://www.finops.org/" target="_blank" rel="noopener">FinOps events →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIER 3 -->
+      <div class="tier t3">
+        <div class="head"><div class="tname">3 · Shape the spec</div><div class="ttime">A few hours a week</div></div>
+        <div class="body">
+          <div class="act">
+            <div class="top">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#0080AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span class="nm">Review others&rsquo; PRs</span>
+            </div>
+            <span class="badge">~30–60 min/wk</span>
+            <p>Read and comment on open pull requests to the spec. Careful reviewers are gold.</p>
+            <a href="https://github.com/FinOps-Open-Cost-and-Usage-Spec" target="_blank" rel="noopener">Browse PRs →</a>
+          </div>
+          <div class="act">
+            <div class="top">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#0080AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+              <span class="nm">Develop supporting content</span>
+            </div>
+            <span class="badge">~2–4 hrs/wk</span>
+            <p>Build use cases, queries, mappings, or docs that help others apply the spec.</p>
+            <a href="https://focus.finops.org/contribute/" target="_blank" rel="noopener">Get involved →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIER 4 -->
+      <div class="tier t4">
+        <div class="head"><div class="tname">4 · Build &amp; steward</div><div class="ttime">~3–6+ hrs/wk, sustained</div></div>
+        <div class="body">
+          <div class="act">
+            <div class="top">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#9b2fd6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 9v6a3 3 0 0 0 3 3h6M18 9v3"/></svg>
+              <span class="nm">Open your own PRs</span>
+            </div>
+            <span class="badge">~2–5 hrs/wk</span>
+            <p>Propose concrete changes to the specification for the community to review and merge.</p>
+            <a href="https://github.com/FinOps-Open-Cost-and-Usage-Spec" target="_blank" rel="noopener">Contribution repo →</a>
+          </div>
+          <div class="act">
+            <div class="top">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#9b2fd6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7-6.3-4.6L5.7 21l2.3-7-6-4.6h7.6z"/></svg>
+              <span class="nm">Become a maintainer</span>
+            </div>
+            <span class="badge">sustained commitment</span>
+            <p>Earn a stewardship role guiding releases and governance. Grows from consistent contribution.</p>
+            <a href="https://focus.finops.org/about-focus/" target="_blank" rel="noopener">How it&rsquo;s governed →</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- contributor journey -->
+<section>
+  <div class="wrap reveal">
+    <h2 class="center">One community, one path</h2>
+    <p class="sub center">The tiers connect. Many contributors travel the whole way over time, one rung at a time.</p>
+    <div class="journey-row">
+      <div class="jnode t1"><div class="jn">Listen &amp; learn</div><div class="js">read &middot; attend</div></div>
+      <span class="jarrow" aria-hidden="true">&#8594;</span>
+      <div class="jnode t2"><div class="jn">Amplify &amp; request</div><div class="js">share &middot; ask</div></div>
+      <span class="jarrow" aria-hidden="true">&#8594;</span>
+      <div class="jnode t3"><div class="jn">Shape the spec</div><div class="js">review &middot; create</div></div>
+      <span class="jarrow" aria-hidden="true">&#8594;</span>
+      <div class="jnode t4"><div class="jn">Build &amp; steward</div><div class="js">commit &middot; lead</div></div>
+    </div>
+    <div class="jends"><span>Anyone can start here</span><span>Maintainers grow from here</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap reveal">
+    <div class="closer">
+      <b>Start at step one.</b> Most contributors begin by reading Slack and joining a call, then climb only as far as their time and interest take them. Every rung moves the standard forward.
+    </div>
+    <div class="ctas">
+      <a class="primary" href="https://enrollment.lfx.linuxfoundation.org/?project=finopsopenbillingspec" target="_blank" rel="noopener">Become a member</a>
+      <a class="ghost" href="https://github.com/FinOps-Open-Cost-and-Usage-Spec" target="_blank" rel="noopener">FOCUS on GitHub</a>
+      <a class="ghost" href="https://focus.finops.org/feedback/" target="_blank" rel="noopener">Join the conversation</a>
+      <a class="ghost" href="https://focus.finops.org/faqs/" target="_blank" rel="noopener">Read the FAQs</a>
+    </div>
+  </div>
+</section>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+<footer>
+  <div class="wrap">
+    <p>Ways to contribute to <strong>FOCUS</strong>, the FinOps Open Cost and Usage Specification.</p>
+    <p style="margin-top:14px">Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Contributing does not require FinOps Foundation membership or any fee.</p>
+    <p class="fine">Weekly time ranges are approximate and illustrative, intended to help newcomers gauge effort.</p>
+  </div>
+</footer>
+
+<script>
+  const obs=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});},{threshold:0.12,rootMargin:"0px 0px -6% 0px"});
+  document.querySelectorAll('.reveal:not(.in)').forEach(el=>obs.observe(el));
+</script>
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

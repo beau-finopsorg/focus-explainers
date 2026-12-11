@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Model Identity — FOCUS 1.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --focus-purple:#bd3bfd;
+    --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --focus-green-ring:#009e76;
+    --focus-dark:#2B3F50;
+    --ink-92: rgba(0,0,0,.92);
+    --ink-72: rgba(0,0,0,.72);
+    --ink-56: rgba(0,0,0,.56);
+    --line-08: rgba(0,0,0,.08);
+    --line-12: rgba(0,0,0,.12);
+    --line-24: rgba(0,0,0,.24);
+    --bg-tint: rgba(0,0,0,.02);
+    --bg-panel:#f9fafa;
+    --bg-table-head:#f5f5f5;
+    --border-table:#e0e0e0;
+    --row-even:#f9f9f9;
+    --series-a:#2a78d6;
+    --series-b:#eb6834;
+    --series-c:#1baf7a;
+    --series-d:#8a5cd6;
+    --series-muted:#a9a79f;
+    --chart-surface:#fcfcfb;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:16px;}
+  body{
+    margin:0;
+    font-family:"IBM Plex Sans", sans-serif;
+    color:var(--ink-92);
+    background:#fff;
+    line-height:1.6;
+  }
+  .font-mono{font-family:"IBM Plex Mono", monospace;}
+  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
+  code{font-size:.9em;}
+
+  .site-content a{color:var(--focus-purple);}
+  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
+  h2{font-size:1.6rem; letter-spacing:-.01em;}
+  h3{font-size:1.1rem; margin-bottom:.4em;}
+  p{margin:0 0 1em;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+  section{padding:56px 0;}
+  section + section{border-top:1px solid var(--line-08);}
+  section[id]{scroll-margin-top:70px;}
+  h2,h3{scroll-margin-top:70px;}
+  .eyebrow{
+    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--focus-purple); margin-bottom:.6em;
+  }
+
+  /* ---------- doc header ---------- */
+  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
+  .doc-lede strong{color:var(--ink-92); font-weight:600;}
+  .doc-lede code{background:var(--focus-purple-tint); color:var(--focus-purple);
+    padding:1px 5px; border-radius:4px; font-size:.9em;}
+  .status-strip{
+    display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;
+  }
+  .status-chip{
+    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
+    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
+  }
+  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
+  .status-chip.draft{border-color:var(--focus-purple); color:#9b2fd6; background:var(--focus-purple-tint);}
+  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
+
+  /* ---------- generic components ---------- */
+  .callout{
+    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
+    padding:20px 24px; margin:20px 0;
+  }
+  .callout.rules{border-left:3px solid var(--focus-purple);}
+  .callout.warn{border-left:3px solid #eb6834;}
+  .callout.good{border-left:3px solid var(--focus-green);}
+  .callout ul{margin:0; padding-left:1.1em;}
+  .callout li{margin-bottom:.5em;}
+  .callout li:last-child{margin-bottom:0;}
+  .callout p:last-child{margin-bottom:0;}
+
+  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
+  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
+  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
+  thead th{background:var(--bg-table-head); font-weight:600;}
+  tbody tr:nth-child(even){background:var(--row-even);}
+  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
+
+  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
+  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
+  table.data-table th, table.data-table td{
+    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
+    border:1px solid var(--border-table); border-top:none; border-left:none;
+  }
+  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
+  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
+  table.data-table tr:last-child td{border-bottom:none;}
+  table.data-table tbody tr:nth-child(even){background:var(--row-even);}
+  .nullval{color:var(--ink-56); font-style:italic;}
+
+  .col-card{
+    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  }
+  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
+  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
+  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
+    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
+  }
+  .tag.grey{background:rgba(0,0,0,.05); color:var(--ink-56);}
+  .tag.green{background:rgba(31,163,130,.12); color:#14795f;}
+
+  pre.jsonblock{
+    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
+    white-space:pre;
+  }
+  .jsonblock .k{color:#8a3d99;}
+  .jsonblock .v-num{color:#0d6b3c;}
+  .jsonblock .v-str{color:#1c5cab;}
+  .jsonblock .cmt{color:var(--ink-56); font-style:italic;}
+  .jsonblock .hl{background:var(--focus-purple-tint); border-radius:3px; padding:1px 2px;}
+
+  /* ---------- diagrams ---------- */
+  .diagram{margin:28px 0;}
+  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
+  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
+
+  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
+  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
+  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
+  .legend-item .stat{color:var(--ink-56);}
+  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
+
+  .tooltip{
+    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
+    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:250px;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip .t-em{color:#ffd7a8;}
+
+  /* ---------- interactive toy chrome ---------- */
+  .toy{
+    border:1px solid var(--line-12); border-radius:10px; background:var(--chart-surface);
+    padding:0; margin:28px 0; overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  }
+  .toy-head{
+    padding:12px 18px; border-bottom:1px solid var(--line-08); background:#fff;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .toy-title{font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56);}
+  .toy-body{padding:20px 18px;}
+  .toy-foot{
+    padding:12px 18px; border-top:1px solid var(--line-08); background:#fff;
+    font-size:.84rem; color:var(--ink-72);
+  }
+
+  .seg{display:inline-flex; border:1px solid var(--line-12); border-radius:8px; overflow:hidden; background:#fff; flex-wrap:wrap;}
+  .seg button{
+    font-family:inherit; font-size:.85rem; font-weight:500; padding:7px 14px; border:none;
+    background:#fff; color:var(--ink-72); cursor:pointer; border-right:1px solid var(--line-08);
+    transition:background .12s ease, color .12s ease;
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button:hover{background:var(--bg-tint);}
+  .seg button[aria-pressed="true"]{background:var(--focus-purple-tint); color:var(--focus-purple); font-weight:600;}
+  .seg button:focus-visible{outline:2px solid var(--focus-green-ring); outline-offset:-2px;}
+
+  .switch-list{display:grid; gap:2px;}
+  .switch{
+    display:flex; align-items:flex-start; gap:12px; padding:10px 12px; border-radius:8px;
+    cursor:pointer; border:1px solid transparent; transition:background .12s ease;
+  }
+  .switch:hover{background:var(--bg-tint);}
+  .switch input{position:absolute; opacity:0; width:0; height:0;}
+  .switch .track{
+    flex:none; width:38px; height:21px; border-radius:999px; background:rgba(0,0,0,.16);
+    position:relative; transition:background .15s ease; margin-top:2px;
+  }
+  .switch .track::after{
+    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s ease;
+  }
+  .switch input:checked + .track{background:var(--focus-purple);}
+  .switch input:checked + .track::after{transform:translateX(17px);}
+  .switch input:focus-visible + .track{outline:2px solid var(--focus-green-ring); outline-offset:2px;}
+  .switch .sw-label{font-size:.9rem; line-height:1.4;}
+  .switch .sw-label .sw-id{font-family:"IBM Plex Mono", monospace; font-size:.84rem; font-weight:500;}
+  .switch .sw-label .sw-desc{display:block; color:var(--ink-56); font-size:.82rem; margin-top:1px;}
+
+  .slider-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
+  .slider-row label{font-size:.88rem; font-weight:500; min-width:190px;}
+  .slider-row input[type=range]{
+    flex:1; min-width:160px; accent-color:var(--focus-purple); height:4px;
+  }
+  .slider-row .val{
+    font-family:"IBM Plex Mono", monospace; font-size:.88rem; font-weight:600;
+    min-width:72px; text-align:right; color:var(--focus-purple);
+  }
+
+  .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;}
+  .kpi{
+    flex:1 1 150px; border:1px solid var(--line-12); border-radius:8px; padding:12px 14px; background:#fff;
+  }
+  .kpi .kpi-label{font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-56); margin-bottom:4px;}
+  .kpi .kpi-val{font-family:"IBM Plex Mono", monospace; font-size:1.28rem; font-weight:600; line-height:1.2;}
+  .kpi .kpi-sub{font-size:.78rem; color:var(--ink-56); margin-top:3px;}
+  .kpi.accent .kpi-val{color:var(--focus-purple);}
+  .kpi.good .kpi-val{color:#14795f;}
+  .kpi.bad .kpi-val{color:#c14a1c;}
+
+  .pill-list{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0;}
+  .pill{
+    font-size:.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line-12);
+    background:#fff; color:var(--ink-72); font-family:"IBM Plex Mono", monospace;
+  }
+  .pill.on{background:var(--focus-purple-tint); border-color:var(--focus-purple); color:var(--focus-purple); font-weight:600;}
+  .pill.off{opacity:.4; text-decoration:line-through;}
+  .pill.new{background:rgba(31,163,130,.1); border-color:var(--focus-green); color:#14795f; font-weight:600;}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0;}
+  .panel{
+    border:1px solid var(--line-12); border-radius:8px; background:#fff; padding:16px 18px;
+  }
+  .panel h4{margin:0 0 .5em; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); font-weight:600;}
+  .panel.bad{border-top:3px solid #eb6834;}
+  .panel.good{border-top:3px solid var(--focus-green);}
+
+  .steps{counter-reset:step; margin:20px 0; padding:0; list-style:none;}
+  .steps li{
+    counter-increment:step; position:relative; padding-left:40px; margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step); position:absolute; left:0; top:1px;
+    width:26px; height:26px; border-radius:50%; background:var(--focus-purple-tint);
+    color:var(--focus-purple); font-weight:700; font-size:.82rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+
+  footer.doc-footer{padding:30px 0 0; font-size:.84rem; color:var(--ink-56); border-top:1px solid var(--line-08);}
+  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
+  footer.doc-footer .attn{color:var(--ink-72);}
+  footer.doc-footer .draft-note{
+    border-left:3px solid var(--focus-purple); padding:2px 0 2px 14px; margin-bottom:16px; color:var(--ink-72);
+  }
+
+  @media (max-width: 1023px){
+    .two-col{grid-template-columns:1fr;}
+  }
+  @media (max-width: 767px){
+    html{font-size:12px;}
+    table{font-size:1rem;}
+    .slider-row label{min-width:100%;}
+    /* prose tables scroll rather than pushing the page wide */
+    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
+    .seg{max-width:100%;}
+    .seg button{padding:7px 10px;}
+  }
+.data-table{min-width:0;} .data-table th,.data-table td{padding:8px 10px; font-size:.75rem;}</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+
+<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.5 <span class="sep">/</span> AI Model Identity</p>
+<h1 class="doc-title">Knowing which model you actually bought</h1>
+<p class="doc-lede">The same model, sold through three front doors, at three prices. <strong>AI Model Identity</strong> adds four properties that make cross-vendor AI cost comparison mechanical instead of manual &mdash; and it is already merged.</p>
+<div class="status-strip"><span class="status-chip live">Ratified · FOCUS 1.5</span><span class="status-chip ">4 model properties on SkuPriceDetails</span></div>
+<hr class="doc-rule">
+<aside class="ratified-note" role="note"><p><strong>What ratified in FOCUS 1.5 (December 3, 2026).</strong> This page was first written against the working draft in August and September 2026. The body below keeps that account, including FR and PR numbers, as history. Where it differs from this note, this note and the <a href="https://focus.finops.org/docs/specification/v1-5/">ratified specification</a> are right.</p><ul><li>Four FOCUS-defined SKU Price properties ratified: <code>ModelId</code>, <code>ModelFamily</code>, <code>ModelVersion</code>, and <code>ModelDeveloper</code>.</li><li><code>ModelVariant</code> is not a FOCUS-defined property in 1.5.</li><li>Token metering ratified as <code>TokenDirection</code> ("Input", "Output") and <code>TokenCacheAction</code> ("Uncached", "Read", "Write", "Other"). There is no <code>TokenType</code> property. Read any mention of <code>TokenType</code> below as those two properties.</li></ul></aside>
+
+
+
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The problem</div>
+    <h2>You are buying the same model twice and cannot prove it</h2>
+
+    <p>A frontier model gets sold through several front doors. You can buy it from the lab that built it, or
+    from a cloud provider that hosts it, or from a marketplace that resells it. Same weights, same behaviour,
+    materially different bill.</p>
+
+    <p>In FOCUS v1.4 that fact is invisible. The provider columns tell you who sold, hosted and invoiced the
+    thing &mdash; <code class="font-mono">ServiceProviderName</code>,
+    <code class="font-mono">HostProviderName</code>, <code class="font-mono">InvoiceIssuerName</code> &mdash;
+    but none of them tells you <em>who built the model</em>. The lab is not a participating entity in the
+    billing relationship. It just made the thing.</p>
+
+    <p>The FOCUS working draft names this gap directly:</p>
+
+    <div class="callout rules">
+      <p><em>"The model developer is not represented by any existing participating-entity column, which is why
+      model identity is carried as its own property."</em></p>
+      <p style="margin-top:.7em; font-size:.86rem; color:var(--ink-56);">&mdash; FOCUS 1.5 working draft, AI Model Identity examples appendix</p>
+    </div>
+
+    <p>Without it, "how much are we spending on this model across all our vendors?" is a question you answer
+    by pattern-matching provider-specific SKU strings, which breaks the moment a vendor renames one.</p>
+  </div>
+</section>
+
+<section id="merged">
+  <div class="wrap">
+    <div class="eyebrow">The change</div>
+    <h2>Four properties, no new columns</h2>
+
+    <p>FR 2018 is one of the tidiest changes in FOCUS 1.5, and it is <strong>already merged</strong> into the
+    working draft. It adds no columns at all. It adds four FOCUS-defined properties to
+    <code class="font-mono">SkuPriceDetails</code>, the existing JSON column that already carries things like
+    core count, GPU count and instance type.</p>
+
+    <table>
+      <caption>The four properties, verbatim from the merged working draft</caption>
+      <thead><tr><th style="width:20%">Key</th><th>Description</th><th style="width:26%">Example values</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">ModelDeveloper</td><td>Name of the entity that created the model</td>
+            <td class="mono">"Solora AI", "ModelMesh"</td></tr>
+        <tr><td class="mono">ModelFamily</td><td>Grouping of related models as defined by the model developer</td>
+            <td class="mono">"Solora Reasoning", "ModelMesh General"</td></tr>
+        <tr><td class="mono">ModelId</td><td>Identifier for the model as it appears in billing, which may be namespaced by the service provider and is <strong>not guaranteed to match across service providers</strong></td>
+            <td class="mono">"solora-reasoning-pro", "modelmesh-general-7b"</td></tr>
+        <tr><td class="mono">ModelVersion</td><td>Version of the model within a given model family, as defined by the model developer</td>
+            <td class="mono">"3.0", "2.5"</td></tr>
+      </tbody>
+    </table>
+
+    <p>All four are free-form <strong>Strings</strong>. There is no enumeration of allowed values &mdash; the
+    examples are illustrative, not a controlled vocabulary. They are flat top-level keys of the same JSON
+    object as everything else in <code class="font-mono">SkuPriceDetails</code>, not a nested sub-object:</p>
+
+    <pre class="jsonblock">{<span class="k">"ModelDeveloper"</span>: <span class="v-str">"Solora AI"</span>, <span class="k">"ModelFamily"</span>: <span class="v-str">"Solora Reasoning"</span>, <span class="k">"ModelId"</span>: <span class="v-str">"solora-reasoning-pro"</span>, <span class="k">"ModelVersion"</span>: <span class="v-str">"3.0"</span>}</pre>
+
+    <p>They inherit the generic rules that already govern FOCUS-defined properties on that column: keys MUST
+    match the specified spelling and casing, values MUST be the specified type, and the whole object MUST be
+    null when <code class="font-mono">SkuPriceId</code> is null. Nothing new to learn.</p>
+
+    <div class="callout">
+      <p><strong>Not merged, despite what you may read:</strong> a fifth property,
+      <code class="font-mono">ModelVariant</code>, appears in PR discussion but is <em>not</em> in the merged
+      file. Treat it as conversation, not spec.</p>
+    </div>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="wrap">
+    <div class="eyebrow">The mechanic</div>
+    <h2>Which column do you group by?</h2>
+
+    <p>Here is where the design earns its keep, and where a careless query still gets the wrong answer. The
+    spec's own worked examples give two scenarios: the same model bought directly from the lab, and bought
+    through a cloud provider that hosts it. Watch what happens to each identifier.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">Same model, two front doors</span>
+        <div class="seg" id="s-seg">
+          <button data-seg="a">A · direct from the lab</button>
+          <button data-seg="b">B · via a cloud host</button>
+          <button data-seg="both">Both, side by side</button>
+        </div>
+      </div>
+      <div class="toy-body"><div id="s-body"></div></div>
+      <div class="toy-foot" id="s-foot"></div>
+    </div>
+
+    <p>Now the payoff. You want total spend on one model across both vendors. Pick your
+    <code class="font-mono">GROUP BY</code> and see whether the two vendors' rows collapse into one line or
+    stay stubbornly apart.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">GROUP BY &mdash; does it roll up?</span>
+        <div class="seg" id="g-seg">
+          <button data-seg="ModelId">ModelId</button>
+          <button data-seg="ModelFamily">ModelFamily</button>
+          <button data-seg="ModelDeveloper">ModelDeveloper</button>
+          <button data-seg="ServiceName">ServiceName</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <pre class="jsonblock" id="g-sql" style="margin:0 0 16px;"></pre>
+        <div class="table-scroll" style="margin:0;">
+          <table class="data-table" id="g-table">
+            <thead><tr><th>Group</th><th>Rows</th><th>Vendors</th><th>EffectiveCost</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="toy-foot" id="g-foot"></div>
+    </div>
+
+    <div class="callout rules">
+      <p style="margin-bottom:.6em;"><strong>The rule to remember:</strong></p>
+      <ul>
+        <li><code class="font-mono">ModelId</code> is a <em>billing</em> identifier. The spec explicitly says
+        it "may be namespaced by the service provider and is not guaranteed to match across service
+        providers." Group by it and you get per-vendor totals. That is correct and useful &mdash; it is just
+        not cross-vendor.</li>
+        <li><code class="font-mono">ModelFamily</code> and <code class="font-mono">ModelDeveloper</code> are
+        <em>the developer's own</em> names. They survive the trip through a reseller. These are your
+        cross-vendor join keys.</li>
+        <li><code class="font-mono">ModelVersion</code> is scoped to the family, so
+        <code class="font-mono">ModelFamily + ModelVersion</code> is the pair that identifies "this specific
+        model, wherever we bought it."</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="tokens">
+  <div class="wrap">
+    <div class="eyebrow">A design choice worth understanding</div>
+    <h2>Input and output tokens are not a property</h2>
+
+    <p>The obvious way to model token pricing would be a <code class="font-mono">TokenType</code> property
+    sitting alongside <code class="font-mono">ModelId</code>. The working group deliberately did not do that.
+    The appendix is explicit: <em>"No separate token-type property is used."</em></p>
+
+    <p>Instead, input and output tokens are <strong>separate SKUs</strong>, each with its own
+    <code class="font-mono">SkuId</code> and <code class="font-mono">SkuPriceId</code>, distinguished by
+    <code class="font-mono">SkuMeter</code> values "Input Tokens" and "Output Tokens".</p>
+
+    <div class="diagram" id="dg-sku"></div>
+    <p class="diagram-caption">One model, two SKUs, two rates. The distinction is structural, carried by
+    existing columns, rather than a new property.</p>
+
+    <p>This is the right call for a reason that becomes obvious once stated: input and output tokens have
+    different <em>prices</em>, and in FOCUS a distinct price means a distinct
+    <code class="font-mono">SkuPriceId</code>. Making token type a property would have created SKUs whose
+    price varies by a property value, which breaks the entire premise of
+    <code class="font-mono">SkuPriceId</code> being a stable price identity.</p>
+
+    <p>Note also how the quantity columns behave in the worked examples:
+    <code class="font-mono">ConsumedQuantity</code> carries the raw token count with
+    <code class="font-mono">ConsumedUnit</code> "Tokens", while
+    <code class="font-mono">PricingQuantity</code> carries the priced volume with
+    <code class="font-mono">PricingUnit</code> "1000000 Tokens". Five million tokens is a
+    <code class="font-mono">ConsumedQuantity</code> of 5,000,000 and a
+    <code class="font-mono">PricingQuantity</code> of 5. Divide by the wrong one and your unit-price maths is
+    off by six orders of magnitude.</p>
+
+    <div class="callout warn">
+      <p><strong>A tension flagged for later.</strong> A separate stretch-scope proposal, FR 2099, wants to
+      add exactly the <code class="font-mono">TokenType</code> property that FR 2018 declined &mdash; with
+      values "Input", "Output", "CacheRead", "CacheWrite" &mdash; because cached tokens create a distinction
+      that <code class="font-mono">SkuMeter</code>'s free-form text cannot normalise across vendors. Both
+      positions are defensible and the question is genuinely open.</p>
+    </div>
+  </div>
+</section>
+
+<section id="practice">
+  <div class="wrap">
+    <div class="eyebrow">In practice</div>
+    <h2>What to do with this</h2>
+
+    <ol class="steps">
+      <li><strong>Stop parsing SKU names.</strong> If you have regexes that pull a model name out of
+      <code class="font-mono">SkuMeter</code> or <code class="font-mono">ServiceName</code>, they are
+      technical debt with an expiry date. As providers adopt 1.5, the same information arrives typed.</li>
+      <li><strong>Group by family, not by id.</strong> Any dashboard answering "what are we spending on
+      model X" should key on <code class="font-mono">ModelFamily</code> plus
+      <code class="font-mono">ModelVersion</code>, with <code class="font-mono">ModelId</code> reserved for
+      per-vendor drilldown.</li>
+      <li><strong>Expect nulls, and expect them unevenly.</strong>
+      <code class="font-mono">SkuPriceDetails</code> is a Conditional column, and these four are optional
+      properties within it. A provider can be fully conformant and populate none of them. Your query needs a
+      fallback, and a way to report coverage.</li>
+      <li><strong>Watch <code class="font-mono">ModelId</code> stability.</strong> Reviewers flagged, and did
+      not resolve, whether a namespaced id like
+      <code class="font-mono">"latticescale.solora-reasoning-pro"</code> or a bare one is correct. Until that
+      settles, do not assume the format is stable even within one vendor.</li>
+    </ol>
+
+    <div class="callout good">
+      <p><strong>Why this one matters more than its size suggests.</strong> Four string properties is a
+      trivially small change. But it is the first construct in FOCUS that makes multi-vendor AI cost
+      comparison <em>mechanical</em> rather than a manual reconciliation exercise &mdash; and it establishes
+      the pattern (a property on <code class="font-mono">SkuPriceDetails</code>, not a new column) that the
+      cached-token and serving-scope proposals both follow. If you want to know where FOCUS is heading on AI,
+      this is the shape of it.</p>
+    </div>
+  </div>
+</section>
+
+
+<footer class="doc-footer">
+  <div class="wrap">
+
+    <p class="draft-note"><strong>Status as of 28 August 2026.</strong> FR 2018 is <strong>merged</strong> into
+    the FOCUS 1.5 working draft (PR #2442, 20 July 2026) and is the most stable item on this page &mdash; the
+    four property names and descriptions are quoted verbatim from the merged file. FOCUS 1.5 ratifies
+    3 December 2026, so nothing is final until then. Provider names, model names, rates and quantities in the
+    examples are fictional, following the spec appendix's own convention.</p>
+    <p>Sources: <a href="https://focus.finops.org/focus-1-5-release-scope/" target="_blank" rel="noopener">FOCUS 1.5 release scope</a> &middot;
+    <a href="https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2018" target="_blank" rel="noopener">FR 2018</a> &middot;
+    <a href="https://focus.finops.org/focus-specification/v1-4/" target="_blank" rel="noopener">FOCUS Specification v1.4</a>, &sect;3.1.59&ndash;3.1.60.
+    Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under CC BY 4.0.</p>
+
+  </div>
+</footer>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+
+/* ---- tiny helpers shared by every FOCUS explainer ---- */
+var NS='http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){
+  var isSvg = ['svg','g','rect','text','line','path','circle','polygon','polyline','tspan','defs','marker','ellipse'].indexOf(tag)>-1;
+  var n = isSvg ? document.createElementNS(NS, tag) : document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==='text'){ n.textContent = attrs[k]; }
+    else if(k==='html'){ n.innerHTML = attrs[k]; }
+    else { n.setAttribute(k, attrs[k]); }
+  }
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function money(n, dp){ dp = (dp===undefined)?2:dp;
+  return '$' + n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+function num(n, dp){ dp = (dp===undefined)?0:dp;
+  return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+
+var TIP = document.getElementById('tooltip');
+function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('show'); tipMove(evt); }
+function tipMove(evt){
+  if(!TIP) return;
+  var x = (evt.clientX!==undefined) ? evt.clientX : 0, y = (evt.clientY!==undefined) ? evt.clientY : 0;
+  if(evt.type==='focus' && evt.target.getBoundingClientRect){
+    var r = evt.target.getBoundingClientRect(); x = r.left + r.width/2; y = r.top;
+  }
+  var w = TIP.offsetWidth, h = TIP.offsetHeight;
+  var left = Math.min(Math.max(8, x + 14), window.innerWidth - w - 8);
+  var top  = Math.max(8, y - h - 12);
+  TIP.style.left = left+'px'; TIP.style.top = top+'px';
+}
+function tipOff(){ if(TIP) TIP.classList.remove('show'); }
+function bindTip(node, htmlFn){
+  node.addEventListener('mouseenter', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('mousemove', tipMove);
+  node.addEventListener('mouseleave', tipOff);
+  node.addEventListener('focus', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('blur', tipOff);
+  if(!node.hasAttribute('tabindex')) node.setAttribute('tabindex','0');
+}
+/* segmented control: container with [data-seg] buttons */
+function segment(container, onChange){
+  var btns = container.querySelectorAll('button');
+  function set(v){
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed', btns[i].dataset.seg===v ? 'true':'false'); }
+    onChange(v);
+  }
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click', function(){ set(b.dataset.seg); }); })(btns[i]);
+  }
+  set(container.querySelector('button').dataset.seg);
+  return set;
+}
+
+
+var SCEN = {
+  a: {
+    vendor:'Solora AI', sp:'Solora AI', hp:'Solora AI', ii:'Solora AI',
+    modelId:'solora-reasoning-pro',
+    rows:[
+      {meter:'Input Tokens',  cq:5000000, pq:5,   lup:3.00,  cost:15.00},
+      {meter:'Output Tokens', cq:1500000, pq:1.5, lup:15.00, cost:22.50}
+    ],
+    note:'Bought straight from the lab. Every participating-entity column is the same name, and <code class="font-mono">ModelId</code> is the bare identifier.'
+  },
+  b: {
+    vendor:'LatticeScale', sp:'LatticeScale', hp:'LatticeScale', ii:'LatticeScale',
+    modelId:'latticescale.solora-reasoning-pro',
+    rows:[
+      {meter:'Input Tokens',  cq:5000000, pq:5,   lup:3.30,  cost:16.50},
+      {meter:'Output Tokens', cq:1500000, pq:1.5, lup:16.50, cost:24.75}
+    ],
+    note:'Same model, served by a cloud provider. Every participating-entity column now says LatticeScale &mdash; but <code class="font-mono">ModelDeveloper</code> still says Solora AI, and <code class="font-mono">ModelId</code> has been namespaced.'
+  }
+};
+function scenTable(key, host){
+  var s=SCEN[key];
+  var head=el('div',{},host);
+  head.style.cssText='font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); margin:0 0 8px;';
+  head.textContent = (key==='a'?'Scenario A · ':'Scenario B · ') + s.vendor;
+
+  var pre=el('pre',{class:'jsonblock'},host);
+  pre.style.cssText='margin:0 0 12px; font-size:.8rem;';
+  pre.innerHTML =
+    '<span class="cmt">// SkuPriceDetails</span>\n{'+
+    '<span class="k">"ModelDeveloper"</span>: <span class="v-str hl">"Solora AI"</span>, '+
+    '<span class="k">"ModelFamily"</span>: <span class="v-str hl">"Solora Reasoning"</span>,\n '+
+    '<span class="k">"ModelId"</span>: <span class="v-str">"'+s.modelId+'"</span>, '+
+    '<span class="k">"ModelVersion"</span>: <span class="v-str hl">"3.0"</span>}';
+
+  var wrapDiv=el('div',{class:'table-scroll'},host); wrapDiv.style.margin='0 0 4px;';
+  var t=el('table',{class:'data-table'},wrapDiv);
+  var th=el('thead',{},t), tr=el('tr',{},th);
+  ['ServiceProviderName','HostProviderName','SkuMeter','ConsumedQuantity','PricingQuantity','ListUnitPrice','EffectiveCost']
+    .forEach(function(h){ el('th',{text:h},tr); });
+  var tb=el('tbody',{},t);
+  s.rows.forEach(function(r){
+    var row=el('tr',{},tb);
+    el('td',{text:s.sp},row); el('td',{text:s.hp},row);
+    el('td',{text:r.meter},row);
+    el('td',{text:num(r.cq)},row);
+    el('td',{text:r.pq},row);
+    el('td',{text:r.lup.toFixed(2)},row);
+    el('td',{text:r.cost.toFixed(2)},row);
+  });
+  var note=el('p',{},host);
+  note.style.cssText='font-size:.78rem; color:var(--ink-56); margin:6px 0 0;';
+  note.innerHTML='<code class="font-mono">ConsumedUnit</code> is "Tokens" on every row; '+
+    '<code class="font-mono">PricingUnit</code> is "1000000 Tokens". '+
+    '<code class="font-mono">InvoiceIssuerName</code> matches <code class="font-mono">ServiceProviderName</code> in both scenarios.';
+  return s;
+}
+(function(){
+  var body=document.getElementById('s-body'), foot=document.getElementById('s-foot');
+  segment(document.getElementById('s-seg'), function(v){
+    body.innerHTML='';
+    if(v==='both'){
+      scenTable('a', body);
+      var sp=el('div',{},body); sp.style.height='22px';
+      scenTable('b', body);
+      foot.innerHTML='Highlighted values are identical across both vendors. <code class="font-mono">ModelId</code> is not — '+
+        'and neither is any participating-entity column. Total spend on this model is <strong>$78.75</strong>, '+
+        'but no single column in v1.4 would have let you add those two up.';
+    } else {
+      var s=scenTable(v, body);
+      foot.innerHTML=s.note;
+    }
+  });
+})();
+
+/* -------- group by -------- */
+var GROUP_ROWS=[
+  {vendor:'Solora AI',   ModelId:'solora-reasoning-pro',              ModelFamily:'Solora Reasoning', ModelDeveloper:'Solora AI', ServiceName:'Solora Inference API', cost:15.00},
+  {vendor:'Solora AI',   ModelId:'solora-reasoning-pro',              ModelFamily:'Solora Reasoning', ModelDeveloper:'Solora AI', ServiceName:'Solora Inference API', cost:22.50},
+  {vendor:'LatticeScale',ModelId:'latticescale.solora-reasoning-pro', ModelFamily:'Solora Reasoning', ModelDeveloper:'Solora AI', ServiceName:'LatticeScale Model Serving', cost:16.50},
+  {vendor:'LatticeScale',ModelId:'latticescale.solora-reasoning-pro', ModelFamily:'Solora Reasoning', ModelDeveloper:'Solora AI', ServiceName:'LatticeScale Model Serving', cost:24.75}
+];
+(function(){
+  var tbody=document.querySelector('#g-table tbody'), foot=document.getElementById('g-foot'), sql=document.getElementById('g-sql');
+  segment(document.getElementById('g-seg'), function(col){
+    var isProp = ['ModelId','ModelFamily','ModelDeveloper'].indexOf(col)>-1;
+    sql.innerHTML =
+      '<span class="k">SELECT</span>  '+(isProp?('SkuPriceDetails.<span class="hl">'+col+'</span>'):('<span class="hl">'+col+'</span>'))+
+      ',\n         <span class="k">SUM</span>(EffectiveCost) <span class="k">AS</span> cost\n'+
+      '<span class="k">FROM</span>    cost_and_usage\n'+
+      '<span class="k">GROUP BY</span> 1';
+
+    var groups={};
+    GROUP_ROWS.forEach(function(r){
+      var k=r[col];
+      if(!groups[k]) groups[k]={n:0, cost:0, vendors:{}};
+      groups[k].n++; groups[k].cost+=r.cost; groups[k].vendors[r.vendor]=1;
+    });
+    tbody.innerHTML='';
+    var keys=Object.keys(groups), rolled=false;
+    keys.forEach(function(k){
+      var g=groups[k], nv=Object.keys(g.vendors).length;
+      if(nv>1) rolled=true;
+      var tr=el('tr',{},tbody);
+      el('td',{text:k},tr);
+      el('td',{text:g.n},tr);
+      var tdv=el('td',{text:nv+(nv>1?' ✓':'')},tr);
+      tdv.style.cssText = nv>1 ? 'color:#14795f; font-weight:600;' : 'color:var(--ink-56);';
+      var tdc=el('td',{text:money(g.cost)},tr);
+      tdc.style.fontWeight='600';
+    });
+    foot.innerHTML = rolled
+      ? '<span style="color:var(--focus-green); font-weight:600;">✓ One line.</span> '+
+        '<code class="font-mono">'+col+'</code> is set by the model developer, so it survives being resold. '+
+        'This is the cross-vendor total: <strong>$78.75</strong>.'
+      : '<span style="color:#c14a1c; font-weight:600;">✕ Two lines.</span> '+
+        '<code class="font-mono">'+col+'</code> is vendor-scoped, so the same model splits into separate groups. '+
+        'Correct for per-vendor drilldown, wrong for a cross-vendor total.';
+  });
+})();
+
+/* -------- SKU split diagram -------- */
+(function(){
+  var host=document.getElementById('dg-sku'); if(!host) return;
+  var W=900,H=250;
+  var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img',
+    'aria-label':'One model splits into two SKUs, input tokens and output tokens, each with its own SkuId, SkuPriceId and list unit price.'},host);
+  el('rect',{x:0,y:0,width:W,height:H,fill:'var(--chart-surface)',rx:10},svg);
+
+  var mx=60,my=95;
+  el('rect',{x:mx,y:my,width:210,height:66,rx:8,fill:'#fff',stroke:'var(--line-24)'},svg);
+  var t1=el('text',{x:mx+105,y:my+26,'text-anchor':'middle','font-size':13.5,'font-weight':600},svg);
+  t1.textContent='Solora Reasoning 3.0';
+  var t2=el('text',{x:mx+105,y:my+45,'text-anchor':'middle','font-size':11,fill:'var(--ink-56)'},svg);
+  t2.textContent='one model, one SkuPriceDetails';
+
+  function sku(y, meter, sid, spid, price, color){
+    var x=430, w=410;
+    el('rect',{x:x,y:y,width:w,height:66,rx:8,fill:'#fff',stroke:color,'stroke-width':1.6},svg);
+    var a=el('text',{x:x+16,y:y+25,'font-size':13,'font-weight':600,fill:color},svg);
+    a.textContent='SkuMeter: "'+meter+'"';
+    var b=el('text',{x:x+16,y:y+44,'font-size':10.8,fill:'var(--ink-56)','font-family':'IBM Plex Mono, monospace'},svg);
+    b.textContent=sid+'  ·  '+spid;
+    var c=el('text',{x:x+w-16,y:y+38,'text-anchor':'end','font-size':16,'font-weight':700,fill:color},svg);
+    c.textContent=price;
+    /* connector */
+    var p=el('path',{d:'M '+(mx+210)+' '+(my+33)+' C 360 '+(my+33)+', 380 '+(y+33)+', 430 '+(y+33),
+      fill:'none',stroke:color,'stroke-width':1.6},svg);
+  }
+  sku(28,'Input Tokens','sku-sr30','sp-sr30-in','$3.00 / 1M','var(--series-a)');
+  sku(160,'Output Tokens','sku-sr30','sp-sr30-out','$15.00 / 1M','var(--series-b)');
+
+  var n=el('text',{x:60,y:200,'font-size':11.5,fill:'var(--ink-56)'},svg);
+  n.textContent='Same SkuId. Different SkuPriceId.';
+  var n2=el('text',{x:60,y:218,'font-size':11.5,fill:'var(--ink-56)'},svg);
+  n2.textContent='A different price means a different price identity.';
+})();
+
+})();
+</script>
+</body>
+</html>

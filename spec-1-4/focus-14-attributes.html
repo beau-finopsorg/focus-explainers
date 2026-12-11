@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attributes: the rules about the dataset — FOCUS 1.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --focus-purple:#bd3bfd;
+    --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --focus-green-ring:#009e76;
+    --focus-dark:#2B3F50;
+    --ink-92: rgba(0,0,0,.92);
+    --ink-72: rgba(0,0,0,.72);
+    --ink-56: rgba(0,0,0,.56);
+    --line-08: rgba(0,0,0,.08);
+    --line-12: rgba(0,0,0,.12);
+    --line-24: rgba(0,0,0,.24);
+    --bg-tint: rgba(0,0,0,.02);
+    --bg-panel:#f9fafa;
+    --bg-table-head:#f5f5f5;
+    --border-table:#e0e0e0;
+    --row-even:#f9f9f9;
+    --series-a:#2a78d6;
+    --series-b:#eb6834;
+    --series-c:#1baf7a;
+    --series-d:#8a5cd6;
+    --series-muted:#a9a79f;
+    --chart-surface:#fcfcfb;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:16px;}
+  body{
+    margin:0;
+    font-family:"IBM Plex Sans", sans-serif;
+    color:var(--ink-92);
+    background:#fff;
+    line-height:1.6;
+  }
+  .font-mono{font-family:"IBM Plex Mono", monospace;}
+  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
+  code{font-size:.9em;}
+
+  .site-content a{color:var(--focus-purple);}
+  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
+  h2{font-size:1.6rem; letter-spacing:-.01em;}
+  h3{font-size:1.1rem; margin-bottom:.4em;}
+  p{margin:0 0 1em;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+  section{padding:56px 0;}
+  section + section{border-top:1px solid var(--line-08);}
+  section[id]{scroll-margin-top:70px;}
+  h2,h3{scroll-margin-top:70px;}
+  .eyebrow{
+    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--focus-purple); margin-bottom:.6em;
+  }
+
+  /* ---------- doc header ---------- */
+  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
+  .doc-lede strong{color:var(--ink-92); font-weight:600;}
+  .doc-lede code{background:var(--focus-purple-tint); color:var(--focus-purple);
+    padding:1px 5px; border-radius:4px; font-size:.9em;}
+  .status-strip{
+    display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;
+  }
+  .status-chip{
+    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
+    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
+  }
+  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
+  .status-chip.draft{border-color:var(--focus-purple); color:#9b2fd6; background:var(--focus-purple-tint);}
+  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
+
+  /* ---------- generic components ---------- */
+  .callout{
+    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
+    padding:20px 24px; margin:20px 0;
+  }
+  .callout.rules{border-left:3px solid var(--focus-purple);}
+  .callout.warn{border-left:3px solid #eb6834;}
+  .callout.good{border-left:3px solid var(--focus-green);}
+  .callout ul{margin:0; padding-left:1.1em;}
+  .callout li{margin-bottom:.5em;}
+  .callout li:last-child{margin-bottom:0;}
+  .callout p:last-child{margin-bottom:0;}
+
+  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
+  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
+  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
+  thead th{background:var(--bg-table-head); font-weight:600;}
+  tbody tr:nth-child(even){background:var(--row-even);}
+  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
+
+  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
+  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
+  table.data-table th, table.data-table td{
+    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
+    border:1px solid var(--border-table); border-top:none; border-left:none;
+  }
+  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
+  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
+  table.data-table tr:last-child td{border-bottom:none;}
+  table.data-table tbody tr:nth-child(even){background:var(--row-even);}
+  .nullval{color:var(--ink-56); font-style:italic;}
+
+  .col-card{
+    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  }
+  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
+  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
+  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
+    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
+  }
+  .tag.grey{background:rgba(0,0,0,.05); color:var(--ink-56);}
+  .tag.green{background:rgba(31,163,130,.12); color:#14795f;}
+
+  pre.jsonblock{
+    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
+    white-space:pre;
+  }
+  .jsonblock .k{color:#8a3d99;}
+  .jsonblock .v-num{color:#0d6b3c;}
+  .jsonblock .v-str{color:#1c5cab;}
+  .jsonblock .cmt{color:var(--ink-56); font-style:italic;}
+  .jsonblock .hl{background:var(--focus-purple-tint); border-radius:3px; padding:1px 2px;}
+
+  /* ---------- diagrams ---------- */
+  .diagram{margin:28px 0;}
+  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
+  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
+
+  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
+  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
+  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
+  .legend-item .stat{color:var(--ink-56);}
+  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
+
+  .tooltip{
+    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
+    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:250px;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip .t-em{color:#ffd7a8;}
+
+  /* ---------- interactive toy chrome ---------- */
+  .toy{
+    border:1px solid var(--line-12); border-radius:10px; background:var(--chart-surface);
+    padding:0; margin:28px 0; overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  }
+  .toy-head{
+    padding:12px 18px; border-bottom:1px solid var(--line-08); background:#fff;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .toy-title{font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56);}
+  .toy-body{padding:20px 18px;}
+  .toy-foot{
+    padding:12px 18px; border-top:1px solid var(--line-08); background:#fff;
+    font-size:.84rem; color:var(--ink-72);
+  }
+
+  .seg{display:inline-flex; border:1px solid var(--line-12); border-radius:8px; overflow:hidden; background:#fff; flex-wrap:wrap;}
+  .seg button{
+    font-family:inherit; font-size:.85rem; font-weight:500; padding:7px 14px; border:none;
+    background:#fff; color:var(--ink-72); cursor:pointer; border-right:1px solid var(--line-08);
+    transition:background .12s ease, color .12s ease;
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button:hover{background:var(--bg-tint);}
+  .seg button[aria-pressed="true"]{background:var(--focus-purple-tint); color:var(--focus-purple); font-weight:600;}
+  .seg button:focus-visible{outline:2px solid var(--focus-green-ring); outline-offset:-2px;}
+
+  .switch-list{display:grid; gap:2px;}
+  .switch{
+    display:flex; align-items:flex-start; gap:12px; padding:10px 12px; border-radius:8px;
+    cursor:pointer; border:1px solid transparent; transition:background .12s ease;
+  }
+  .switch:hover{background:var(--bg-tint);}
+  .switch input{position:absolute; opacity:0; width:0; height:0;}
+  .switch .track{
+    flex:none; width:38px; height:21px; border-radius:999px; background:rgba(0,0,0,.16);
+    position:relative; transition:background .15s ease; margin-top:2px;
+  }
+  .switch .track::after{
+    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s ease;
+  }
+  .switch input:checked + .track{background:var(--focus-purple);}
+  .switch input:checked + .track::after{transform:translateX(17px);}
+  .switch input:focus-visible + .track{outline:2px solid var(--focus-green-ring); outline-offset:2px;}
+  .switch .sw-label{font-size:.9rem; line-height:1.4;}
+  .switch .sw-label .sw-id{font-family:"IBM Plex Mono", monospace; font-size:.84rem; font-weight:500;}
+  .switch .sw-label .sw-desc{display:block; color:var(--ink-56); font-size:.82rem; margin-top:1px;}
+
+  .slider-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
+  .slider-row label{font-size:.88rem; font-weight:500; min-width:190px;}
+  .slider-row input[type=range]{
+    flex:1; min-width:160px; accent-color:var(--focus-purple); height:4px;
+  }
+  .slider-row .val{
+    font-family:"IBM Plex Mono", monospace; font-size:.88rem; font-weight:600;
+    min-width:72px; text-align:right; color:var(--focus-purple);
+  }
+
+  .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;}
+  .kpi{
+    flex:1 1 150px; border:1px solid var(--line-12); border-radius:8px; padding:12px 14px; background:#fff;
+  }
+  .kpi .kpi-label{font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-56); margin-bottom:4px;}
+  .kpi .kpi-val{font-family:"IBM Plex Mono", monospace; font-size:1.28rem; font-weight:600; line-height:1.2;}
+  .kpi .kpi-sub{font-size:.78rem; color:var(--ink-56); margin-top:3px;}
+  .kpi.accent .kpi-val{color:var(--focus-purple);}
+  .kpi.good .kpi-val{color:#14795f;}
+  .kpi.bad .kpi-val{color:#c14a1c;}
+
+  .pill-list{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0;}
+  .pill{
+    font-size:.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line-12);
+    background:#fff; color:var(--ink-72); font-family:"IBM Plex Mono", monospace;
+  }
+  .pill.on{background:var(--focus-purple-tint); border-color:var(--focus-purple); color:var(--focus-purple); font-weight:600;}
+  .pill.off{opacity:.4; text-decoration:line-through;}
+  .pill.new{background:rgba(31,163,130,.1); border-color:var(--focus-green); color:#14795f; font-weight:600;}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0;}
+  .panel{
+    border:1px solid var(--line-12); border-radius:8px; background:#fff; padding:16px 18px;
+  }
+  .panel h4{margin:0 0 .5em; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); font-weight:600;}
+  .panel.bad{border-top:3px solid #eb6834;}
+  .panel.good{border-top:3px solid var(--focus-green);}
+
+  .steps{counter-reset:step; margin:20px 0; padding:0; list-style:none;}
+  .steps li{
+    counter-increment:step; position:relative; padding-left:40px; margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step); position:absolute; left:0; top:1px;
+    width:26px; height:26px; border-radius:50%; background:var(--focus-purple-tint);
+    color:var(--focus-purple); font-weight:700; font-size:.82rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+
+  footer.doc-footer{padding:30px 0 0; font-size:.84rem; color:var(--ink-56); border-top:1px solid var(--line-08);}
+  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
+  footer.doc-footer .attn{color:var(--ink-72);}
+  footer.doc-footer .draft-note{
+    border-left:3px solid var(--focus-purple); padding:2px 0 2px 14px; margin-bottom:16px; color:var(--ink-72);
+  }
+
+  @media (max-width: 1023px){
+    .two-col{grid-template-columns:1fr;}
+  }
+  @media (max-width: 767px){
+    html{font-size:12px;}
+    table{font-size:1rem;}
+    .slider-row label{min-width:100%;}
+    /* prose tables scroll rather than pushing the page wide */
+    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
+    .seg{max-width:100%;}
+    .seg button{padding:7px 10px;}
+  }
+.data-table{min-width:0;} .data-table th,.data-table td{padding:8px 12px; font-size:.77rem;}</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+
+<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.4 <span class="sep">/</span> Attributes</p>
+<h1 class="doc-title">The rules that are not about columns</h1>
+<p class="doc-lede">Whether a correction arrives as a new file or a reversal row, whether you must deduplicate, whether anything is missing &mdash; none of it is a column. It is <strong>&sect;4</strong>, and v1.4 rewrote it.</p>
+<div class="status-strip"><span class="status-chip live">Ratified · FOCUS v1.4</span><span class="status-chip ">12 → 15 attributes</span><span class="status-chip ">5 new · 1 split · 2 demoted</span><span class="status-chip ">Read before you build</span></div>
+<hr class="doc-rule">
+
+
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The problem</div>
+    <h2>The questions that are not about any column</h2>
+
+    <p>Most of FOCUS describes columns: what they mean, what they may contain, when they must appear. But a
+    dataset has properties that belong to no column at all. Does a correction arrive as a replacement file or
+    a reversal row? Will the same record be delivered twice? Is anything from the provider's native export
+    missing here?</p>
+
+    <p>Those live in <strong>&sect;4, Attributes</strong> &mdash; the spec's cross-cutting rules about the
+    dataset itself. Consumers skip this section because it has no column names in it. That is a mistake:
+    &sect;4 is where you find out whether you can trust a
+    <code class="font-mono">SUM</code>.</p>
+
+    <p>v1.4 reworked it substantially. Twelve attributes became fifteen, one was split in two, and two were
+    demoted out of normative text entirely.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">&sect;4 Attributes, v1.3 &rarr; v1.4</span>
+        <div class="seg" id="a-seg">
+          <button data-seg="v13">v1.3 &mdash; 12</button>
+          <button data-seg="v14">v1.4 &mdash; 15</button>
+          <button data-seg="diff">What changed</button>
+        </div>
+      </div>
+      <div class="toy-body"><div id="a-list"></div></div>
+      <div class="toy-foot" id="a-foot"></div>
+    </div>
+  </div>
+</section>
+
+<section id="corrections">
+  <div class="wrap">
+    <div class="eyebrow">The important one</div>
+    <h2>Three ways a correction can reach you</h2>
+
+    <p><strong>Correction Handling</strong> is new in v1.4 and it is the attribute most likely to break your
+    pipeline if you assume the wrong one. Its job: <em>&ldquo;Defines how corrections to previously delivered
+    FOCUS dataset artifacts are represented in subsequent deliveries.&rdquo;</em></p>
+
+    <p>FOCUS defines exactly three styles. A provider must document which it uses, and under what conditions
+    if it uses more than one. Watch the same $40 overcharge correction arrive in each.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">One correction, three representations</span>
+        <div class="seg" id="k-seg">
+          <button data-seg="Replacement">Replacement</button>
+          <button data-seg="Delta">Delta</button>
+          <button data-seg="Ledger">Ledger</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <div class="callout" id="k-def" style="margin:0 0 16px;"></div>
+        <div style="font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-56);margin-bottom:6px;">
+          Delivery 1 &mdash; original</div>
+        <div class="table-scroll" style="margin:0 0 16px;">
+          <table class="data-table" id="k-t1">
+            <thead><tr><th>ChargePeriodStart</th><th>ResourceId</th><th>ChargeClass</th><th>BilledCost</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div style="font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-56);margin-bottom:6px;"
+             id="k-l2">Delivery 2 &mdash; correction</div>
+        <div class="table-scroll" style="margin:0;">
+          <table class="data-table" id="k-t2">
+            <thead><tr><th>ChargePeriodStart</th><th>ResourceId</th><th>ChargeClass</th><th>BilledCost</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="kpi-row" id="k-kpi" style="margin-top:18px;"></div>
+      </div>
+      <div class="toy-foot" id="k-foot"></div>
+    </div>
+
+    <div class="callout rules">
+      <p style="margin-bottom:.6em;">The Ledger mechanics, verbatim &sect;4.1.1.1.3:</p>
+      <p><em>&ldquo;Depending on the nature of the correction, either or both of the following steps may be
+      required: (1) reversal of the original record using a record in which additive metrics (e.g., cost- and
+      quantity-related columns) carry values with the opposite sign, while all other columns match the
+      original; and (2) a new record with corrected values.&rdquo;</em></p>
+    </div>
+
+    <p>Correction style is tied to delivery mechanism. Replacement goes with Overwrite; Delta and Ledger both
+    go with Append. That pairing is the practical reason the two attributes arrived together in the same
+    release.</p>
+  </div>
+</section>
+
+<section id="chargeclass">
+  <div class="wrap">
+    <div class="eyebrow">A common misreading</div>
+    <h2>ChargeClass does not flag every correction</h2>
+
+    <p><code class="font-mono">ChargeClass</code> has exactly one non-null value, "Correction", and people
+    reasonably assume it marks corrections. It marks a narrower thing than that, and the column's own
+    description says so:</p>
+
+    <div class="callout rules">
+      <p><em>&ldquo;Indicates whether a charge represents a correction to a previously <strong>closed</strong>
+      billing period. Charge Class is commonly used to differentiate such corrections from all other charges,
+      including both regularly incurred charges <strong>and corrections to open billing
+      periods</strong>.&rdquo;</em></p>
+    </div>
+
+    <p>So a correction to a period that is still open carries
+    <code class="font-mono">ChargeClass = null</code>, exactly like an ordinary charge. It is a correction; it
+    is simply not <em>that kind</em> of correction. Corrections to open periods reach you through the
+    delivery and correction-style mechanism instead, invisibly to this column.</p>
+
+    <div class="callout warn">
+      <p><strong>Two words not to use.</strong> "Restatement" and "adjustment" do not appear in FOCUS's
+      correction vocabulary. The spec's terms are <strong>Replacement</strong>,
+      <strong>Delta</strong> and <strong>Ledger</strong>, plus "reversal and re-entry" records. Note
+      especially that <code class="font-mono">ChargeCategory</code> has an allowed value "Adjustment"
+      (<em>&ldquo;Positive or negative charges the service provider applies that do not fall into other
+      category values&rdquo;</em>) &mdash; that is a charge <em>category</em>, unrelated to the correction
+      machinery. Conflating the two is a genuine error, not a wording preference.</p>
+    </div>
+  </div>
+</section>
+
+<section id="others">
+  <div class="wrap">
+    <div class="eyebrow">The rest of the new ones</div>
+    <h2>Four more attributes worth reading</h2>
+
+    <div class="col-card">
+      <span class="id">DeliveryHandling</span><span class="tag">new in 1.4</span>
+      <div class="name">Delivery Handling</div>
+      <p class="desc"><em>&ldquo;Defines how a data generator delivers a FOCUS dataset to a
+      customer.&rdquo;</em> The requirement that matters most to anyone building ingestion:
+      <em>&ldquo;FOCUS dataset MUST NOT require practitioners to deduplicate records within or across
+      delivered dataset artifacts.&rdquo;</em></p>
+      <p class="desc" style="margin-top:.6em;">That is a strong guarantee and a load-bearing one. If you are
+      running a dedupe step defensively against a conformant v1.4 feed, you are spending compute to protect
+      against something the spec prohibits &mdash; and possibly masking a real conformance failure you would
+      rather know about.</p>
+    </div>
+
+    <div class="col-card">
+      <span class="id">DatasetCompleteness</span><span class="tag">new in 1.4</span>
+      <div class="name">Dataset Completeness</div>
+      <p class="desc"><em>&ldquo;Defines requirements for a FOCUS dataset to include custom columns for
+      native dataset columns not represented in FOCUS columns.&rdquo;</em> In effect: the FOCUS export must
+      not be a lossy subset of the provider's native export. Anything native that FOCUS has no column for
+      must appear as an <code class="font-mono">x_</code> column, or be listed as a documented, justified
+      exclusion.</p>
+      <p class="desc" style="margin-top:.6em;">Two requirements give that teeth:
+      <em>&ldquo;MUST retain the fidelity of corresponding native dataset values within custom columns
+      without lossy transformations (e.g., rounding or truncation)&rdquo;</em> and
+      <em>&ldquo;MUST NOT alter the aggregated values of summable metrics&hellip; due to the inclusion of
+      custom columns.&rdquo;</em> You should never again need to pull the native export "just in case".</p>
+    </div>
+
+    <div class="col-card">
+      <span class="id">DatasetConfiguration</span><span class="tag">new in 1.4</span>
+      <div class="name">Dataset Configuration</div>
+      <p class="desc"><em>&ldquo;Defines configuration options for controlling the structure and content of a
+      FOCUS dataset.&rdquo;</em> A dataset MUST be configurable to include only a user-defined selection of
+      columns &mdash; and, crucially, <em>&ldquo;MUST adhere to all column-level specifications defined in the
+      FOCUS schema, regardless of the user's chosen configuration.&rdquo;</em> Narrowing the column set never
+      licenses changing what the remaining columns mean.</p>
+    </div>
+
+    <div class="col-card">
+      <span class="id">CustomColumnHandling</span> &middot;
+      <span class="id">FocusColumnHandling</span><span class="tag">split in 1.4</span>
+      <div class="name">The former Column Handling, divided</div>
+      <p class="desc">v1.3's single <code class="font-mono">ColumnHandling</code> covered FOCUS columns,
+      <code class="font-mono">x_</code> custom columns and column ordering all at once. v1.4 splits the first
+      two apart. Custom columns get exactly three MUSTs &mdash; the
+      <code class="font-mono">x_</code> prefix, documented JSON object schemas, and a single numeric value per
+      numeric column &mdash; with everything else a SHOULD. The ordering rule moved into Dataset Completeness
+      as a SHOULD: FOCUS columns alphabetically first, custom columns alphabetically second.</p>
+    </div>
+  </div>
+</section>
+
+<section id="demoted">
+  <div class="wrap">
+    <div class="eyebrow">The removals</div>
+    <h2>Two attributes stopped being normative</h2>
+
+    <p>This is the change most likely to matter to anyone who built conformance tooling against v1.3, and it
+    is easy to miss because the content still exists &mdash; it just moved somewhere that does not bind.</p>
+
+    <table>
+      <caption>Demoted from &sect;4 in v1.4</caption>
+      <thead><tr><th style="width:24%">v1.3 attribute</th><th>Where it went</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">DiscountHandling</td>
+            <td>Appendix &sect;8.1, <em>&ldquo;Explains how discounts are represented and applied to charges in a FOCUS dataset.&rdquo;</em></td></tr>
+        <tr><td class="mono">InvoiceHandling</td>
+            <td>Its normative substance was largely absorbed into the new Invoice Detail dataset (&sect;3.4); the explanatory material sits in Appendix &sect;8.13.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn">
+      <p><strong>Appendices in FOCUS are not requirements.</strong> &sect;8 opens with:
+      <em>&ldquo;Note: The following section is informative and non-normative. It does not define
+      requirements.&rdquo;</em></p>
+      <p style="margin-top:.7em;">So discount handling went from something a data generator MUST follow to
+      something explained for context. If you have a conformance check asserting v1.3 discount-handling
+      rules, it is now testing guidance rather than specification. Whether that demotion was intended to
+      relax the requirement or simply to relocate prose the working group considered explanatory is not
+      stated in the spec &mdash; worth asking about rather than assuming.</p>
+    </div>
+
+    <p>One structural change alongside it: v1.3 attributes each carried an <strong>Exceptions</strong>
+    subsection. v1.4 drops that concept entirely.</p>
+  </div>
+</section>
+
+<section id="recency">
+  <div class="wrap">
+    <div class="eyebrow">Don't confuse these</div>
+    <h2>Completeness is not recency</h2>
+
+    <p>Two similarly-named ideas sit in different sections and answer different questions. Getting them
+    backwards is common enough to be worth a table.</p>
+
+    <table>
+      <caption>Two kinds of "complete"</caption>
+      <thead><tr><th style="width:24%"></th><th style="width:26%">Dataset Completeness &sect;4.5</th><th>Recency metadata &sect;5.3</th></tr></thead>
+      <tbody>
+        <tr><td>Answers</td><td>Are any of the provider's native columns missing here?</td>
+            <td>Is the data for this period finished, and when did it last change?</td></tr>
+        <tr><td>About</td><td>Schema coverage</td><td>Data freshness</td></tr>
+        <tr><td>Carried by</td><td><code class="font-mono">x_</code> custom columns plus public documentation</td>
+            <td><code class="font-mono">DatasetInstanceComplete</code>, <code class="font-mono">DatasetInstanceLastUpdated</code>, <code class="font-mono">RecencyLastUpdated</code>, Time Sectors</td></tr>
+        <tr><td>Introduced</td><td>1.4</td><td>1.3</td></tr>
+      </tbody>
+    </table>
+
+    <p>There is no metadata field called "DatasetCompleteness" &mdash; the attribute is a rule about how the
+    dataset is constructed, not a flag you can read. Freshness is the metadata one, and its key rule is that
+    <code class="font-mono">DatasetInstanceComplete</code> <em>&ldquo;MUST be present in an object within the
+    Recency collection when the dataset instance is not a time-series dataset&rdquo;</em>; time-series
+    datasets convey completeness per time sector instead.</p>
+
+    <div class="callout">
+      <p><strong>And the definition of "complete" is the provider's.</strong> Verbatim: <em>&ldquo;The
+      definition of complete is determined by the Data Generator and should be provided in documentation
+      provided by the Data Generator.&rdquo;</em> So the flag is trustworthy as a signal that something
+      changed, and only as trustworthy as the provider's documentation as a statement about what "finished"
+      means to them.</p>
+    </div>
+  </div>
+</section>
+
+<section id="practice">
+  <div class="wrap">
+    <div class="eyebrow">In practice</div>
+    <h2>Read &sect;4 before you build the pipeline</h2>
+
+    <ol class="steps">
+      <li><strong>Find out which correction style each provider uses.</strong> They MUST document it. An
+      append-based Ledger feed and an overwrite-based Replacement feed need genuinely different ingestion
+      logic, and getting it wrong produces either duplicates or silent data loss.</li>
+      <li><strong>Do not filter on <code class="font-mono">ChargeClass</code> and call it correction
+      handling.</strong> It catches corrections to closed periods only. Everything else arrives through the
+      delivery mechanism.</li>
+      <li><strong>Drop your defensive dedupe step</strong> &mdash; or, better, turn it into an assertion that
+      alerts instead of silently deduplicating. The spec forbids the condition, so hitting it is information.</li>
+      <li><strong>Ask for the documented exclusion list.</strong> Dataset Completeness entitles you to know
+      exactly which native columns are absent and why. If a provider cannot produce that list, that is itself
+      the answer to whether their FOCUS export is a complete substitute for their native one.</li>
+    </ol>
+  </div>
+</section>
+
+
+<footer class="doc-footer">
+  <div class="wrap">
+
+    <p class="attn">&sect;4 Attributes went from 12 entries in <strong>FOCUS v1.3</strong> to 15 in
+    <strong>v1.4</strong> (ratified 4 June 2026). Attribute IDs, descriptions, allowed correction styles and
+    quoted requirements on this page are read from the ratified specifications for both versions. The observation
+    that Discount Handling became non-normative follows from &sect;8's own "informative and non-normative"
+    header; the working group's intent in relocating it is not stated in the spec. Charge values in the widget
+    are illustrative.</p>
+    <p>Source: <a href="https://focus.finops.org/focus-specification/v1-4/" target="_blank" rel="noopener">FOCUS Specification v1.4</a>
+    &sect;4 and &sect;5.3, and <a href="https://focus.finops.org/focus-specification/v1-3/" target="_blank" rel="noopener">v1.3</a> &sect;4.
+    Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under CC BY 4.0.</p>
+
+  </div>
+</footer>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+
+/* ---- tiny helpers shared by every FOCUS explainer ---- */
+var NS='http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){
+  var isSvg = ['svg','g','rect','text','line','path','circle','polygon','polyline','tspan','defs','marker','ellipse'].indexOf(tag)>-1;
+  var n = isSvg ? document.createElementNS(NS, tag) : document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==='text'){ n.textContent = attrs[k]; }
+    else if(k==='html'){ n.innerHTML = attrs[k]; }
+    else { n.setAttribute(k, attrs[k]); }
+  }
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function money(n, dp){ dp = (dp===undefined)?2:dp;
+  return '$' + n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+function num(n, dp){ dp = (dp===undefined)?0:dp;
+  return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+
+var TIP = document.getElementById('tooltip');
+function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('show'); tipMove(evt); }
+function tipMove(evt){
+  if(!TIP) return;
+  var x = (evt.clientX!==undefined) ? evt.clientX : 0, y = (evt.clientY!==undefined) ? evt.clientY : 0;
+  if(evt.type==='focus' && evt.target.getBoundingClientRect){
+    var r = evt.target.getBoundingClientRect(); x = r.left + r.width/2; y = r.top;
+  }
+  var w = TIP.offsetWidth, h = TIP.offsetHeight;
+  var left = Math.min(Math.max(8, x + 14), window.innerWidth - w - 8);
+  var top  = Math.max(8, y - h - 12);
+  TIP.style.left = left+'px'; TIP.style.top = top+'px';
+}
+function tipOff(){ if(TIP) TIP.classList.remove('show'); }
+function bindTip(node, htmlFn){
+  node.addEventListener('mouseenter', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('mousemove', tipMove);
+  node.addEventListener('mouseleave', tipOff);
+  node.addEventListener('focus', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('blur', tipOff);
+  if(!node.hasAttribute('tabindex')) node.setAttribute('tabindex','0');
+}
+/* segmented control: container with [data-seg] buttons */
+function segment(container, onChange){
+  var btns = container.querySelectorAll('button');
+  function set(v){
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed', btns[i].dataset.seg===v ? 'true':'false'); }
+    onChange(v);
+  }
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click', function(){ set(b.dataset.seg); }); })(btns[i]);
+  }
+  set(container.querySelector('button').dataset.seg);
+  return set;
+}
+
+
+/* ---------------- attribute diff ---------------- */
+var A13=['ColumnHandling','CurrencyFormat','DataGeneratorCalculatedSplitCostAllocationHandling','DateTimeFormat',
+  'DiscountHandling','JsonObjectFormat','InvoiceHandling','KeyValueFormat','NullHandling','NumericFormat',
+  'StringHandling','UnitFormat'];
+var A14=['CorrectionHandling','CurrencyFormat','CustomColumnHandling','DataGeneratorCalculatedSplitCostAllocationHandling',
+  'DatasetCompleteness','DatasetConfiguration','DateTimeFormat','DeliveryHandling','FocusColumnHandling',
+  'JsonObjectFormat','KeyValueFormat','NullHandling','NumericFormat','StringHandling','UnitFormat'];
+var DIFF=[
+  {k:'CorrectionHandling',   s:'new',   n:'New. How corrections reach you: Replacement, Delta or Ledger.'},
+  {k:'CustomColumnHandling', s:'new',   n:'New. Split out of v1.3 ColumnHandling — rules for x_ columns.'},
+  {k:'DatasetCompleteness',  s:'new',   n:'New. The FOCUS export must not be a lossy subset of the native one.'},
+  {k:'DatasetConfiguration', s:'new',   n:'New. Column selection must not change column semantics.'},
+  {k:'DeliveryHandling',     s:'new',   n:'New. Overwrite vs Append, and a ban on requiring deduplication.'},
+  {k:'FocusColumnHandling',  s:'moved', n:'Successor to ColumnHandling for FOCUS columns. Keeps "introduced 0.5".'},
+  {k:'ColumnHandling',       s:'gone',  n:'Split into FocusColumnHandling + CustomColumnHandling. Ordering rule moved to Dataset Completeness.'},
+  {k:'DiscountHandling',     s:'gone',  n:'Demoted to Appendix §8.1 — informative, non-normative.'},
+  {k:'InvoiceHandling',      s:'gone',  n:'Absorbed into the Invoice Detail dataset §3.4; prose in Appendix §8.13.'}
+];
+(function(){
+  var host=document.getElementById('a-list'), foot=document.getElementById('a-foot');
+  segment(document.getElementById('a-seg'), function(v){
+    host.innerHTML='';
+    if(v==='diff'){
+      DIFF.forEach(function(d){
+        var row=el('div',{},host);
+        row.style.cssText='display:flex;gap:12px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--line-08);';
+        var badge=el('span',{},row);
+        var col = d.s==='new' ? 'var(--focus-green)' : (d.s==='gone' ? '#c14a1c' : 'var(--ink-56)');
+        var txt = d.s==='new' ? 'NEW' : (d.s==='gone' ? 'GONE' : 'MOVED');
+        badge.style.cssText='flex:none;width:56px;font-size:.68rem;font-weight:700;letter-spacing:.05em;'+
+          'text-align:center;padding:2px 0;border-radius:4px;color:'+col+';border:1px solid '+col+';';
+        badge.textContent=txt;
+        var b=el('div',{},row);
+        b.innerHTML='<span class="font-mono" style="font-size:.86rem;font-weight:600;">'+d.k+'</span>'+
+          '<span style="display:block;font-size:.85rem;color:var(--ink-56);margin-top:1px;">'+d.n+'</span>';
+      });
+      foot.innerHTML='Five added, one split into two, two demoted out of normative text. '+
+        'The net count goes 12 → 15, which undersells how much moved.';
+    } else {
+      var list = v==='v13'?A13:A14;
+      var pills=el('div',{class:'pill-list'},host);
+      pills.style.margin='0';
+      list.forEach(function(a){
+        var isNew = v==='v14' && A13.indexOf(a)===-1;
+        el('span',{class:'pill'+(isNew?' new':''),text:a},pills);
+      });
+      foot.innerHTML = v==='v13'
+        ? '<strong>12 attributes.</strong> Each also carried an "Exceptions" subsection, a concept v1.4 drops entirely.'
+        : '<strong>15 attributes.</strong> Green are those whose names are new to §4 — though '+
+          '<code class="font-mono">FocusColumnHandling</code> is really the old ColumnHandling renamed, and still '+
+          'carries "Version Introduced 0.5".';
+    }
+  });
+})();
+
+/* ---------------- correction styles ---------------- */
+var STYLES={
+  Replacement:{
+    mech:'Overwrite',
+    def:'Previously delivered records are not corrected individually; each delivery provides a complete snapshot and supersedes any previously delivered data within the affected delivery scope.',
+    t1:[['2026-07-14T00:00Z','vm-204',null,140.00],['2026-07-14T00:00Z','vm-207',null,95.00]],
+    t2:[['2026-07-14T00:00Z','vm-204',null,100.00],['2026-07-14T00:00Z','vm-207',null,95.00]],
+    l2:'Delivery 2 — complete replacement snapshot',
+    rows2:'2 rows (the whole scope, re-sent)',
+    foot:'The second delivery <strong>replaces</strong> the first entirely. Your loader must discard the '+
+      'previous artifact for that scope, not append to it. Simple to reason about; expensive when the scope is large.'
+  },
+  Delta:{
+    mech:'Append',
+    def:'Previously delivered records are preserved; corrections are appended as additive records applied during aggregation and may include supplemental records as needed.',
+    t1:[['2026-07-14T00:00Z','vm-204',null,140.00],['2026-07-14T00:00Z','vm-207',null,95.00]],
+    t2:[['2026-07-14T00:00Z','vm-204','Correction',-40.00]],
+    l2:'Delivery 2 — appended delta',
+    rows2:'1 row (the difference only)',
+    foot:'One additive row carrying just the difference. Cheapest to transmit, and correct only if you '+
+      '<strong>always aggregate</strong> — querying the latest row for a resource gives you −$40.00, which is nonsense.'
+  },
+  Ledger:{
+    mech:'Append',
+    def:'Previously delivered records are preserved; corrections are appended as additive records representing explicit reversals and re-entries, applied during aggregation, and may include supplemental records as needed.',
+    t1:[['2026-07-14T00:00Z','vm-204',null,140.00],['2026-07-14T00:00Z','vm-207',null,95.00]],
+    t2:[['2026-07-14T00:00Z','vm-204','Correction',-140.00],['2026-07-14T00:00Z','vm-204','Correction',100.00]],
+    l2:'Delivery 2 — reversal, then re-entry',
+    rows2:'2 rows (full reversal + corrected value)',
+    foot:'The original is reversed in full, then re-entered at the corrected value. Most rows, and the best '+
+      'audit trail — every state the charge has ever held is recoverable, which is why finance teams tend to prefer it.'
+  }
+};
+(function(){
+  var def=document.getElementById('k-def'), foot=document.getElementById('k-foot');
+  var l2=document.getElementById('k-l2'), kpi=document.getElementById('k-kpi');
+  var b1=document.querySelector('#k-t1 tbody'), b2=document.querySelector('#k-t2 tbody');
+  function fill(tb, rows){
+    tb.innerHTML='';
+    rows.forEach(function(r){
+      var tr=el('tr',{},tb);
+      el('td',{text:r[0]},tr); el('td',{text:r[1]},tr);
+      var c=el('td',{},tr);
+      if(r[2]){ c.textContent=r[2]; c.style.cssText='color:var(--focus-purple);font-weight:600;'; }
+      else el('span',{class:'nullval',text:'null'},c);
+      var v=el('td',{text:r[3].toFixed(2)},tr);
+      v.style.cssText='font-weight:600;'+(r[3]<0?'color:#c14a1c;':'');
+    });
+  }
+  segment(document.getElementById('k-seg'), function(k){
+    var S=STYLES[k];
+    def.innerHTML='<p style="margin:0;"><strong>'+k+'</strong> <span class="tag grey">'+S.mech+
+      ' delivery</span></p><p style="margin:.6em 0 0;"><em>&ldquo;'+S.def+'&rdquo;</em></p>';
+    fill(b1,S.t1); fill(b2,S.t2);
+    l2.textContent=S.l2;
+    var truth = (k==='Replacement') ? 195.00
+      : S.t1.reduce(function(a,r){return a+r[3];},0) + S.t2.reduce(function(a,r){return a+r[3];},0);
+    kpi.innerHTML=
+      '<div class="kpi"><div class="kpi-label">Rows in delivery 2</div><div class="kpi-val">'+S.t2.length+
+        '</div><div class="kpi-sub">'+S.rows2+'</div></div>'+
+      '<div class="kpi good"><div class="kpi-label">Correct total</div><div class="kpi-val">'+money(truth,2)+
+        '</div><div class="kpi-sub">vm-204 $100 + vm-207 $95</div></div>'+
+      '<div class="kpi accent"><div class="kpi-label">How you get there</div><div class="kpi-val" style="font-size:1rem;">'+
+        (k==='Replacement'?'Use latest only':'Sum everything')+'</div><div class="kpi-sub">'+
+        (k==='Replacement'?'discard prior artifact':'never take "latest row"')+'</div></div>';
+    foot.innerHTML=S.foot;
+  });
+})();
+
+})();
+</script>
+</body>
+</html>

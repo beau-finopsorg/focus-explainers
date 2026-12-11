@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Provider and Publisher are gone — FOCUS 1.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --focus-purple:#bd3bfd;
+    --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --focus-green-ring:#009e76;
+    --focus-dark:#2B3F50;
+    --ink-92: rgba(0,0,0,.92);
+    --ink-72: rgba(0,0,0,.72);
+    --ink-56: rgba(0,0,0,.56);
+    --line-08: rgba(0,0,0,.08);
+    --line-12: rgba(0,0,0,.12);
+    --line-24: rgba(0,0,0,.24);
+    --bg-tint: rgba(0,0,0,.02);
+    --bg-panel:#f9fafa;
+    --bg-table-head:#f5f5f5;
+    --border-table:#e0e0e0;
+    --row-even:#f9f9f9;
+    --series-a:#2a78d6;
+    --series-b:#eb6834;
+    --series-c:#1baf7a;
+    --series-d:#8a5cd6;
+    --series-muted:#a9a79f;
+    --chart-surface:#fcfcfb;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:16px;}
+  body{
+    margin:0;
+    font-family:"IBM Plex Sans", sans-serif;
+    color:var(--ink-92);
+    background:#fff;
+    line-height:1.6;
+  }
+  .font-mono{font-family:"IBM Plex Mono", monospace;}
+  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
+  code{font-size:.9em;}
+
+  .site-content a{color:var(--focus-purple);}
+  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
+  h2{font-size:1.6rem; letter-spacing:-.01em;}
+  h3{font-size:1.1rem; margin-bottom:.4em;}
+  p{margin:0 0 1em;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+  section{padding:56px 0;}
+  section + section{border-top:1px solid var(--line-08);}
+  section[id]{scroll-margin-top:70px;}
+  h2,h3{scroll-margin-top:70px;}
+  .eyebrow{
+    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--focus-purple); margin-bottom:.6em;
+  }
+
+  /* ---------- doc header ---------- */
+  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
+  .doc-lede strong{color:var(--ink-92); font-weight:600;}
+  .doc-lede code{background:var(--focus-purple-tint); color:var(--focus-purple);
+    padding:1px 5px; border-radius:4px; font-size:.9em;}
+  .status-strip{
+    display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;
+  }
+  .status-chip{
+    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
+    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
+  }
+  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
+  .status-chip.draft{border-color:var(--focus-purple); color:#9b2fd6; background:var(--focus-purple-tint);}
+  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
+
+  /* ---------- generic components ---------- */
+  .callout{
+    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
+    padding:20px 24px; margin:20px 0;
+  }
+  .callout.rules{border-left:3px solid var(--focus-purple);}
+  .callout.warn{border-left:3px solid #eb6834;}
+  .callout.good{border-left:3px solid var(--focus-green);}
+  .callout ul{margin:0; padding-left:1.1em;}
+  .callout li{margin-bottom:.5em;}
+  .callout li:last-child{margin-bottom:0;}
+  .callout p:last-child{margin-bottom:0;}
+
+  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
+  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
+  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
+  thead th{background:var(--bg-table-head); font-weight:600;}
+  tbody tr:nth-child(even){background:var(--row-even);}
+  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
+
+  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
+  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
+  table.data-table th, table.data-table td{
+    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
+    border:1px solid var(--border-table); border-top:none; border-left:none;
+  }
+  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
+  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
+  table.data-table tr:last-child td{border-bottom:none;}
+  table.data-table tbody tr:nth-child(even){background:var(--row-even);}
+  .nullval{color:var(--ink-56); font-style:italic;}
+
+  .col-card{
+    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  }
+  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
+  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
+  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
+    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
+  }
+  .tag.grey{background:rgba(0,0,0,.05); color:var(--ink-56);}
+  .tag.green{background:rgba(31,163,130,.12); color:#14795f;}
+
+  pre.jsonblock{
+    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
+    white-space:pre;
+  }
+  .jsonblock .k{color:#8a3d99;}
+  .jsonblock .v-num{color:#0d6b3c;}
+  .jsonblock .v-str{color:#1c5cab;}
+  .jsonblock .cmt{color:var(--ink-56); font-style:italic;}
+  .jsonblock .hl{background:var(--focus-purple-tint); border-radius:3px; padding:1px 2px;}
+
+  /* ---------- diagrams ---------- */
+  .diagram{margin:28px 0;}
+  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
+  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
+
+  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
+  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
+  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
+  .legend-item .stat{color:var(--ink-56);}
+  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
+
+  .tooltip{
+    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
+    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:250px;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip .t-em{color:#ffd7a8;}
+
+  /* ---------- interactive toy chrome ---------- */
+  .toy{
+    border:1px solid var(--line-12); border-radius:10px; background:var(--chart-surface);
+    padding:0; margin:28px 0; overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  }
+  .toy-head{
+    padding:12px 18px; border-bottom:1px solid var(--line-08); background:#fff;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .toy-title{font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56);}
+  .toy-body{padding:20px 18px;}
+  .toy-foot{
+    padding:12px 18px; border-top:1px solid var(--line-08); background:#fff;
+    font-size:.84rem; color:var(--ink-72);
+  }
+
+  .seg{display:inline-flex; border:1px solid var(--line-12); border-radius:8px; overflow:hidden; background:#fff; flex-wrap:wrap;}
+  .seg button{
+    font-family:inherit; font-size:.85rem; font-weight:500; padding:7px 14px; border:none;
+    background:#fff; color:var(--ink-72); cursor:pointer; border-right:1px solid var(--line-08);
+    transition:background .12s ease, color .12s ease;
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button:hover{background:var(--bg-tint);}
+  .seg button[aria-pressed="true"]{background:var(--focus-purple-tint); color:var(--focus-purple); font-weight:600;}
+  .seg button:focus-visible{outline:2px solid var(--focus-green-ring); outline-offset:-2px;}
+
+  .switch-list{display:grid; gap:2px;}
+  .switch{
+    display:flex; align-items:flex-start; gap:12px; padding:10px 12px; border-radius:8px;
+    cursor:pointer; border:1px solid transparent; transition:background .12s ease;
+  }
+  .switch:hover{background:var(--bg-tint);}
+  .switch input{position:absolute; opacity:0; width:0; height:0;}
+  .switch .track{
+    flex:none; width:38px; height:21px; border-radius:999px; background:rgba(0,0,0,.16);
+    position:relative; transition:background .15s ease; margin-top:2px;
+  }
+  .switch .track::after{
+    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s ease;
+  }
+  .switch input:checked + .track{background:var(--focus-purple);}
+  .switch input:checked + .track::after{transform:translateX(17px);}
+  .switch input:focus-visible + .track{outline:2px solid var(--focus-green-ring); outline-offset:2px;}
+  .switch .sw-label{font-size:.9rem; line-height:1.4;}
+  .switch .sw-label .sw-id{font-family:"IBM Plex Mono", monospace; font-size:.84rem; font-weight:500;}
+  .switch .sw-label .sw-desc{display:block; color:var(--ink-56); font-size:.82rem; margin-top:1px;}
+
+  .slider-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
+  .slider-row label{font-size:.88rem; font-weight:500; min-width:190px;}
+  .slider-row input[type=range]{
+    flex:1; min-width:160px; accent-color:var(--focus-purple); height:4px;
+  }
+  .slider-row .val{
+    font-family:"IBM Plex Mono", monospace; font-size:.88rem; font-weight:600;
+    min-width:72px; text-align:right; color:var(--focus-purple);
+  }
+
+  .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;}
+  .kpi{
+    flex:1 1 150px; border:1px solid var(--line-12); border-radius:8px; padding:12px 14px; background:#fff;
+  }
+  .kpi .kpi-label{font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-56); margin-bottom:4px;}
+  .kpi .kpi-val{font-family:"IBM Plex Mono", monospace; font-size:1.28rem; font-weight:600; line-height:1.2;}
+  .kpi .kpi-sub{font-size:.78rem; color:var(--ink-56); margin-top:3px;}
+  .kpi.accent .kpi-val{color:var(--focus-purple);}
+  .kpi.good .kpi-val{color:#14795f;}
+  .kpi.bad .kpi-val{color:#c14a1c;}
+
+  .pill-list{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0;}
+  .pill{
+    font-size:.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line-12);
+    background:#fff; color:var(--ink-72); font-family:"IBM Plex Mono", monospace;
+  }
+  .pill.on{background:var(--focus-purple-tint); border-color:var(--focus-purple); color:var(--focus-purple); font-weight:600;}
+  .pill.off{opacity:.4; text-decoration:line-through;}
+  .pill.new{background:rgba(31,163,130,.1); border-color:var(--focus-green); color:#14795f; font-weight:600;}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0;}
+  .panel{
+    border:1px solid var(--line-12); border-radius:8px; background:#fff; padding:16px 18px;
+  }
+  .panel h4{margin:0 0 .5em; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); font-weight:600;}
+  .panel.bad{border-top:3px solid #eb6834;}
+  .panel.good{border-top:3px solid var(--focus-green);}
+
+  .steps{counter-reset:step; margin:20px 0; padding:0; list-style:none;}
+  .steps li{
+    counter-increment:step; position:relative; padding-left:40px; margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step); position:absolute; left:0; top:1px;
+    width:26px; height:26px; border-radius:50%; background:var(--focus-purple-tint);
+    color:var(--focus-purple); font-weight:700; font-size:.82rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+
+  footer.doc-footer{padding:30px 0 0; font-size:.84rem; color:var(--ink-56); border-top:1px solid var(--line-08);}
+  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
+  footer.doc-footer .attn{color:var(--ink-72);}
+  footer.doc-footer .draft-note{
+    border-left:3px solid var(--focus-purple); padding:2px 0 2px 14px; margin-bottom:16px; color:var(--ink-72);
+  }
+
+  @media (max-width: 1023px){
+    .two-col{grid-template-columns:1fr;}
+  }
+  @media (max-width: 767px){
+    html{font-size:12px;}
+    table{font-size:1rem;}
+    .slider-row label{min-width:100%;}
+    /* prose tables scroll rather than pushing the page wide */
+    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
+    .seg{max-width:100%;}
+    .seg button{padding:7px 10px;}
+  }
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+
+<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.4 <span class="sep">/</span> Provider &amp; Publisher</p>
+<h1 class="doc-title">The one breaking change in 1.4</h1>
+<p class="doc-lede">Two columns removed, and the deprecation notice makes it look like a rename. On marketplace and reseller data, <strong>the rename gives you the wrong answer</strong> and nothing in the output looks broken.</p>
+<div class="status-strip"><span class="status-chip live">Ratified · FOCUS v1.4</span><span class="status-chip ">2 columns removed</span><span class="status-chip ">The only breaking change</span><span class="status-chip ">No mechanical migration</span></div>
+<hr class="doc-rule">
+
+
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The change</div>
+    <h2>Two columns are gone, and the obvious rename is wrong</h2>
+
+    <p>FOCUS v1.4 removes <code class="font-mono">ProviderName</code> and
+    <code class="font-mono">PublisherName</code>. Both were deprecated in v1.3 with notice, and both are
+    absent from the v1.4 column set entirely. This is the only breaking change in the release.</p>
+
+    <p>The v1.3 deprecation notices, verbatim:</p>
+
+    <div class="callout rules">
+      <ul>
+        <li><code class="font-mono">Provider</code> &mdash; <em>&ldquo;Deprecated (version) &mdash; 1.3.
+        Replaced by ServiceProviderName.&rdquo;</em></li>
+        <li><code class="font-mono">Publisher</code> &mdash; <em>&ldquo;Deprecated (version) &mdash;
+        1.3.&rdquo;</em> No replacement named.</li>
+      </ul>
+    </div>
+
+    <p>That first notice is where the trouble starts. "Replaced by ServiceProviderName" reads like a rename,
+    and a rename is what most migrations will implement. <strong>For marketplace and reseller data, that
+    rename silently produces wrong answers.</strong> This page is about exactly where and why.</p>
+
+    <div class="callout warn">
+      <p><strong>A naming quirk to be aware of.</strong> In v1.3 the section headings read "Provider" and
+      "Publisher", but the actual Column IDs were <code class="font-mono">ProviderName</code> and
+      <code class="font-mono">PublisherName</code>, with Display Names "Provider Name" and "Publisher Name".
+      Both spellings circulate. They refer to the same two columns.</p>
+    </div>
+  </div>
+</section>
+
+<section id="models">
+  <div class="wrap">
+    <div class="eyebrow">The models</div>
+    <h2>A two-role split became a three-role one</h2>
+
+    <p>The old model asked two questions. The new one asks three, and they do not line up.</p>
+
+    <div class="two-col">
+      <div class="panel bad">
+        <h4>v1.3 &mdash; two roles</h4>
+        <p style="margin:0 0 .8em;font-size:.92rem;"><code class="font-mono">ProviderName</code><br>
+        <em style="color:var(--ink-56);">&ldquo;The name of the entity that made the resources or services
+        available for purchase.&rdquo;</em></p>
+        <p style="margin:0;font-size:.92rem;"><code class="font-mono">PublisherName</code><br>
+        <em style="color:var(--ink-56);">&ldquo;The name of the entity that produced the resources or
+        services that were purchased.&rdquo;</em></p>
+      </div>
+      <div class="panel good">
+        <h4>v1.4 &mdash; three roles</h4>
+        <p style="margin:0 0 .8em;font-size:.92rem;"><code class="font-mono">ServiceProviderName</code>
+        <span class="tag">Mandatory</span><br>
+        <em style="color:var(--ink-56);">&ldquo;The name of the entity that made the resources or services
+        available for purchase or consumption.&rdquo;</em></p>
+        <p style="margin:0 0 .8em;font-size:.92rem;"><code class="font-mono">HostProviderName</code>
+        <span class="tag grey">Mandatory, nullable</span><br>
+        <em style="color:var(--ink-56);">&ldquo;The name of the entity whose resources are used by the
+        Service Provider to make their resources or services available.&rdquo;</em></p>
+        <p style="margin:0;font-size:.92rem;"><code class="font-mono">InvoiceIssuerName</code>
+        <span class="tag">Mandatory</span><br>
+        <em style="color:var(--ink-56);">&ldquo;The name of the entity responsible for invoicing for the
+        resources or services consumed.&rdquo;</em></p>
+      </div>
+    </div>
+
+    <p><code class="font-mono">InvoiceIssuerName</code> is worth flagging: it is <strong>not new</strong>. It
+    has existed since v0.5 and was never created as a replacement for anything. It nonetheless ends up
+    carrying values that used to live in <code class="font-mono">ProviderName</code>, which is the crux of the
+    mapping problem.</p>
+  </div>
+</section>
+
+<section id="mapper">
+  <div class="wrap">
+    <div class="eyebrow">The mechanic</div>
+    <h2>Where the rename breaks</h2>
+
+    <p>Pick a scenario and compare what the old columns held against where those values must go in v1.4.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">Migration mapper</span>
+        <div class="seg" id="s-seg">
+          <button data-seg="direct">Direct purchase</button>
+          <button data-seg="market">Marketplace</button>
+          <button data-seg="resell">White-label reseller</button>
+          <button data-seg="saas">SaaS on cloud</button>
+          <button data-seg="tax">Tax row</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <div class="two-col" style="margin:0 0 16px;">
+          <div class="panel" style="border-top:3px solid var(--series-muted);">
+            <h4>v1.3 values</h4>
+            <div id="s-old" style="font-family:'IBM Plex Mono',monospace;font-size:.86rem;"></div>
+          </div>
+          <div class="panel" style="border-top:3px solid var(--focus-purple);">
+            <h4>v1.4 values</h4>
+            <div id="s-new" style="font-family:'IBM Plex Mono',monospace;font-size:.86rem;"></div>
+          </div>
+        </div>
+        <div id="s-verdict"></div>
+      </div>
+      <div class="toy-foot" id="s-foot"></div>
+    </div>
+
+    <div class="callout rules">
+      <p style="margin-bottom:.6em;">The three v1.4 notes that decide every one of those cases, verbatim from
+      &sect;3.1.54:</p>
+      <ul>
+        <li><em>&ldquo;In marketplace scenarios, the Service Provider represents the seller rather than the
+        marketplace operator, as the marketplace operator merely provides a purchasing mechanism and does not
+        itself provide the resources or services available for usage or purchase.&rdquo;</em></li>
+        <li><em>&ldquo;In reseller scenarios, if the reseller is selling resource or services that are
+        white-labeled from another provider, the Service Provider is the reseller.&rdquo;</em></li>
+        <li><em>&ldquo;In all other scenarios, the Service Provider is the entity that produced the resources
+        or services.&rdquo;</em></li>
+      </ul>
+    </div>
+
+    <p>Read the third one again. <em>&ldquo;The entity that produced&rdquo;</em> is, word for word, the old
+    definition of <strong>Publisher</strong>. So in the ordinary case
+    <code class="font-mono">ServiceProviderName</code> inherits Publisher's meaning, not Provider's &mdash;
+    which is the opposite of what the deprecation notice implies.</p>
+  </div>
+</section>
+
+<section id="failures">
+  <div class="wrap">
+    <div class="eyebrow">The crux</div>
+    <h2>Three ways a mechanical rename corrupts data</h2>
+
+    <ol class="steps">
+      <li><strong>Provider does not map to one column.</strong> In v1.3, "made available for purchase"
+      conflated the seller with the infrastructure owner. v1.4 splits them:
+      <code class="font-mono">ServiceProviderName</code> is the seller,
+      <code class="font-mono">HostProviderName</code> is whoever's infrastructure it runs on. A single old
+      Provider value cannot be routed to one of them without knowing the deployment relationship &mdash;
+      information the old column never carried.</li>
+
+      <li><strong>Marketplace rows invert.</strong> The old Provider was frequently the marketplace operator.
+      v1.4 says the marketplace operator is <em>not</em> the service provider; it is the invoice issuer.
+      Rename Provider to ServiceProviderName on a marketplace estate and every row now claims the marketplace
+      built the software. Spend by vendor becomes spend by storefront, and the failure is silent &mdash;
+      every row is populated, nothing is null, and the totals still foot.</li>
+
+      <li><strong>Nullability changed, so your counts change.</strong> Provider and Publisher were both
+      non-nullable. <code class="font-mono">HostProviderName</code> is nullable, and MAY be null
+      <em>&ldquo;when the associated ServiceName does not involve deployment on any underlying infrastructure
+      (e.g., professional services, software licenses)&rdquo;</em> or <em>&ldquo;when the information about
+      the entity providing the underlying infrastructure cannot be uniquely determined (e.g., when the
+      ChargeCategory is 'Tax' or 'Adjustment')&rdquo;</em>. Otherwise it <em>&ldquo;MUST match
+      ServiceProviderName&rdquo;</em> &mdash; so self-hosted rows duplicate the value across two columns.
+      Any <code class="font-mono">COUNT(DISTINCT)</code> or GROUP BY over provider identity returns
+      different results in v1.4 than v1.3, even where nothing about your estate changed.</li>
+    </ol>
+
+    <div class="callout warn">
+      <p><strong>The uncomfortable summary.</strong> There is no mechanical migration. The correct v1.4 value
+      depends on a commercial relationship that the v1.3 columns did not record. Anyone who tells you this is
+      a find-and-replace has not looked at a marketplace row.</p>
+    </div>
+  </div>
+</section>
+
+<section id="guidance">
+  <div class="wrap">
+    <div class="eyebrow">What the spec gives you</div>
+    <h2>No migration guide, but four affordances</h2>
+
+    <p>There is no version-migration section or appendix in v1.4. &sect;1 runs Background through Conformance
+    Checkers, and none of the fourteen appendix entries covers migration. What exists instead:</p>
+
+    <table>
+      <caption>Migration affordances in v1.4</caption>
+      <thead><tr><th style="width:32%">Mechanism</th><th>What it gives you</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">Schema metadata &middot; Deprecated</td>
+            <td>Boolean, Conditional, introduced 1.2. Flags a deprecated column in the schema definition for a given FOCUS version.</td></tr>
+        <tr><td class="mono">Schema metadata &middot; PreviousColumnName</td>
+            <td><em>&ldquo;indicates that on that schema the column where the key is included was renamed&rdquo;</em>; MUST be present when a column was renamed, MUST hold the previous name, and MUST NOT be present in schema versions created after the rename.</td></tr>
+        <tr><td>Per-column Version Introduced notes</td>
+            <td><code class="font-mono">ServiceProviderName</code> carries <em>&ldquo;1.3 Introduced as a replacement for the removed ProviderName column&rdquo;</em>.</td></tr>
+        <tr><td>Dataset Completeness &sect;4.5.1</td>
+            <td>Sanctions a transition window: <em>&ldquo;SHOULD exclude custom columns that duplicate information already captured in FOCUS columns, except during a transitional period as defined in publicly-available documentation, to enable migration without breaking changes.&rdquo;</em></td></tr>
+      </tbody>
+    </table>
+
+    <p>That last row is the practically useful one. A provider may legitimately ship
+    <code class="font-mono">x_ProviderName</code> alongside the new columns during a documented transition,
+    so you can migrate without a flag day. Ask whether yours is doing it.</p>
+
+    <div class="callout good">
+      <p><strong>Worked examples exist, in the appendix.</strong> &sect;8.10, "Examples: Participating Entity
+      Identification" &mdash; <em>&ldquo;Illustrates how to identify the roles of participating entities
+      (e.g., Service Provider, Invoice Issuer, Host Provider, Data Generator) across various supply chain
+      scenarios.&rdquo;</em> Non-normative, but it is the closest thing to a decision table the spec offers,
+      and worth reading before you write the mapping.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scope">
+  <div class="wrap">
+    <div class="eyebrow">Scope check</div>
+    <h2>These two, and nothing else</h2>
+
+    <p>Comparing the complete v1.3 column set against the 65 columns of the v1.4 Cost and Usage dataset:
+    <strong><code class="font-mono">ProviderName</code> and <code class="font-mono">PublisherName</code> are
+    the only removals.</strong> Every other v1.3 column survives, and no column was renamed &mdash; nothing in
+    v1.4 carries a <code class="font-mono">PreviousColumnName</code> note for this release.</p>
+
+    <p>v1.4 is otherwise purely additive: two new datasets, seventeen new Contract Commitment columns,
+    twenty-two Invoice Detail columns, the payment-currency triad, and
+    <code class="font-mono">CommitmentProgramEligibilityDetails</code>. The release post's phrase for this is
+    "zero incompatible changes", which is true of everything except the two columns on this page.</p>
+
+    <div class="callout">
+      <p><strong>Do this once, properly.</strong> The migration is a mapping exercise per provider
+      relationship, not a schema change. Build the decision table once &mdash; direct, marketplace, reseller,
+      hosted, tax &mdash; write it down, and apply it per feed. It is an afternoon of thinking and it
+      permanently removes a class of attribution error that would otherwise be invisible in your reporting
+      for years.</p>
+    </div>
+  </div>
+</section>
+
+
+<footer class="doc-footer">
+  <div class="wrap">
+
+    <p class="attn"><code class="font-mono">ProviderName</code> and <code class="font-mono">PublisherName</code>
+    were deprecated in <strong>FOCUS v1.3</strong> (5 December 2025) and removed in <strong>v1.4</strong>
+    (ratified 4 June 2026). They are the only columns removed in v1.4; no columns were renamed. Column
+    definitions, deprecation notices, nullability rules and the three scenario notes are read verbatim from
+    the ratified specifications. Entity names in the mapper are fictional.</p>
+    <p>Source: <a href="https://focus.finops.org/focus-specification/v1-4/" target="_blank" rel="noopener">FOCUS Specification v1.4</a>
+    &sect;3.1.54 (Service Provider Name), &sect;3.1.38 (Host Provider Name), &sect;4.5.1, &sect;5.4.11, &sect;8.10; and
+    <a href="https://focus.finops.org/focus-specification/v1-3/" target="_blank" rel="noopener">v1.3</a> &sect;3.1.47&ndash;3.1.48.
+    Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under CC BY 4.0.</p>
+
+  </div>
+</footer>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+
+/* ---- tiny helpers shared by every FOCUS explainer ---- */
+var NS='http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){
+  var isSvg = ['svg','g','rect','text','line','path','circle','polygon','polyline','tspan','defs','marker','ellipse'].indexOf(tag)>-1;
+  var n = isSvg ? document.createElementNS(NS, tag) : document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==='text'){ n.textContent = attrs[k]; }
+    else if(k==='html'){ n.innerHTML = attrs[k]; }
+    else { n.setAttribute(k, attrs[k]); }
+  }
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function money(n, dp){ dp = (dp===undefined)?2:dp;
+  return '$' + n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+function num(n, dp){ dp = (dp===undefined)?0:dp;
+  return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+
+var TIP = document.getElementById('tooltip');
+function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('show'); tipMove(evt); }
+function tipMove(evt){
+  if(!TIP) return;
+  var x = (evt.clientX!==undefined) ? evt.clientX : 0, y = (evt.clientY!==undefined) ? evt.clientY : 0;
+  if(evt.type==='focus' && evt.target.getBoundingClientRect){
+    var r = evt.target.getBoundingClientRect(); x = r.left + r.width/2; y = r.top;
+  }
+  var w = TIP.offsetWidth, h = TIP.offsetHeight;
+  var left = Math.min(Math.max(8, x + 14), window.innerWidth - w - 8);
+  var top  = Math.max(8, y - h - 12);
+  TIP.style.left = left+'px'; TIP.style.top = top+'px';
+}
+function tipOff(){ if(TIP) TIP.classList.remove('show'); }
+function bindTip(node, htmlFn){
+  node.addEventListener('mouseenter', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('mousemove', tipMove);
+  node.addEventListener('mouseleave', tipOff);
+  node.addEventListener('focus', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('blur', tipOff);
+  if(!node.hasAttribute('tabindex')) node.setAttribute('tabindex','0');
+}
+/* segmented control: container with [data-seg] buttons */
+function segment(container, onChange){
+  var btns = container.querySelectorAll('button');
+  function set(v){
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed', btns[i].dataset.seg===v ? 'true':'false'); }
+    onChange(v);
+  }
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click', function(){ set(b.dataset.seg); }); })(btns[i]);
+  }
+  set(container.querySelector('button').dataset.seg);
+  return set;
+}
+
+
+var SCEN={
+  direct:{
+    label:'You buy compute directly from a cloud provider.',
+    old:[['ProviderName','Northwind Cloud'],['PublisherName','Northwind Cloud']],
+    neu:[['ServiceProviderName','Northwind Cloud'],['HostProviderName','Northwind Cloud'],['InvoiceIssuerName','Northwind Cloud']],
+    ok:true,
+    verdict:'A rename works here. All three roles are the same entity, so any mapping produces the right answer.',
+    foot:'This is the case everyone tests against, which is exactly why the rename looks safe. '+
+      'Note that <code class="font-mono">HostProviderName</code> duplicates <code class="font-mono">ServiceProviderName</code> '+
+      'rather than being null — the spec requires it to <em>"match ServiceProviderName in all other cases"</em>.'
+  },
+  market:{
+    label:'You buy a third-party security tool through a cloud marketplace.',
+    old:[['ProviderName','Northwind Marketplace'],['PublisherName','Sentinel Security']],
+    neu:[['ServiceProviderName','Sentinel Security'],['HostProviderName','Northwind Cloud'],['InvoiceIssuerName','Northwind Marketplace']],
+    ok:false,
+    verdict:'The rename inverts the meaning. ProviderName held the marketplace; ServiceProviderName must hold the seller.',
+    foot:'<span style="color:#c14a1c;font-weight:600;">This is the failure case.</span> A mechanical '+
+      '<code class="font-mono">ProviderName → ServiceProviderName</code> rename writes "Northwind Marketplace" '+
+      'into a column the spec says must hold "Sentinel Security". Your spend-by-vendor report becomes '+
+      'spend-by-storefront, and nothing about the data looks broken.'
+  },
+  resell:{
+    label:'A reseller sells you white-labeled infrastructure under their own brand.',
+    old:[['ProviderName','Meridian Managed'],['PublisherName','Northwind Cloud']],
+    neu:[['ServiceProviderName','Meridian Managed'],['HostProviderName','Northwind Cloud'],['InvoiceIssuerName','Meridian Managed']],
+    ok:true,
+    verdict:'The rename happens to work — but for a different reason than in the direct case.',
+    foot:'The spec is explicit: <em>"if the reseller is selling resource or services that are white-labeled '+
+      'from another provider, the Service Provider is the reseller."</em> The old Publisher value moves to '+
+      '<code class="font-mono">HostProviderName</code>, which had nowhere to live in v1.3. You gain '+
+      'information here rather than losing it.'
+  },
+  saas:{
+    label:'A SaaS vendor runs their product on someone else\'s cloud.',
+    old:[['ProviderName','Lumen Analytics'],['PublisherName','Lumen Analytics']],
+    neu:[['ServiceProviderName','Lumen Analytics'],['HostProviderName','Northwind Cloud'],['InvoiceIssuerName','Lumen Analytics']],
+    ok:false,
+    verdict:'The rename is not wrong, but it is incomplete — HostProviderName has no v1.3 source at all.',
+    foot:'The old model had no way to say where a SaaS product actually ran. There is no v1.3 column to '+
+      'migrate from, so <code class="font-mono">HostProviderName</code> must be sourced from the provider '+
+      'directly. This is the column that makes SaaS-on-cloud concentration risk visible for the first time.'
+  },
+  tax:{
+    label:'A tax line on the invoice.',
+    old:[['ProviderName','Northwind Cloud'],['PublisherName','Northwind Cloud']],
+    neu:[['ServiceProviderName','Northwind Cloud'],['HostProviderName','null'],['InvoiceIssuerName','Northwind Cloud']],
+    ok:false,
+    verdict:'Nullability changed. HostProviderName is null here, where the v1.3 columns were never null.',
+    foot:'The spec allows null <em>"when the information about the entity providing the underlying '+
+      'infrastructure cannot be uniquely determined (e.g., when the ChargeCategory is \'Tax\' or '+
+      '\'Adjustment\')"</em>. Any query joining or grouping on host provider will now drop or bucket these '+
+      'rows differently than the equivalent v1.3 query did.'
+  }
+};
+(function(){
+  var oldB=document.getElementById('s-old'), newB=document.getElementById('s-new');
+  var verdict=document.getElementById('s-verdict'), foot=document.getElementById('s-foot');
+  function fill(host, pairs, highlight){
+    host.innerHTML='';
+    pairs.forEach(function(p){
+      var row=el('div',{},host);
+      row.style.cssText='padding:5px 0;border-bottom:1px solid var(--line-08);';
+      var isNull = p[1]==='null';
+      var hot = highlight && highlight.indexOf(p[0])>-1;
+      row.innerHTML='<span style="color:var(--ink-56);font-size:.8rem;">'+p[0]+'</span><br>'+
+        '<span style="'+(isNull?'color:var(--ink-56);font-style:italic;':
+          (hot?'color:var(--focus-purple);font-weight:600;':'font-weight:600;'))+'">'+p[1]+'</span>';
+    });
+  }
+  segment(document.getElementById('s-seg'), function(k){
+    var S=SCEN[k];
+    /* highlight new-side values that differ from the naive ProviderName carry-over */
+    var naive = S.old[0][1];
+    var hot = S.neu.filter(function(p){ return p[0]==='ServiceProviderName' && p[1]!==naive; })
+                   .map(function(p){ return p[0]; });
+    fill(oldB, S.old); fill(newB, S.neu, hot);
+    verdict.innerHTML='<div class="callout '+(S.ok?'good':'warn')+'" style="margin:0;">'+
+      '<p style="margin:0 0 .5em;"><strong>'+S.label+'</strong></p>'+
+      '<p style="margin:0;">'+(S.ok?'<span style="color:var(--focus-green);font-weight:700;">✓</span> '
+        :'<span style="color:#c14a1c;font-weight:700;">✕</span> ')+S.verdict+'</p></div>';
+    foot.innerHTML=S.foot;
+  });
+})();
+
+})();
+</script>
+</body>
+</html>

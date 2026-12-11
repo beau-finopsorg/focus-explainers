@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5 Questions FOCUS Answers About Your Bill</title>
+<meta name="description" content="The business payoff of FOCUS in plain terms: five real questions about your technology bill, and the FOCUS use case that answers each one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --f2-dark:#2B3F50; --f2-navy:#1A2B3C; --f2-white:#FFFFFF;
+    --focus-purple:#BD3BFD; --focus-purple-dk:#9b2fd6; --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --ink:rgba(0,0,0,.92); --ink-2:rgba(0,0,0,.72); --ink-3:rgba(0,0,0,.56);
+    --line:rgba(0,0,0,.12); --line-soft:rgba(0,0,0,.08);
+    --bg:#fff; --bg-tint:rgba(0,0,0,.02); --panel:#f9fafa;
+    --shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+    --maxw:860px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; font-family:"IBM Plex Sans",sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; -webkit-font-smoothing:antialiased}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  .nav{position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; padding:14px 24px; background:rgba(26,43,60,.72); backdrop-filter:blur(10px); transition:background .25s ease}
+  .nav .brand{display:flex; align-items:center; gap:12px}
+  .nav .brand svg{height:26px; width:auto}
+  .nav .tag{color:#fff; font-size:.72rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; padding:4px 9px; border-radius:999px; background:rgba(189,59,253,.22); border:1px solid rgba(189,59,253,.5)}
+  .nav .cta{color:#fff; text-decoration:none; font-weight:600; font-size:.9rem; padding:8px 16px; border-radius:8px; background:var(--focus-purple); transition:background .2s ease}
+  .nav .cta:hover{background:var(--focus-purple-dk)}
+  .hero{background:linear-gradient(160deg,#1A2B3C 0%,#2B3F50 100%); color:#fff; padding:72px 0 60px; text-align:center}
+  .hero .kicker{color:var(--focus-purple); font-weight:600; letter-spacing:.08em; text-transform:uppercase; font-size:.8rem; margin:0 0 14px}
+  .hero h1{font-size:2.7rem; line-height:1.1; margin:0 0 18px; font-weight:700}
+  .hero p{font-size:1.18rem; color:rgba(255,255,255,.82); max-width:640px; margin:0 auto}
+  section{padding:54px 0}
+  section.tint{background:var(--bg-tint)}
+  .lede{font-size:1.12rem; color:var(--ink-2); max-width:680px; margin:0 auto 8px; text-align:center}
+  a{color:var(--focus-purple-dk); text-decoration:none; font-weight:500; border-bottom:1px solid rgba(189,59,253,.35)}
+  a:hover{color:var(--focus-purple)}
+
+  .q{border:1px solid var(--line-soft); border-radius:14px; background:#fff; box-shadow:var(--shadow); padding:26px 28px; margin-bottom:18px; border-left:5px solid var(--focus-purple)}
+  .q .qnum{font-family:"IBM Plex Mono",monospace; font-size:.8rem; font-weight:600; color:var(--focus-purple-dk); letter-spacing:.06em}
+  .q h3{margin:6px 0 10px; font-size:1.45rem; line-height:1.25}
+  .q p{margin:0 0 14px; color:var(--ink-2); font-size:1rem}
+  .q .ans{font-size:.92rem; color:var(--ink-3); background:var(--bg-tint); border-radius:8px; padding:10px 14px; margin:0 0 14px}
+  .q .ans b{color:var(--ink-2)}
+  .q .cta-row a{display:inline-block; background:var(--focus-purple); color:#fff; padding:8px 15px; border-radius:8px; font-weight:600; font-size:.88rem; text-decoration:none; border:none}
+  .q .cta-row a:hover{background:var(--focus-purple-dk)}
+
+  .closer{border:1px solid var(--line); border-radius:12px; padding:24px 28px; background:#fff; box-shadow:var(--shadow); font-size:1.08rem; text-align:center}
+  .closer b{color:var(--focus-purple-dk)}
+
+  .reveal{opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease}
+  .reveal.in{opacity:1; transform:none}
+  footer{background:var(--f2-dark); color:rgba(255,255,255,.86); padding:48px 24px 40px; text-align:center; font-size:.92rem}
+  footer .wrap{max-width:760px}
+  footer a{color:#fff; border-bottom-color:rgba(255,255,255,.4)}
+  footer .fine{font-size:.78rem; color:rgba(255,255,255,.5); margin-top:14px}
+  @media (max-width:1023px){ .hero h1{font-size:2.3rem} }
+  @media (max-width:767px){ html{font-size:12px} .nav .cta{display:none} }
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+<div class="wrap">
+<p class="doc-eyebrow">Outcomes, not columns</p>
+<h1 class="doc-title">5 questions FOCUS answers about your bill</h1>
+<p class="doc-lede">You don&rsquo;t adopt a data standard for its own sake. You adopt it to answer questions like these — the same way, across every vendor. Each one links to a ready-made FOCUS use case.</p>
+</div>
+
+
+<section>
+  <div class="wrap">
+
+    <div class="q reveal">
+      <p class="qnum">QUESTION 01</p>
+      <h3>Where is my money actually going?</h3>
+      <p>The first question everyone asks and the hardest to answer across mismatched bills. FOCUS gives every service a consistent <span class="mono">ServiceName</span>, so one query ranks spend across all your providers at once.</p>
+      <p class="ans"><b>FOCUS answers it with:</b> a use case that sums cost by service so you can see your biggest line items instantly.</p>
+      <p class="cta-row"><a href="https://focus.finops.org/use-cases/#analyze-costs-by-service-name" target="_blank" rel="noopener">See: Analyze costs by service name &rarr;</a></p>
+    </div>
+
+    <div class="q reveal">
+      <p class="qnum">QUESTION 02</p>
+      <h3>Did something spike that shouldn&rsquo;t have?</h3>
+      <p>A surprise on the bill is far cheaper to catch on day two than on the invoice. With consistent daily costs per account, you can spot unusual jumps before they compound.</p>
+      <p class="ans"><b>FOCUS answers it with:</b> a use case that flags abnormal daily spending by account, so anomalies surface early.</p>
+      <p class="cta-row"><a href="https://focus.finops.org/use-cases/#identify-anomalous-daily-spending-by-subaccount" target="_blank" rel="noopener">See: Identify anomalous daily spending &rarr;</a></p>
+    </div>
+
+    <div class="q reveal">
+      <p class="qnum">QUESTION 03</p>
+      <h3>Am I wasting the discounts I paid for?</h3>
+      <p>Prepaid commitments save money only if you use them. Idle commitments are pure waste. FOCUS lets you see commitment usage in a standard way and find what&rsquo;s sitting unused.</p>
+      <p class="ans"><b>FOCUS answers it with:</b> a use case that surfaces commitments you&rsquo;re paying for but not fully using.</p>
+      <p class="cta-row"><a href="https://focus.finops.org/use-cases/#identify-unused-commitments-2" target="_blank" rel="noopener">See: Identify unused commitments &rarr;</a></p>
+    </div>
+
+    <div class="q reveal">
+      <p class="qnum">QUESTION 04</p>
+      <h3>Are my discounts and rates actually working?</h3>
+      <p>Negotiated rates and commitments are supposed to lower your real cost. Using <span class="mono">EffectiveCost</span>, FOCUS lets you measure how much you&rsquo;re truly saving versus list price — your effective savings rate.</p>
+      <p class="ans"><b>FOCUS answers it with:</b> a use case that calculates your effective savings rate from standardized cost columns.</p>
+      <p class="cta-row"><a href="https://focus.finops.org/use-cases/#determine-effective-savings-rate" target="_blank" rel="noopener">See: Determine Effective Savings Rate &rarr;</a></p>
+    </div>
+
+    <div class="q reveal">
+      <p class="qnum">QUESTION 05</p>
+      <h3>Does my detailed data match the invoice?</h3>
+      <p>Finance needs the line-item data to reconcile against the invoice they actually pay. Because FOCUS standardizes the cash-basis <span class="mono">BilledCost</span>, you can check the bill against the details in a repeatable way.</p>
+      <p class="ans"><b>FOCUS answers it with:</b> a use case that reconciles billing data against provider invoices to catch discrepancies.</p>
+      <p class="cta-row"><a href="https://focus.finops.org/use-cases/#verify-accuracy-of-provider-invoices-aka-invoice-reconciliation" target="_blank" rel="noopener">See: Verify accuracy of provider invoices &rarr;</a></p>
+    </div>
+
+  </div>
+</section>
+
+<section class="tint">
+  <div class="wrap reveal">
+    <div class="closer">
+      The pattern across all five: <b>learn the question once, and the same FOCUS query works on every vendor that follows the standard.</b>
+      That portability is the business case — less time wrangling data, more time answering questions that matter.
+    </div>
+    <p style="text-align:center; margin-top:24px">
+      Ready to try one yourself? <a href="focus-first-query.html">Run your first FOCUS query</a> &nbsp;·&nbsp; or <a href="focus-in-5-minutes.html">start with the basics</a>.
+    </p>
+  </div>
+</section>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+<footer>
+  <div class="wrap">
+    <p>The business case for <strong>FOCUS</strong>, the FinOps Open Cost and Usage Specification.</p>
+    <p style="margin-top:14px">Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. </p>
+    <p class="fine">Linked use cases are drawn from the FOCUS Use Cases &amp; Queries library and may evolve across spec versions.</p>
+  </div>
+</footer>
+
+<script>
+  const obs=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});},{threshold:0.14,rootMargin:"0px 0px -8% 0px"});
+  document.querySelectorAll('.reveal:not(.in)').forEach(el=>obs.observe(el));
+</script>
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

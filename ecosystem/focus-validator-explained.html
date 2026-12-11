@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The FOCUS Validator, Explained</title>
+<meta name="description" content="Check a billing dataset against the FOCUS specification, rule by rule. A visual guide to the online FOCUS Validator: how to use it, what it checks, and what happens to your file.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --f2-dark:#2B3F50; --f2-navy:#1A2B3C; --f2-white:#FFFFFF;
+    --focus-purple:#BD3BFD; --focus-purple-dk:#9b2fd6; --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382; --focus-teal:#0080AF; --focus-red:#b3247e;
+    --ink:rgba(0,0,0,.92); --ink-2:rgba(0,0,0,.72); --ink-3:rgba(0,0,0,.56);
+    --line:rgba(0,0,0,.12); --line-soft:rgba(0,0,0,.08);
+    --bg:#fff; --bg-tint:rgba(0,0,0,.02); --panel:#f9fafa;
+    --shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+    --maxw:1000px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; font-family:"IBM Plex Sans",sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; -webkit-font-smoothing:antialiased}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  .nav{position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; padding:14px 24px; background:rgba(26,43,60,.72); backdrop-filter:blur(10px); transition:background .25s ease}
+  .nav .brand{display:flex; align-items:center; gap:12px}
+  .nav .brand svg{height:26px; width:auto}
+  .nav .tag{color:#fff; font-size:.72rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; padding:4px 9px; border-radius:999px; background:rgba(189,59,253,.22); border:1px solid rgba(189,59,253,.5)}
+  .nav .cta{color:#fff; text-decoration:none; font-weight:600; font-size:.9rem; padding:8px 16px; border-radius:8px; background:var(--focus-purple); transition:background .2s ease}
+  .nav .cta:hover{background:var(--focus-purple-dk)}
+  .hero{background:linear-gradient(160deg,#1A2B3C 0%,#2B3F50 100%); color:#fff; padding:72px 0 60px; text-align:center}
+  .hero .kicker{color:var(--focus-purple); font-weight:600; letter-spacing:.08em; text-transform:uppercase; font-size:.8rem; margin:0 0 14px}
+  .hero h1{font-size:2.7rem; line-height:1.12; margin:0 0 16px; font-weight:700}
+  .hero p{font-size:1.18rem; color:rgba(255,255,255,.82); max-width:620px; margin:0 auto}
+  section{padding:54px 0}
+  section.tint{background:var(--bg-tint)}
+  .center{text-align:center}
+  h2{font-size:1.6rem; margin:0 0 8px; font-weight:700}
+  .sub{color:var(--ink-2); max-width:680px; margin:0 auto 10px; font-size:1.05rem}
+  p{margin:0 0 16px}
+  a{color:var(--focus-purple-dk); text-decoration:none; font-weight:500}
+  a:hover{color:var(--focus-purple)}
+  .chart{width:100%; height:auto; display:block; margin:6px auto 0}
+
+  /* steps */
+  .steps{display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-top:12px}
+  .step{border:1px solid var(--line-soft); border-radius:12px; background:#fff; box-shadow:var(--shadow); padding:18px 16px; text-align:center; display:flex; flex-direction:column; align-items:center}
+  .step .n{width:34px; height:34px; border-radius:50%; background:var(--focus-purple); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; margin-bottom:10px}
+  .step h3{margin:0 0 5px; font-size:.98rem}
+  .step p{margin:0; font-size:.85rem; color:var(--ink-2)}
+
+  /* applicability concept */
+  .appl{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:10px; align-items:center}
+  .toggles{display:flex; flex-direction:column; gap:10px}
+  .tg{display:flex; align-items:center; gap:12px; border:1px solid var(--line-soft); border-radius:10px; padding:11px 14px; background:#fff; box-shadow:var(--shadow); font-size:.94rem}
+  .sw{flex:none; width:38px; height:22px; border-radius:999px; position:relative}
+  .sw::after{content:""; position:absolute; top:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:left .2s}
+  .sw.on{background:var(--focus-green)} .sw.on::after{left:19px}
+  .sw.off{background:rgba(0,0,0,.18)} .sw.off::after{left:3px}
+  .tg .res{margin-left:auto; font-size:.78rem; font-weight:600; font-family:"IBM Plex Mono",monospace}
+  .tg .res.run{color:var(--focus-green)} .tg .res.skip{color:var(--ink-3)}
+  .applnote{border-left:3px solid var(--focus-purple); background:var(--focus-purple-tint); border-radius:0 8px 8px 0; padding:16px 18px; font-size:.98rem; color:var(--ink)}
+  .applnote b{color:var(--focus-purple-dk)}
+
+  /* results mock */
+  .resultcard{border:1px solid var(--line-soft); border-radius:12px; overflow:hidden; box-shadow:var(--shadow); margin-top:8px}
+  .resultcard .rhead{background:#f5f5f5; padding:10px 16px; font-weight:600; font-size:.9rem; border-bottom:1px solid #e0e0e0}
+  .rrow{display:flex; align-items:center; gap:12px; padding:11px 16px; border-bottom:1px solid #eee; font-size:.92rem}
+  .rrow:last-child{border-bottom:none}
+  .rrow .pf{flex:none; font-family:"IBM Plex Mono",monospace; font-size:.72rem; font-weight:700; padding:3px 9px; border-radius:999px}
+  .pf.pass{background:#eef6f3; color:var(--focus-green)}
+  .pf.fail{background:#fdeef6; color:var(--focus-red)}
+  .rrow .rule{font-family:"IBM Plex Mono",monospace; font-size:.86rem; color:var(--ink-2)}
+  .rrow .where{margin-left:auto; font-size:.8rem; color:var(--ink-3)}
+
+  /* hosted vs self */
+  .vs{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:10px}
+  .vs .card{border:1px solid var(--line-soft); border-radius:12px; padding:22px 24px; background:#fff; box-shadow:var(--shadow)}
+  .vs .card.host{border-top:4px solid var(--focus-purple)}
+  .vs .card.self{border-top:4px solid var(--focus-teal)}
+  .vs h3{margin:0 0 4px; font-size:1.1rem}
+  .vs .tagline{font-size:.84rem; color:var(--ink-3); margin:0 0 12px}
+  .vs ul{list-style:none; padding:0; margin:0}
+  .vs li{position:relative; padding:6px 0 6px 24px; font-size:.94rem; color:var(--ink-2)}
+  .vs li::before{content:"✓"; position:absolute; left:0; color:var(--focus-green); font-weight:700}
+
+  .callout{border:1px solid var(--line); border-radius:12px; padding:18px 22px; background:#fff; box-shadow:var(--shadow); font-size:.98rem; color:var(--ink-2)}
+  .callout b{color:var(--ink)}
+
+  .ctas{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:8px}
+  .ctas a{display:inline-block; padding:11px 20px; border-radius:8px; font-weight:600; text-decoration:none}
+  .ctas a.primary{background:var(--focus-purple); color:#fff}
+  .ctas a.primary:hover{background:var(--focus-purple-dk)}
+  .ctas a.ghost{border:1px solid var(--line); color:var(--ink)}
+  .ctas a.ghost:hover{border-color:var(--focus-purple); color:var(--focus-purple-dk)}
+
+  .reveal{opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease}
+  .reveal.in{opacity:1; transform:none}
+  footer{background:var(--f2-dark); color:rgba(255,255,255,.86); padding:48px 24px 40px; text-align:center; font-size:.92rem}
+  footer .wrap{max-width:760px}
+  footer a{color:#fff}
+  footer .fine{font-size:.78rem; color:rgba(255,255,255,.5); margin-top:14px}
+  @media (max-width:1023px){ .hero h1{font-size:2.3rem} .steps{grid-template-columns:1fr 1fr} }
+  @media (max-width:767px){ html{font-size:12px} .nav .cta{display:none} .steps,.appl,.vs{grid-template-columns:1fr} }
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+<div class="wrap">
+<p class="doc-eyebrow">Check your data against the spec</p>
+<h1 class="doc-title">The FOCUS Validator, explained</h1>
+<p class="doc-lede">Upload a billing dataset and the Validator checks it against the FOCUS specification, rule by rule, then shows you exactly which rows and columns failed.</p>
+</div>
+
+
+<!-- what it does -->
+<section>
+  <div class="wrap reveal">
+    <h2 class="center">What it does, in one line</h2>
+    <p class="sub center">It compares your file to the FOCUS rules and returns a pass or fail for each one, so you know precisely where your data does and does not conform.</p>
+    <svg class="chart" viewBox="0 0 1000 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Your dataset plus the FOCUS rules go into the validator, which returns a pass or fail per rule.">
+      <style>
+        .t{font-family:"IBM Plex Sans",sans-serif; fill:#fff; font-weight:700; font-size:15px}
+        .ts{font-family:"IBM Plex Sans",sans-serif; fill:rgba(255,255,255,.85); font-size:11.5px}
+        .d{font-family:"IBM Plex Sans",sans-serif; fill:rgba(0,0,0,.7); font-weight:600; font-size:13px}
+      </style>
+      <defs><marker id="va" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#9b2fd6"/></marker></defs>
+      <rect x="30"  y="30" width="210" height="50" rx="10" fill="#2B3F50"/><text class="t" x="135" y="60" text-anchor="middle">Your dataset</text>
+      <rect x="30"  y="95" width="210" height="44" rx="10" fill="#0080AF"/><text class="t" x="135" y="122" text-anchor="middle" font-size="14">FOCUS rules</text>
+      <rect x="410" y="55" width="190" height="60" rx="12" fill="#BD3BFD"/><text class="t" x="505" y="82" text-anchor="middle">Validator</text><text class="ts" x="505" y="100" text-anchor="middle">checks every rule</text>
+      <rect x="770" y="30" width="200" height="50" rx="10" fill="#1fa382"/><text class="t" x="870" y="60" text-anchor="middle">Pass</text>
+      <rect x="770" y="95" width="200" height="44" rx="10" fill="#b3247e"/><text class="t" x="870" y="122" text-anchor="middle" font-size="14">Fail + the rows</text>
+      <line x1="242" y1="58"  x2="405" y2="78"  stroke="#9b2fd6" stroke-width="2.5" marker-end="url(#va)"/>
+      <line x1="242" y1="117" x2="405" y2="92"  stroke="#9b2fd6" stroke-width="2.5" marker-end="url(#va)"/>
+      <line x1="602" y1="78"  x2="765" y2="58"  stroke="#9b2fd6" stroke-width="2.5" marker-end="url(#va)"/>
+      <line x1="602" y1="92"  x2="765" y2="116" stroke="#9b2fd6" stroke-width="2.5" marker-end="url(#va)"/>
+    </svg>
+  </div>
+</section>
+
+<!-- 5 steps -->
+<section class="tint">
+  <div class="wrap reveal">
+    <h2 class="center">Five steps to a result</h2>
+    <p class="sub center">The hosted version runs in your browser session. No account needed.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Pick a version</h3><p>Choose the FOCUS version your data targets (v1.2 or v1.3).</p></div>
+      <div class="step"><div class="n">2</div><h3>Choose dataset</h3><p>Cost and Usage, or Contract Commitment.</p></div>
+      <div class="step"><div class="n">3</div><h3>Set applicability</h3><p>Toggle the capabilities your billing source supports.</p></div>
+      <div class="step"><div class="n">4</div><h3>Upload</h3><p>A CSV or Parquet file, up to 10MB.</p></div>
+      <div class="step"><div class="n">5</div><h3>Validate</h3><p>See pass or fail per rule, with the failing rows.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- applicability concept -->
+<section>
+  <div class="wrap reveal">
+    <h2 class="center">Applicability criteria, made simple</h2>
+    <p class="sub center">Tell the Validator which capabilities your data covers. It then skips the rules that do not apply, so you are not failed for things you never claimed to support.</p>
+    <div class="appl">
+      <div class="toggles">
+        <div class="tg"><span class="sw on"></span> <span>Tagging supported</span> <span class="res run">rules run</span></div>
+        <div class="tg"><span class="sw on"></span> <span>Regions supported</span> <span class="res run">rules run</span></div>
+        <div class="tg"><span class="sw off"></span> <span>Virtual currency</span> <span class="res skip">rules skipped</span></div>
+        <div class="tg"><span class="sw off"></span> <span>Capacity reservations</span> <span class="res skip">rules skipped</span></div>
+      </div>
+      <div class="applnote">
+        <b>Why this matters:</b> FOCUS covers many optional generator capabilities (regions, availability zones, multi-account billing, tagging, virtual currency, and more). Toggling off what your source does not support keeps the result focused on rules that are genuinely relevant to your dataset.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- results mock -->
+<section class="tint">
+  <div class="wrap reveal">
+    <h2 class="center">What the result looks like</h2>
+    <p class="sub center">A pass or fail for each rule. Turn on &ldquo;Show violations&rdquo; to drill into the exact rows and columns that failed.</p>
+    <div class="resultcard">
+      <div class="rhead">Validation results (illustrative)</div>
+      <div class="rrow"><span class="pf pass">PASS</span><span class="rule">BilledCost is present and numeric</span><span class="where">all rows</span></div>
+      <div class="rrow"><span class="pf pass">PASS</span><span class="rule">BillingCurrency is a valid code</span><span class="where">all rows</span></div>
+      <div class="rrow"><span class="pf fail">FAIL</span><span class="rule">ChargePeriodStart precedes ChargePeriodEnd</span><span class="where">rows 412, 1,090</span></div>
+      <div class="rrow"><span class="pf fail">FAIL</span><span class="rule">ServiceName is not null</span><span class="where">row 88</span></div>
+      <div class="rrow"><span class="pf pass">PASS</span><span class="rule">ChargeCategory uses an allowed value</span><span class="where">all rows</span></div>
+    </div>
+    <p class="center" style="font-size:.84rem; color:var(--ink-3); margin-top:14px">Rule names and rows shown are illustrative examples of the result format.</p>
+  </div>
+</section>
+
+<!-- privacy -->
+<section>
+  <div class="wrap reveal">
+    <h2 class="center">What happens to your file</h2>
+    <p class="sub center">The hosted Validator processes your upload in memory for the length of the request, then lets it go. Nothing is stored.</p>
+    <svg class="chart" viewBox="0 0 1000 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Your file is uploaded, validated in memory, and then discarded. It is not stored, indexed, or retained.">
+      <style>
+        .t2{font-family:"IBM Plex Sans",sans-serif; fill:#fff; font-weight:700; font-size:14px}
+        .lab2{font-family:"IBM Plex Sans",sans-serif; fill:rgba(0,0,0,.6); font-size:12px; font-weight:600}
+      </style>
+      <defs><marker id="pa" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#9b2fd6"/></marker></defs>
+      <rect x="40"  y="45" width="220" height="56" rx="12" fill="#2B3F50"/><text class="t2" x="150" y="78" text-anchor="middle">Upload (CSV / Parquet)</text>
+      <rect x="390" y="45" width="220" height="56" rx="12" fill="#BD3BFD"/><text class="t2" x="500" y="71" text-anchor="middle">Validate in memory</text><text class="t2" x="500" y="89" text-anchor="middle" font-size="11" font-weight="400" fill="rgba(255,255,255,.85)">during this request only</text>
+      <rect x="740" y="45" width="220" height="56" rx="12" fill="#1fa382"/><text class="t2" x="850" y="71" text-anchor="middle">Discarded</text><text class="t2" x="850" y="89" text-anchor="middle" font-size="11" font-weight="400" fill="rgba(255,255,255,.85)">not stored or retained</text>
+      <line x1="262" y1="73" x2="385" y2="73" stroke="#9b2fd6" stroke-width="2.5" marker-end="url(#pa)"/>
+      <line x1="612" y1="73" x2="735" y2="73" stroke="#9b2fd6" stroke-width="2.5" marker-end="url(#pa)"/>
+    </svg>
+  </div>
+</section>
+
+<!-- hosted vs self -->
+<section class="tint">
+  <div class="wrap reveal">
+    <h2 class="center">Hosted, or in your own environment</h2>
+    <p class="sub center">Start in the browser. Move to the open-source package when you need scale or automation.</p>
+    <div class="vs">
+      <div class="card host">
+        <h3>Hosted Validator</h3>
+        <p class="tagline">Best for sample data, exploration, and demos.</p>
+        <ul>
+          <li>Nothing to install, runs in the browser</li>
+          <li>Files up to 10MB</li>
+          <li>In-memory only, nothing retained</li>
+          <li>Great for a first conformance check</li>
+        </ul>
+        <p style="margin:14px 0 0"><a href="https://focus.finops.org/focus-validator/" target="_blank" rel="noopener">Open the hosted Validator →</a></p>
+      </div>
+      <div class="card self">
+        <h3>Self-hosted (open source)</h3>
+        <p class="tagline">Best for production datasets and CI/CD.</p>
+        <ul>
+          <li>Validate large datasets, no 10MB cap</li>
+          <li>Automate checks in a pipeline</li>
+          <li>Run inside your own infrastructure</li>
+          <li>Same rules, scripted</li>
+        </ul>
+        <p style="margin:14px 0 0"><a href="https://github.com/finopsfoundation/focus_validator" target="_blank" rel="noopener">FOCUS Validator on GitHub →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- next -->
+<section>
+  <div class="wrap reveal center">
+    <h2>No dataset on hand?</h2>
+    <p class="sub">Grab a sample to try it, and once your data passes, take the formal path.</p>
+    <div class="ctas">
+      <a class="primary" href="https://focus.finops.org/focus-validator/" target="_blank" rel="noopener">Open the Validator</a>
+      <a class="ghost" href="https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS-Sample-Data" target="_blank" rel="noopener">Download sample data</a>
+      <a class="ghost" href="https://focus.finops.org/conformance-program/" target="_blank" rel="noopener">Conformance Program</a>
+    </div>
+    <div class="callout" style="margin-top:24px; text-align:left">
+      <b>Generating billing data for customers?</b> Once your output passes validation, the FOCUS Conformance Program is the formal certification path, with independent review and the right to display the FOCUS Generator badge.
+    </div>
+  </div>
+</section>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+<footer>
+  <div class="wrap">
+    <p>A visual guide to the <strong>FOCUS</strong> Validator, part of the FinOps Open Cost and Usage Specification.</p>
+    <p style="margin-top:14px">Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. </p>
+    <p class="fine">Supported versions (v1.2, v1.3), the 10MB limit, and dataset types are quoted from the hosted Validator and may change. Rule names and rows in the results sample are illustrative.</p>
+  </div>
+</footer>
+
+<script>
+  const obs=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});},{threshold:0.12,rootMargin:"0px 0px -6% 0px"});
+  document.querySelectorAll('.reveal:not(.in)').forEach(el=>obs.observe(el));
+</script>
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

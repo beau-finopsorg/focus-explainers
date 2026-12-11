@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your First FOCUS Query</title>
+<meta name="description" content="A guided, copy-paste walkthrough: run your first query against real FOCUS data in the Sandbox and understand the answer — no setup required.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --f2-dark:#2B3F50; --f2-navy:#1A2B3C; --f2-white:#FFFFFF;
+    --focus-purple:#BD3BFD; --focus-purple-dk:#9b2fd6; --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --ink:rgba(0,0,0,.92); --ink-2:rgba(0,0,0,.72); --ink-3:rgba(0,0,0,.56);
+    --line:rgba(0,0,0,.12); --line-soft:rgba(0,0,0,.08);
+    --bg:#fff; --bg-tint:rgba(0,0,0,.02); --panel:#f9fafa;
+    --shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+    --maxw:880px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; font-family:"IBM Plex Sans",sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; -webkit-font-smoothing:antialiased}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px}
+  .nav{position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; padding:14px 24px; background:rgba(26,43,60,.72); backdrop-filter:blur(10px); transition:background .25s ease}
+  .nav .brand{display:flex; align-items:center; gap:12px}
+  .nav .brand svg{height:26px; width:auto}
+  .nav .tag{color:#fff; font-size:.72rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; padding:4px 9px; border-radius:999px; background:rgba(189,59,253,.22); border:1px solid rgba(189,59,253,.5)}
+  .nav .cta{color:#fff; text-decoration:none; font-weight:600; font-size:.9rem; padding:8px 16px; border-radius:8px; background:var(--focus-purple); transition:background .2s ease}
+  .nav .cta:hover{background:var(--focus-purple-dk)}
+  .hero{background:linear-gradient(160deg,#1A2B3C 0%,#2B3F50 100%); color:#fff; padding:78px 0 70px; text-align:center}
+  .hero .kicker{color:var(--focus-purple); font-weight:600; letter-spacing:.08em; text-transform:uppercase; font-size:.8rem; margin:0 0 14px}
+  .hero h1{font-size:3rem; line-height:1.1; margin:0 0 18px; font-weight:700}
+  .hero p{font-size:1.2rem; color:rgba(255,255,255,.82); max-width:640px; margin:0 auto}
+  .hero .meta{margin-top:26px; font-size:.85rem; color:rgba(255,255,255,.5)}
+  section{padding:60px 0}
+  section.tint{background:var(--bg-tint)}
+  h2{font-size:1.55rem; line-height:1.2; margin:0 0 12px; font-weight:700}
+  .lede{font-size:1.12rem; color:var(--ink-2); max-width:680px; margin:0 0 24px}
+  p{margin:0 0 16px}
+  a{color:var(--focus-purple-dk); text-decoration:none; font-weight:500; border-bottom:1px solid rgba(189,59,253,.35)}
+  a:hover{color:var(--focus-purple)}
+  .define{background:var(--focus-purple-tint); border-left:3px solid var(--focus-purple); border-radius:0 8px 8px 0; padding:14px 18px; margin:0 0 22px; font-size:.98rem}
+  .define b{color:var(--focus-purple-dk)}
+  .mono{font-family:"IBM Plex Mono",monospace}
+
+  /* step layout */
+  .step{display:grid; grid-template-columns:48px 1fr; gap:20px; padding:26px 0; border-bottom:1px solid var(--line-soft)}
+  .step:last-child{border-bottom:none}
+  .step .badge{width:44px; height:44px; border-radius:50%; background:var(--focus-purple); color:#fff; font-weight:700; font-size:1.2rem; display:flex; align-items:center; justify-content:center}
+  .step h3{margin:4px 0 8px; font-size:1.2rem}
+  .step p{font-size:1rem; color:var(--ink-2)}
+
+  /* code block */
+  .code{background:#1A2B3C; border-radius:10px; padding:18px 20px; overflow-x:auto; margin:14px 0; box-shadow:var(--shadow)}
+  .code pre{margin:0; font-family:"Source Code Pro","IBM Plex Mono",monospace; font-size:.86rem; line-height:1.65; color:#e8eef3; white-space:pre}
+  .code .kw{color:#c89bff; font-weight:600}
+  .code .col{color:#7fd6c2}
+  .code .fn{color:#ffd479}
+  .code .cm{color:rgba(255,255,255,.45); font-style:italic}
+
+  /* result table */
+  .focus-table{border:2px solid var(--focus-purple); border-radius:8px; overflow:hidden; box-shadow:var(--shadow); margin:14px 0}
+  .focus-table .ft-head{background:var(--focus-purple); color:#fff; font-weight:600; font-size:.78rem; padding:8px 12px}
+  table.ft{width:100%; border-collapse:collapse; font-family:"IBM Plex Mono",monospace; font-size:.82rem}
+  table.ft th{background:#f5f5f5; text-align:left; padding:8px 12px; border-bottom:1px solid #e0e0e0; color:var(--ink); font-weight:600}
+  table.ft td{padding:8px 12px; border-bottom:1px solid #eee; color:var(--ink-2)}
+  table.ft tr:nth-child(even) td{background:#f9f9f9}
+
+  .callout{border:1px solid var(--line); border-radius:12px; padding:22px 26px; background:#fff; box-shadow:var(--shadow); font-size:1.08rem}
+  .callout b{color:var(--focus-purple-dk)}
+
+  .steps-next{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:8px}
+  .nextcard{border:1px solid var(--line-soft); border-radius:12px; padding:22px; background:#fff; box-shadow:var(--shadow); text-align:center; display:flex; flex-direction:column}
+  .nextcard h3{margin:0 0 8px; font-size:1.05rem}
+  .nextcard p{font-size:.92rem; color:var(--ink-2); margin:0 0 16px; flex:1}
+  .nextcard a.btn{display:inline-block; background:var(--focus-purple); color:#fff; padding:9px 16px; border-radius:8px; font-weight:600; font-size:.9rem; text-decoration:none}
+  .nextcard a.btn:hover{background:var(--focus-purple-dk)}
+
+  .reveal{opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease}
+  .reveal.in{opacity:1; transform:none}
+  footer{background:var(--f2-dark); color:rgba(255,255,255,.86); padding:48px 24px 40px; text-align:center; font-size:.92rem}
+  footer .wrap{max-width:760px}
+  footer a{color:#fff; border-bottom-color:rgba(255,255,255,.4)}
+  footer .fine{font-size:.78rem; color:rgba(255,255,255,.5); margin-top:14px}
+  @media (max-width:1023px){ .hero h1{font-size:2.5rem} .steps-next{grid-template-columns:1fr} }
+  @media (max-width:767px){ html{font-size:12px} .nav .cta{display:none} .step{grid-template-columns:1fr} .step .badge{margin-bottom:-6px} }
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+<div class="wrap">
+<p class="doc-eyebrow">A guided walk · couch to 5k</p>
+<h1 class="doc-title">Your first FOCUS query</h1>
+<p class="doc-lede">In about five minutes you&rsquo;ll run a real query against real billing data and understand exactly what the answer means. Nothing to install. No account. Just follow along.</p>
+</div>
+
+
+<section>
+  <div class="wrap reveal">
+    <div class="define">
+      <b>What&rsquo;s a &ldquo;query&rdquo;?</b> A query is just a question you ask of a table of data — like &ldquo;what did I spend on each service?&rdquo;
+      We&rsquo;ll write it in SQL, the most common language for asking those questions. You don&rsquo;t need to know SQL yet; we&rsquo;ll read it together line by line.
+    </div>
+    <p class="lede">
+      The FOCUS Sandbox is a free practice tool on the FOCUS site. It holds a month of real, anonymized billing data already in the FOCUS format,
+      so you can ask questions of it without touching your own systems.
+    </p>
+  </div>
+</section>
+
+<section class="tint">
+  <div class="wrap reveal">
+    <h2>Five steps</h2>
+
+    <div class="step">
+      <div class="badge">1</div>
+      <div>
+        <h3>Open the Sandbox</h3>
+        <p>Go to the <a href="https://focus.finops.org/sandbox/" target="_blank" rel="noopener">FOCUS Sandbox</a>. You&rsquo;ll see a use-case dropdown, a query box, a date range, and a Run button. That&rsquo;s the whole tool.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="badge">2</div>
+      <div>
+        <h3>Pick a question from the dropdown</h3>
+        <p>Choose <b>&ldquo;Analyze costs by service name.&rdquo;</b> This asks: &ldquo;how much did each service cost me?&rdquo; — the single most common question in all of FinOps. The Sandbox fills in the query for you.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="badge">3</div>
+      <div>
+        <h3>Read the query (it&rsquo;s shorter than it looks)</h3>
+        <p>Here&rsquo;s a simplified version of what that question looks like in SQL. Read the plain-English note under each line:</p>
+        <div class="code"><pre><span class="kw">SELECT</span> <span class="col">ServiceName</span>,
+       <span class="fn">SUM</span>(<span class="col">BilledCost</span>) <span class="kw">AS</span> TotalCost
+<span class="kw">FROM</span>   focus_data_table
+<span class="kw">GROUP BY</span> <span class="col">ServiceName</span>
+<span class="kw">ORDER BY</span> TotalCost <span class="kw">DESC</span>;</pre></div>
+        <p style="font-size:.95rem">
+          Line by line: <span class="mono">SELECT ServiceName</span> &mdash; show me the name of each service.
+          <span class="mono">SUM(BilledCost)</span> &mdash; add up what I was billed for it.
+          <span class="mono">FROM focus_data_table</span> &mdash; using the FOCUS billing data.
+          <span class="mono">GROUP BY ServiceName</span> &mdash; one total per service.
+          <span class="mono">ORDER BY&hellip;DESC</span> &mdash; biggest spenders first.
+        </p>
+        <div class="define">
+          <b>Note:</b> the Sandbox&rsquo;s built-in version of this query adds a few more columns (like the billing period and account). We&rsquo;ve trimmed it here so the shape is easy to see. Both ask the same core question.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="badge">4</div>
+      <div>
+        <h3>Set a date range and click Run</h3>
+        <p>Pick any range inside <b>September 2024</b> (that&rsquo;s the data the Sandbox carries), then hit <b>Run Query</b>. The tool reads the data and hands back a table.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="badge">5</div>
+      <div>
+        <h3>Read the answer</h3>
+        <p>You&rsquo;ll get something like this — each service and what it cost, sorted high to low:</p>
+        <div class="focus-table">
+          <div class="ft-head">Result — cost by service (illustrative)</div>
+          <table class="ft">
+            <thead><tr><th>ServiceName</th><th>TotalCost</th></tr></thead>
+            <tbody>
+              <tr><td>Virtual Machines</td><td>48,210.55</td></tr>
+              <tr><td>Object Storage</td><td>12,884.10</td></tr>
+              <tr><td>Managed Database</td><td>9,402.00</td></tr>
+              <tr><td>Load Balancer</td><td>1,233.75</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>That&rsquo;s it. You just turned a pile of billing data into a ranked answer to a real business question.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap reveal">
+    <h2>What you just did</h2>
+    <div class="callout">
+      You performed <b>cost reporting</b> — a core FinOps activity — against standardized FOCUS data.
+      The important part: this <em>exact same query</em> works on <b>any</b> vendor&rsquo;s data that follows FOCUS, because the column
+      <span class="mono">ServiceName</span> and <span class="mono">BilledCost</span> mean the same thing everywhere. Learn it once, use it everywhere.
+    </div>
+    <p style="margin-top:24px"><b>Now make it yours.</b> Go back and change one thing — swap <span class="mono">BilledCost</span> for <span class="mono">EffectiveCost</span> to see amortized cost instead of cash cost, or try a different question from the dropdown. Changing one piece at a time is the fastest way to learn.</p>
+  </div>
+</section>
+
+<section class="tint">
+  <div class="wrap reveal">
+    <h2>Keep going</h2>
+    <div class="steps-next">
+      <div class="nextcard">
+        <h3>Understand the columns</h3>
+        <p>See what <span class="mono">BilledCost</span>, <span class="mono">EffectiveCost</span>, and the rest really mean.</p>
+        <a class="btn" href="focus-anatomy-of-a-dataset.html">Anatomy of a dataset</a>
+      </div>
+      <div class="nextcard">
+        <h3>Look up a term</h3>
+        <p>Every FOCUS word, in plain English, on one page.</p>
+        <a class="btn" href="focus-glossary.html">Beginner glossary</a>
+      </div>
+      <div class="nextcard">
+        <h3>Browse more questions</h3>
+        <p>Dozens of ready-made queries for real FinOps scenarios.</p>
+        <a class="btn" href="https://focus.finops.org/use-cases/" target="_blank" rel="noopener">Use Cases &amp; Queries</a>
+      </div>
+    </div>
+  </div>
+</section>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+<footer>
+  <div class="wrap">
+    <p>A beginner&rsquo;s walkthrough for <strong>FOCUS</strong>, the FinOps Open Cost and Usage Specification.</p>
+    <p style="margin-top:14px">Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. </p>
+    <p class="fine">The SQL shown is a simplified teaching version; the Sandbox&rsquo;s built-in query includes additional columns. Result values are illustrative.</p>
+  </div>
+</footer>
+
+<script>
+  const obs=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});},{threshold:0.14,rootMargin:"0px 0px -8% 0px"});
+  document.querySelectorAll('.reveal:not(.in)').forEach(el=>obs.observe(el));
+</script>
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

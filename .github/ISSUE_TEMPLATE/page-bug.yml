@@ -1,0 +1,31 @@
+name: Page bug
+description: A page does not display or work as expected.
+title: "[Bug] "
+labels: ["page-bug"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: Link to the explainer page.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      description: Browser and version.
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to repeat
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened
+    validations:
+      required: true

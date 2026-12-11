@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The currency chain — FOCUS 1.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --focus-purple:#bd3bfd;
+    --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --focus-green-ring:#009e76;
+    --focus-dark:#2B3F50;
+    --ink-92: rgba(0,0,0,.92);
+    --ink-72: rgba(0,0,0,.72);
+    --ink-56: rgba(0,0,0,.56);
+    --line-08: rgba(0,0,0,.08);
+    --line-12: rgba(0,0,0,.12);
+    --line-24: rgba(0,0,0,.24);
+    --bg-tint: rgba(0,0,0,.02);
+    --bg-panel:#f9fafa;
+    --bg-table-head:#f5f5f5;
+    --border-table:#e0e0e0;
+    --row-even:#f9f9f9;
+    --series-a:#2a78d6;
+    --series-b:#eb6834;
+    --series-c:#1baf7a;
+    --series-d:#8a5cd6;
+    --series-muted:#a9a79f;
+    --chart-surface:#fcfcfb;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:16px;}
+  body{
+    margin:0;
+    font-family:"IBM Plex Sans", sans-serif;
+    color:var(--ink-92);
+    background:#fff;
+    line-height:1.6;
+  }
+  .font-mono{font-family:"IBM Plex Mono", monospace;}
+  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
+  code{font-size:.9em;}
+
+  .site-content a{color:var(--focus-purple);}
+  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
+  h2{font-size:1.6rem; letter-spacing:-.01em;}
+  h3{font-size:1.1rem; margin-bottom:.4em;}
+  p{margin:0 0 1em;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+  section{padding:56px 0;}
+  section + section{border-top:1px solid var(--line-08);}
+  section[id]{scroll-margin-top:70px;}
+  h2,h3{scroll-margin-top:70px;}
+  .eyebrow{
+    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--focus-purple); margin-bottom:.6em;
+  }
+
+  /* ---------- doc header ---------- */
+  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
+  .doc-lede strong{color:var(--ink-92); font-weight:600;}
+  .doc-lede code{background:var(--focus-purple-tint); color:var(--focus-purple);
+    padding:1px 5px; border-radius:4px; font-size:.9em;}
+  .status-strip{
+    display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;
+  }
+  .status-chip{
+    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
+    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
+  }
+  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
+  .status-chip.draft{border-color:var(--focus-purple); color:#9b2fd6; background:var(--focus-purple-tint);}
+  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
+
+  /* ---------- generic components ---------- */
+  .callout{
+    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
+    padding:20px 24px; margin:20px 0;
+  }
+  .callout.rules{border-left:3px solid var(--focus-purple);}
+  .callout.warn{border-left:3px solid #eb6834;}
+  .callout.good{border-left:3px solid var(--focus-green);}
+  .callout ul{margin:0; padding-left:1.1em;}
+  .callout li{margin-bottom:.5em;}
+  .callout li:last-child{margin-bottom:0;}
+  .callout p:last-child{margin-bottom:0;}
+
+  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
+  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
+  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
+  thead th{background:var(--bg-table-head); font-weight:600;}
+  tbody tr:nth-child(even){background:var(--row-even);}
+  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
+
+  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
+  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
+  table.data-table th, table.data-table td{
+    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
+    border:1px solid var(--border-table); border-top:none; border-left:none;
+  }
+  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
+  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
+  table.data-table tr:last-child td{border-bottom:none;}
+  table.data-table tbody tr:nth-child(even){background:var(--row-even);}
+  .nullval{color:var(--ink-56); font-style:italic;}
+
+  .col-card{
+    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  }
+  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
+  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
+  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
+    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
+  }
+  .tag.grey{background:rgba(0,0,0,.05); color:var(--ink-56);}
+  .tag.green{background:rgba(31,163,130,.12); color:#14795f;}
+
+  pre.jsonblock{
+    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
+    white-space:pre;
+  }
+  .jsonblock .k{color:#8a3d99;}
+  .jsonblock .v-num{color:#0d6b3c;}
+  .jsonblock .v-str{color:#1c5cab;}
+  .jsonblock .cmt{color:var(--ink-56); font-style:italic;}
+  .jsonblock .hl{background:var(--focus-purple-tint); border-radius:3px; padding:1px 2px;}
+
+  /* ---------- diagrams ---------- */
+  .diagram{margin:28px 0;}
+  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
+  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
+
+  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
+  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
+  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
+  .legend-item .stat{color:var(--ink-56);}
+  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
+
+  .tooltip{
+    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
+    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:250px;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip .t-em{color:#ffd7a8;}
+
+  /* ---------- interactive toy chrome ---------- */
+  .toy{
+    border:1px solid var(--line-12); border-radius:10px; background:var(--chart-surface);
+    padding:0; margin:28px 0; overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  }
+  .toy-head{
+    padding:12px 18px; border-bottom:1px solid var(--line-08); background:#fff;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .toy-title{font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56);}
+  .toy-body{padding:20px 18px;}
+  .toy-foot{
+    padding:12px 18px; border-top:1px solid var(--line-08); background:#fff;
+    font-size:.84rem; color:var(--ink-72);
+  }
+
+  .seg{display:inline-flex; border:1px solid var(--line-12); border-radius:8px; overflow:hidden; background:#fff; flex-wrap:wrap;}
+  .seg button{
+    font-family:inherit; font-size:.85rem; font-weight:500; padding:7px 14px; border:none;
+    background:#fff; color:var(--ink-72); cursor:pointer; border-right:1px solid var(--line-08);
+    transition:background .12s ease, color .12s ease;
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button:hover{background:var(--bg-tint);}
+  .seg button[aria-pressed="true"]{background:var(--focus-purple-tint); color:var(--focus-purple); font-weight:600;}
+  .seg button:focus-visible{outline:2px solid var(--focus-green-ring); outline-offset:-2px;}
+
+  .switch-list{display:grid; gap:2px;}
+  .switch{
+    display:flex; align-items:flex-start; gap:12px; padding:10px 12px; border-radius:8px;
+    cursor:pointer; border:1px solid transparent; transition:background .12s ease;
+  }
+  .switch:hover{background:var(--bg-tint);}
+  .switch input{position:absolute; opacity:0; width:0; height:0;}
+  .switch .track{
+    flex:none; width:38px; height:21px; border-radius:999px; background:rgba(0,0,0,.16);
+    position:relative; transition:background .15s ease; margin-top:2px;
+  }
+  .switch .track::after{
+    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s ease;
+  }
+  .switch input:checked + .track{background:var(--focus-purple);}
+  .switch input:checked + .track::after{transform:translateX(17px);}
+  .switch input:focus-visible + .track{outline:2px solid var(--focus-green-ring); outline-offset:2px;}
+  .switch .sw-label{font-size:.9rem; line-height:1.4;}
+  .switch .sw-label .sw-id{font-family:"IBM Plex Mono", monospace; font-size:.84rem; font-weight:500;}
+  .switch .sw-label .sw-desc{display:block; color:var(--ink-56); font-size:.82rem; margin-top:1px;}
+
+  .slider-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
+  .slider-row label{font-size:.88rem; font-weight:500; min-width:190px;}
+  .slider-row input[type=range]{
+    flex:1; min-width:160px; accent-color:var(--focus-purple); height:4px;
+  }
+  .slider-row .val{
+    font-family:"IBM Plex Mono", monospace; font-size:.88rem; font-weight:600;
+    min-width:72px; text-align:right; color:var(--focus-purple);
+  }
+
+  .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;}
+  .kpi{
+    flex:1 1 150px; border:1px solid var(--line-12); border-radius:8px; padding:12px 14px; background:#fff;
+  }
+  .kpi .kpi-label{font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-56); margin-bottom:4px;}
+  .kpi .kpi-val{font-family:"IBM Plex Mono", monospace; font-size:1.28rem; font-weight:600; line-height:1.2;}
+  .kpi .kpi-sub{font-size:.78rem; color:var(--ink-56); margin-top:3px;}
+  .kpi.accent .kpi-val{color:var(--focus-purple);}
+  .kpi.good .kpi-val{color:#14795f;}
+  .kpi.bad .kpi-val{color:#c14a1c;}
+
+  .pill-list{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0;}
+  .pill{
+    font-size:.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line-12);
+    background:#fff; color:var(--ink-72); font-family:"IBM Plex Mono", monospace;
+  }
+  .pill.on{background:var(--focus-purple-tint); border-color:var(--focus-purple); color:var(--focus-purple); font-weight:600;}
+  .pill.off{opacity:.4; text-decoration:line-through;}
+  .pill.new{background:rgba(31,163,130,.1); border-color:var(--focus-green); color:#14795f; font-weight:600;}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0;}
+  .panel{
+    border:1px solid var(--line-12); border-radius:8px; background:#fff; padding:16px 18px;
+  }
+  .panel h4{margin:0 0 .5em; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); font-weight:600;}
+  .panel.bad{border-top:3px solid #eb6834;}
+  .panel.good{border-top:3px solid var(--focus-green);}
+
+  .steps{counter-reset:step; margin:20px 0; padding:0; list-style:none;}
+  .steps li{
+    counter-increment:step; position:relative; padding-left:40px; margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step); position:absolute; left:0; top:1px;
+    width:26px; height:26px; border-radius:50%; background:var(--focus-purple-tint);
+    color:var(--focus-purple); font-weight:700; font-size:.82rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+
+  footer.doc-footer{padding:30px 0 0; font-size:.84rem; color:var(--ink-56); border-top:1px solid var(--line-08);}
+  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
+  footer.doc-footer .attn{color:var(--ink-72);}
+  footer.doc-footer .draft-note{
+    border-left:3px solid var(--focus-purple); padding:2px 0 2px 14px; margin-bottom:16px; color:var(--ink-72);
+  }
+
+  @media (max-width: 1023px){
+    .two-col{grid-template-columns:1fr;}
+  }
+  @media (max-width: 767px){
+    html{font-size:12px;}
+    table{font-size:1rem;}
+    .slider-row label{min-width:100%;}
+    /* prose tables scroll rather than pushing the page wide */
+    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
+    .seg{max-width:100%;}
+    .seg button{padding:7px 10px;}
+  }
+#g-table{min-width:0;} #g-table th,#g-table td{padding:8px 10px; font-size:.74rem;}</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+
+<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.4 <span class="sep">/</span> Currency chain</p>
+<h1 class="doc-title">Priced, billed, and paid in three currencies</h1>
+<p class="doc-lede">Quoted in credits, invoiced in dollars, settled in euros. FOCUS carries all three and refuses to pick one &mdash; and pointedly declines to give you an <strong>exchange rate column</strong>.</p>
+<div class="status-strip"><span class="status-chip live">Ratified · FOCUS v1.4</span><span class="status-chip ">12 currency columns</span><span class="status-chip ">Payment currency new in 1.4</span><span class="status-chip ">No exchange rate, by design</span></div>
+<hr class="doc-rule">
+
+
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The problem</div>
+    <h2>Three different currencies, all of them "the" currency</h2>
+
+    <p>A German subsidiary buys inference capacity. The vendor quotes the rate in credits. The invoice arrives
+    denominated in US dollars. Treasury settles it in euros. Ask "what did this cost?" and there are three
+    defensible answers, all correct, none interchangeable.</p>
+
+    <p>FOCUS resolves this by refusing to pick one. It carries all three, names them precisely, and defines
+    what each is for.</p>
+
+    <div class="diagram" id="dg-chain"></div>
+    <p class="diagram-caption">Three links, each added in a different release. Pricing currency arrived in
+    v1.2, payment currency in v1.4.</p>
+
+    <table>
+      <caption>The three currencies, verbatim definitions</caption>
+      <thead><tr><th style="width:20%">Column</th><th style="width:14%">Added</th><th>Definition</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">PricingCurrency</td><td>v1.2</td>
+            <td><em>&ldquo;The national or virtual currency denomination that a resource or service was priced in.&rdquo;</em></td></tr>
+        <tr><td class="mono">BillingCurrency</td><td>v0.5</td>
+            <td><em>&ldquo;Represents the currency that a charge was billed in.&rdquo;</em></td></tr>
+        <tr><td class="mono">PaymentCurrency</td><td><strong>v1.4</strong></td>
+            <td><em>&ldquo;The currency in which the invoice is paid.&rdquo;</em></td></tr>
+      </tbody>
+    </table>
+
+    <p>The v1.4 narrative for the newest of the three is worth quoting in full, because it names the thing
+    the column exists to expose: <em>&ldquo;Payment Currency represents the currency in which the invoice
+    issuer requires settlement. This is the currency of the financial obligation created by the invoice, which
+    may differ from the Billing Currency and/or the source currency of the payer's funds or bank account.
+    Payment Currency allows FinOps practitioners to track settlement obligations and foreign exchange
+    impacts.&rdquo;</em></p>
+  </div>
+</section>
+
+<section id="norate">
+  <div class="wrap">
+    <div class="eyebrow">The surprise</div>
+    <h2>There is no exchange rate column. Anywhere.</h2>
+
+    <p>This is the first thing people look for and it does not exist. Not in Cost and Usage, not in Invoice
+    Detail, not in Contract Commitment. FOCUS v1.4 carries twelve currency-related columns and not one of them
+    is a rate.</p>
+
+    <p>That is a deliberate design position, not an omission. The specification's glossary entry for SKU Price
+    explicitly excludes rates from the stable pricing identity, listing among the things it does not
+    carry: <em>&ldquo;unit price amounts; currency (and related exchange rates)&hellip;&rdquo;</em></p>
+
+    <p>Instead FOCUS enforces the linkage through <strong>denomination requirements</strong> &mdash; each
+    currency-scoped metric must be the equivalent of its base metric, expressed in the stated currency:</p>
+
+    <div class="callout rules">
+      <ul>
+        <li><em>&ldquo;PricingCurrencyEffectiveCost MUST be denominated in the PricingCurrency.&rdquo;</em> and
+        <em>&ldquo;MUST be the PricingCurrency-denominated equivalent of EffectiveCost.&rdquo;</em></li>
+        <li><em>&ldquo;PaymentCurrencyBilledCost MUST be denominated in the PaymentCurrency.&rdquo;</em> and
+        <em>&ldquo;MUST be the PaymentCurrency-denominated equivalent of BilledCost.&rdquo;</em></li>
+        <li><em>&ldquo;BillingCurrency MUST match the currency used in the invoice generated by the invoice
+        issuer.&rdquo;</em></li>
+      </ul>
+    </div>
+
+    <p>So the rate is never stated, but it is always <em>derivable</em>: divide the pair. That is a
+    consequential difference. A stated rate would be a fact the provider asserts; a derived rate is a fact you
+    compute from two numbers that must reconcile. The second is harder to get wrong and impossible to
+    quietly fudge.</p>
+
+    <div class="callout warn">
+      <p><strong>Where the rate hides the discount.</strong> One passage in &sect;3.1.44 is easy to miss and
+      matters a great deal for anyone benchmarking negotiated pricing: <em>&ldquo;When negotiated discounts do
+      not apply to unit prices and instead are applied to exchange rates, the Pricing Currency Contracted Unit
+      Price defaults to the Pricing Currency List Unit Price.&rdquo;</em></p>
+      <p style="margin-top:.7em;">In other words, a provider can deliver your entire negotiated discount
+      through the FX rate rather than the rate card. When they do, contracted and list unit prices are
+      identical in pricing currency and your discount is invisible in those columns &mdash; it only appears
+      once you cross into billing currency. A discount analysis that lives entirely in pricing currency will
+      report zero savings on a heavily discounted contract.</p>
+    </div>
+  </div>
+</section>
+
+<section id="grain">
+  <div class="wrap">
+    <div class="eyebrow">The mechanic</div>
+    <h2>When the currencies do not line up row for row</h2>
+
+    <p>Here is the genuinely novel thing in v1.4, and the reason there are three payment columns rather than
+    two. Invoice issuers frequently state billing currency at line-item granularity and payment currency only
+    as a single settlement total. The two live at different <em>grains</em>.</p>
+
+    <p>FOCUS handles that with a lineage pointer rather than by forcing a fake per-row conversion. The rules
+    are unusual enough to be worth seeing work:</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">Divergent currency grain</span>
+        <div class="seg" id="g-seg">
+          <button data-seg="same">Same grain</button>
+          <button data-seg="diverge">Divergent grain</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <div class="table-scroll" style="margin:0;">
+          <table class="data-table" id="g-table">
+            <thead><tr>
+              <th>InvoiceDetailId</th><th>Description</th><th>BillingCurrency</th><th>BilledCost</th>
+              <th>PaymentCurrency</th><th>PaymentCurrencyBilledCost</th><th>PaymentCurrency&#8203;InvoiceDetailId</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="kpi-row" id="g-kpi" style="margin-top:18px;"></div>
+      </div>
+      <div class="toy-foot" id="g-foot"></div>
+    </div>
+
+    <div class="callout rules">
+      <p style="margin-bottom:.6em;">The two rules that make the divergent case legal, verbatim:</p>
+      <ul>
+        <li><em>&ldquo;PaymentCurrencyBilledCost MAY be non-zero while BilledCost is 0 when
+        PaymentCurrencyBilledCost represents the aggregation of BilledCost amounts (denominated in
+        PaymentCurrency) stated in other records.&rdquo;</em></li>
+        <li><em>&ldquo;PaymentCurrencyInvoiceDetailId MUST match the InvoiceDetailId of the record
+        representing the PaymentCurrencyBilledCost aggregation for the current row.&rdquo;</em></li>
+      </ul>
+    </div>
+
+    <p>So a settlement row can carry the entire payment-currency total while its
+    <code class="font-mono">BilledCost</code> is zero, and every line-item row points at it. The pointer is
+    self-referential when grains match &mdash; the spec requires
+    <code class="font-mono">PaymentCurrencyInvoiceDetailId</code> to equal the row's own
+    <code class="font-mono">InvoiceDetailId</code> whenever
+    <code class="font-mono">PaymentCurrencyBilledCost</code> is non-zero.</p>
+
+    <div class="callout warn">
+      <p><strong>The double-count waiting to happen.</strong> Sum
+      <code class="font-mono">PaymentCurrencyBilledCost</code> naively across a divergent-grain invoice and
+      you will count the settlement total once per line item. The correct aggregation groups by
+      <code class="font-mono">PaymentCurrencyInvoiceDetailId</code> first, or filters to rows where the
+      pointer is self-referential. This is the single most likely way to misread a multi-currency
+      invoice.</p>
+    </div>
+  </div>
+</section>
+
+<section id="virtual">
+  <div class="wrap">
+    <div class="eyebrow">The unresolved bit</div>
+    <h2>Virtual currency, and a contradiction in the ratified text</h2>
+
+    <p>FOCUS defines virtual currency in the glossary: <em>&ldquo;A proprietary currency (e.g., credits,
+    tokens) issued by service providers and independent of government regulation.&rdquo;</em> Its counterpart:
+    <em>&ldquo;National Currency &mdash; A government-issued currency (e.g., US dollars, Euros).&rdquo;</em></p>
+
+    <p>Only one of the three currency columns may hold a virtual currency.
+    <code class="font-mono">BillingCurrency</code> and <code class="font-mono">PaymentCurrency</code> each
+    carry an explicit requirement that they <em>&ldquo;MUST be expressed in national currency (e.g., USD,
+    EUR).&rdquo;</em> <code class="font-mono">PricingCurrency</code> carries no such restriction, and its
+    definition says "national <em>or virtual</em>."</p>
+
+    <div class="callout warn">
+      <p><strong>And here the ratified text argues with itself.</strong> &sect;4.2 Currency Format states that
+      a currency "may be one of the following currency types: National currency (e.g., USD, EUR). Virtual
+      currency (e.g., tokens, credits)." But the same attribute's requirements say a conforming column
+      <em>&ldquo;MUST conform to ISO 4217:2015 standard&rdquo;</em> and <em>&ldquo;MUST use the three-letter
+      alphabetic code defined in ISO 4217:2015.&rdquo;</em> And &sect;3.1.43 requires
+      <code class="font-mono">PricingCurrency</code> to conform to CurrencyFormat.</p>
+      <p style="margin-top:.7em;">Read literally, v1.4 permits virtual currency in
+      <code class="font-mono">PricingCurrency</code> while simultaneously requiring it to be an ISO 4217
+      three-letter code &mdash; and "tokens", "credits" and "DBUs" are not ISO 4217 codes. There is no
+      carve-out in the normative text. The virtual-currency worked example in Appendix &sect;8.11.3 is
+      explicitly informative and does not show the literal cell value.</p>
+      <p style="margin-top:.7em;"><strong>Practical advice:</strong> do not assume you can write free text
+      into this column, and do not assume you cannot. Ask your provider what they actually emit, and treat
+      any answer as provider-specific until the working group resolves it.</p>
+    </div>
+  </div>
+</section>
+
+<section id="asymmetry">
+  <div class="wrap">
+    <div class="eyebrow">Worth knowing</div>
+    <h2>The pricing-currency metrics are only sometimes required</h2>
+
+    <p>A subtle asymmetry sits in the presence conditions. For each of
+    <code class="font-mono">PricingCurrencyEffectiveCost</code>,
+    <code class="font-mono">PricingCurrencyListUnitPrice</code> and
+    <code class="font-mono">PricingCurrencyContractedUnitPrice</code>, the spec gives a three-part rule:</p>
+
+    <table>
+      <caption>Presence rules for the pricing-currency metrics, &sect;3.1</caption>
+      <thead><tr><th style="width:14%">Level</th><th>Condition</th></tr></thead>
+      <tbody>
+        <tr><td><strong>MUST</strong></td>
+            <td><em>&ldquo;when the service provider supports prices in virtual currency and publishes unit prices exclusive of discounts&rdquo;</em></td></tr>
+        <tr><td><strong>SHOULD</strong></td>
+            <td><em>&ldquo;when the service provider supports pricing and billing in different currencies and publishes unit prices exclusive of discounts&rdquo;</em></td></tr>
+        <tr><td><strong>MAY</strong></td>
+            <td><em>&ldquo;in all other cases&rdquo;</em></td></tr>
+      </tbody>
+    </table>
+
+    <p>Read that ordering carefully. <strong>Virtual currency gets a hard MUST; multi-national-currency
+    pricing gets only a SHOULD.</strong> A provider pricing in euros and billing in dollars may legitimately
+    omit these columns entirely and remain conformant, while a provider pricing in tokens may not.</p>
+
+    <p>The logic holds up: when pricing is in a virtual currency, the pricing-currency amount is
+    <em>irreplaceable</em> &mdash; nothing else in the dataset tells you how many tokens you spent. When
+    pricing is in another national currency, the amount is merely inconvenient to reconstruct. FOCUS
+    mandates the information that cannot be recovered and recommends the information that can.</p>
+
+    <div class="callout">
+      <p><strong>Contract Commitment got the same treatment in v1.4.</strong> Two new columns,
+      <code class="font-mono">PricingCurrency</code> and
+      <code class="font-mono">PricingCurrencyContractCommitmentCost</code>, extend the same pattern to
+      commitments &mdash; so you can ask what you committed to in the negotiated currency, independent of
+      subsequent FX movement. Both are Conditional on the provider supporting pricing and billing in
+      different currencies.</p>
+    </div>
+  </div>
+</section>
+
+<section id="practice">
+  <div class="wrap">
+    <div class="eyebrow">In practice</div>
+    <h2>Four rules for multi-currency FOCUS data</h2>
+
+    <ol class="steps">
+      <li><strong>Pick your currency per question, and label every chart.</strong> Budget variance is a
+      billing-currency question. Cash and FX exposure are payment-currency questions. Rate benchmarking and
+      token burn are pricing-currency questions. A dashboard that mixes them silently is worse than one that
+      only offers one.</li>
+      <li><strong>Derive the rate; never expect one.</strong>
+      <code class="font-mono">BilledCost / PaymentCurrencyBilledCost</code> gives you the effective settlement
+      rate for that row. There is no column to read it from and there will not be one.</li>
+      <li><strong>Group by <code class="font-mono">PaymentCurrencyInvoiceDetailId</code> before summing
+      payment-currency amounts.</strong> On a divergent-grain invoice, a plain SUM overstates by the number
+      of line items.</li>
+      <li><strong>Check whether your discount lives in the rate.</strong> If contracted and list unit prices
+      match in pricing currency but your effective cost is well below list in billing currency, the negotiated
+      benefit is being delivered through FX. That is legal, documented, and invisible to most savings
+      reports.</li>
+    </ol>
+  </div>
+</section>
+
+
+<footer class="doc-footer">
+  <div class="wrap">
+
+    <p class="attn">The payment-currency columns shipped in <strong>FOCUS v1.4</strong>, ratified 4 June 2026,
+    completing a chain that began with pricing currency in v1.2. Every column id, feature level, allowed value
+    and quoted requirement on this page is read from the ratified specification. The ISO 4217 / virtual
+    currency tension noted above is a reading of the ratified text, not a working-group position &mdash;
+    raise it with the project rather than treating it as settled. Invoice figures in the widget are
+    illustrative.</p>
+    <p>Source: <a href="https://focus.finops.org/focus-specification/v1-4/" target="_blank" rel="noopener">FOCUS Specification v1.4</a>,
+    &sect;3.1.11, &sect;3.1.43&ndash;3.1.46, &sect;3.3.28&ndash;3.3.29, &sect;3.4.16&ndash;3.4.18, &sect;4.2, &sect;7 (Glossary).
+    Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under CC BY 4.0.</p>
+
+  </div>
+</footer>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+
+/* ---- tiny helpers shared by every FOCUS explainer ---- */
+var NS='http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){
+  var isSvg = ['svg','g','rect','text','line','path','circle','polygon','polyline','tspan','defs','marker','ellipse'].indexOf(tag)>-1;
+  var n = isSvg ? document.createElementNS(NS, tag) : document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==='text'){ n.textContent = attrs[k]; }
+    else if(k==='html'){ n.innerHTML = attrs[k]; }
+    else { n.setAttribute(k, attrs[k]); }
+  }
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function money(n, dp){ dp = (dp===undefined)?2:dp;
+  return '$' + n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+function num(n, dp){ dp = (dp===undefined)?0:dp;
+  return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+
+var TIP = document.getElementById('tooltip');
+function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('show'); tipMove(evt); }
+function tipMove(evt){
+  if(!TIP) return;
+  var x = (evt.clientX!==undefined) ? evt.clientX : 0, y = (evt.clientY!==undefined) ? evt.clientY : 0;
+  if(evt.type==='focus' && evt.target.getBoundingClientRect){
+    var r = evt.target.getBoundingClientRect(); x = r.left + r.width/2; y = r.top;
+  }
+  var w = TIP.offsetWidth, h = TIP.offsetHeight;
+  var left = Math.min(Math.max(8, x + 14), window.innerWidth - w - 8);
+  var top  = Math.max(8, y - h - 12);
+  TIP.style.left = left+'px'; TIP.style.top = top+'px';
+}
+function tipOff(){ if(TIP) TIP.classList.remove('show'); }
+function bindTip(node, htmlFn){
+  node.addEventListener('mouseenter', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('mousemove', tipMove);
+  node.addEventListener('mouseleave', tipOff);
+  node.addEventListener('focus', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('blur', tipOff);
+  if(!node.hasAttribute('tabindex')) node.setAttribute('tabindex','0');
+}
+/* segmented control: container with [data-seg] buttons */
+function segment(container, onChange){
+  var btns = container.querySelectorAll('button');
+  function set(v){
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed', btns[i].dataset.seg===v ? 'true':'false'); }
+    onChange(v);
+  }
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click', function(){ set(b.dataset.seg); }); })(btns[i]);
+  }
+  set(container.querySelector('button').dataset.seg);
+  return set;
+}
+
+
+/* ---------------- three-currency chain ---------------- */
+(function(){
+  var host=document.getElementById('dg-chain'); if(!host) return;
+  var W=900,H=250;
+  var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img',
+    'aria-label':'Pricing currency, then billing currency, then payment currency; each stage names the columns that carry it.'},host);
+  el('rect',{x:0,y:0,width:W,height:H,fill:'var(--chart-surface)',rx:10},svg);
+
+  var STAGES=[
+    {x:34,  t:'Priced',  c:'PricingCurrency', v:'v1.2', col:'var(--series-d)',
+     note:'may be virtual', cols:['PricingCurrencyEffectiveCost','PricingCurrencyListUnitPrice','PricingCurrencyContractedUnitPrice']},
+    {x:322, t:'Billed',  c:'BillingCurrency', v:'v0.5', col:'var(--series-a)',
+     note:'national only', cols:['BilledCost','EffectiveCost','ListCost','ContractedCost']},
+    {x:610, t:'Paid',    c:'PaymentCurrency', v:'v1.4', col:'var(--series-c)',
+     note:'national only', cols:['PaymentCurrencyBilledCost','PaymentCurrencyInvoiceDetailId']}
+  ];
+  STAGES.forEach(function(s,i){
+    var w=256;
+    el('rect',{x:s.x,y:40,width:w,height:150,rx:9,fill:'#fff',stroke:s.col,'stroke-width':1.8},svg);
+    var lbl=el('text',{x:s.x+16,y:34,'font-size':11,'font-weight':700,'letter-spacing':'.08em',
+      fill:s.col},svg);
+    lbl.textContent=s.t.toUpperCase()+' · '+s.v;
+    var t=el('text',{x:s.x+16,y:68,'font-size':13.5,'font-weight':700,
+      'font-family':'IBM Plex Mono, monospace',fill:'var(--ink-92)'},svg);
+    t.textContent=s.c;
+    var n=el('text',{x:s.x+16,y:86,'font-size':11,fill:'var(--ink-56)','font-style':'italic'},svg);
+    n.textContent=s.note;
+    s.cols.forEach(function(c,j){
+      var cc=el('text',{x:s.x+16,y:112+j*17,'font-size':10.5,
+        'font-family':'IBM Plex Mono, monospace',fill:'var(--ink-72)'},svg);
+      cc.textContent='· '+c;
+    });
+    if(i<2){
+      el('line',{x1:s.x+w+6,y1:115,x2:s.x+w+24,y2:115,stroke:'var(--ink-56)','stroke-width':1.6},svg);
+      el('polygon',{points:(s.x+w+24)+',110 '+(s.x+w+32)+',115 '+(s.x+w+24)+',120',fill:'var(--ink-56)'},svg);
+    }
+  });
+  var f=el('text',{x:450,y:222,'text-anchor':'middle','font-size':11.5,fill:'var(--ink-56)','font-style':'italic'},svg);
+  f.textContent='No exchange-rate column exists at any stage. The rate is derived by dividing the pair.';
+})();
+
+/* ---------------- divergent grain ---------------- */
+var GRAIN={
+  same:{
+    rows:[
+      {id:'inv-9001-1',d:'Compute, eu-central',  bc:2400.00, pc:2208.00, ptr:'inv-9001-1'},
+      {id:'inv-9001-2',d:'Object storage',       bc: 610.00, pc: 561.20, ptr:'inv-9001-2'},
+      {id:'inv-9001-3',d:'Inference API',        bc:1150.00, pc:1058.00, ptr:'inv-9001-3'}
+    ],
+    foot:'Both currencies stated per line. Every <code class="font-mono">PaymentCurrencyInvoiceDetailId</code> '+
+      'points at its own row — the spec requires that whenever <code class="font-mono">PaymentCurrencyBilledCost</code> '+
+      'is non-zero. A plain SUM of either currency column is correct here.'
+  },
+  diverge:{
+    rows:[
+      {id:'inv-9001-1',d:'Compute, eu-central',  bc:2400.00, pc:0,       ptr:'inv-9001-S'},
+      {id:'inv-9001-2',d:'Object storage',       bc: 610.00, pc:0,       ptr:'inv-9001-S'},
+      {id:'inv-9001-3',d:'Inference API',        bc:1150.00, pc:0,       ptr:'inv-9001-S'},
+      {id:'inv-9001-S',d:'Settlement total',     bc:   0.00, pc:3827.20, ptr:'inv-9001-S', settle:true}
+    ],
+    foot:'The issuer states payment currency once, as a settlement row. Its '+
+      '<code class="font-mono">BilledCost</code> is 0 and every line points at it. '+
+      '<span style="color:#c14a1c;font-weight:600;">Summing PaymentCurrencyBilledCost naively across all four rows still gives $3,827.20 here — '+
+      'but group by the pointer first, or the pattern breaks the moment an issuer repeats the total per line.</span>'
+  }
+};
+(function(){
+  var tbody=document.querySelector('#g-table tbody'), kpi=document.getElementById('g-kpi'), foot=document.getElementById('g-foot');
+  segment(document.getElementById('g-seg'), function(k){
+    var G=GRAIN[k];
+    tbody.innerHTML='';
+    var bcTot=0, pcTot=0;
+    G.rows.forEach(function(r){
+      bcTot+=r.bc; pcTot+=r.pc;
+      var tr=el('tr',{},tbody);
+      if(r.settle) tr.style.background='rgba(31,163,130,.08)';
+      el('td',{text:r.id},tr);
+      var d=el('td',{text:r.d},tr); d.style.whiteSpace='normal';
+      el('td',{text:'USD'},tr);
+      var b=el('td',{text:r.bc.toFixed(2)},tr);
+      if(r.bc===0) b.style.color='var(--ink-56)';
+      el('td',{text:'EUR'},tr);
+      var p=el('td',{text:r.pc.toFixed(2)},tr);
+      if(r.pc===0) p.style.color='var(--ink-56)'; else p.style.fontWeight='600';
+      var pt=el('td',{text:r.ptr},tr);
+      if(r.ptr!==r.id) pt.style.cssText='color:var(--focus-purple); font-weight:600;';
+    });
+    var rate = pcTot>0 ? bcTot/pcTot : 0;
+    kpi.innerHTML=
+      '<div class="kpi"><div class="kpi-label">Σ BilledCost</div><div class="kpi-val">$'+
+        bcTot.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+
+        '</div><div class="kpi-sub">billing currency</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Σ PaymentCurrencyBilledCost</div><div class="kpi-val">€'+
+        pcTot.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+
+        '</div><div class="kpi-sub">payment currency</div></div>'+
+      '<div class="kpi accent"><div class="kpi-label">Derived rate</div><div class="kpi-val">'+
+        rate.toFixed(4)+'</div><div class="kpi-sub">USD per EUR · not a column</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Rows</div><div class="kpi-val">'+G.rows.length+
+        '</div><div class="kpi-sub">'+(k==='diverge'?'3 lines + 1 settlement':'3 lines')+'</div></div>';
+    foot.innerHTML=G.foot;
+  });
+})();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Zero to FOCUS: A 30-Day Path</title>
+<meta name="description" content="A week-by-week, crawl-walk-run plan for adopting FOCUS for the first time. Small steps, one win per week.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --f2-dark:#2B3F50; --f2-navy:#1A2B3C; --f2-white:#FFFFFF;
+    --focus-purple:#BD3BFD; --focus-purple-dk:#9b2fd6; --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --ink:rgba(0,0,0,.92); --ink-2:rgba(0,0,0,.72); --ink-3:rgba(0,0,0,.56);
+    --line:rgba(0,0,0,.12); --line-soft:rgba(0,0,0,.08);
+    --bg:#fff; --bg-tint:rgba(0,0,0,.02); --panel:#f9fafa;
+    --shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+    --maxw:880px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; font-family:"IBM Plex Sans",sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; -webkit-font-smoothing:antialiased}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  .nav{position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; padding:14px 24px; background:rgba(26,43,60,.72); backdrop-filter:blur(10px); transition:background .25s ease}
+  .nav .brand{display:flex; align-items:center; gap:12px}
+  .nav .brand svg{height:26px; width:auto}
+  .nav .tag{color:#fff; font-size:.72rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; padding:4px 9px; border-radius:999px; background:rgba(189,59,253,.22); border:1px solid rgba(189,59,253,.5)}
+  .nav .cta{color:#fff; text-decoration:none; font-weight:600; font-size:.9rem; padding:8px 16px; border-radius:8px; background:var(--focus-purple); transition:background .2s ease}
+  .nav .cta:hover{background:var(--focus-purple-dk)}
+  .hero{background:linear-gradient(160deg,#1A2B3C 0%,#2B3F50 100%); color:#fff; padding:72px 0 60px; text-align:center}
+  .hero .kicker{color:var(--focus-purple); font-weight:600; letter-spacing:.08em; text-transform:uppercase; font-size:.8rem; margin:0 0 14px}
+  .hero h1{font-size:2.7rem; line-height:1.1; margin:0 0 18px; font-weight:700}
+  .hero p{font-size:1.18rem; color:rgba(255,255,255,.82); max-width:640px; margin:0 auto}
+  .hero .meta{margin-top:26px; font-size:.85rem; color:rgba(255,255,255,.5)}
+  section{padding:54px 0}
+  section.tint{background:var(--bg-tint)}
+  .lede{font-size:1.12rem; color:var(--ink-2); max-width:680px; margin:0 0 24px}
+  p{margin:0 0 16px}
+  a{color:var(--focus-purple-dk); text-decoration:none; font-weight:500; border-bottom:1px solid rgba(189,59,253,.35)}
+  a:hover{color:var(--focus-purple)}
+  .define{background:var(--focus-purple-tint); border-left:3px solid var(--focus-purple); border-radius:0 8px 8px 0; padding:14px 18px; margin:0 0 22px; font-size:.98rem}
+  .define b{color:var(--focus-purple-dk)}
+
+  .week{display:grid; grid-template-columns:128px 1fr; gap:24px; padding:30px 0; border-top:1px solid var(--line-soft)}
+  .week:first-of-type{border-top:none}
+  .week .label{position:relative}
+  .week .wk{font-family:"IBM Plex Mono",monospace; font-weight:600; color:var(--focus-purple-dk); font-size:.9rem}
+  .week .phase{display:inline-block; margin-top:8px; font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; padding:3px 9px; border-radius:999px}
+  .phase.crawl{background:#eef6f3; color:#1fa382}
+  .phase.walk{background:var(--focus-purple-tint); color:var(--focus-purple-dk)}
+  .phase.run{background:#fdeef6; color:#b3247e}
+  .week h3{margin:0 0 4px; font-size:1.3rem}
+  .week .goal{color:var(--ink-3); font-size:.92rem; margin:0 0 14px}
+  ul.check{list-style:none; padding:0; margin:0}
+  ul.check li{position:relative; padding:7px 0 7px 30px; font-size:.98rem; color:var(--ink-2); border-bottom:1px solid var(--line-soft)}
+  ul.check li:last-child{border-bottom:none}
+  ul.check li::before{content:""; position:absolute; left:0; top:12px; width:15px; height:15px; border:2px solid var(--focus-purple); border-radius:4px}
+  ul.check li a{font-weight:600}
+
+  .callout{border:1px solid var(--line); border-radius:12px; padding:22px 26px; background:#fff; box-shadow:var(--shadow); font-size:1.05rem}
+  .callout b{color:var(--focus-purple-dk)}
+
+  .reveal{opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease}
+  .reveal.in{opacity:1; transform:none}
+  footer{background:var(--f2-dark); color:rgba(255,255,255,.86); padding:48px 24px 40px; text-align:center; font-size:.92rem}
+  footer .wrap{max-width:760px}
+  footer a{color:#fff; border-bottom-color:rgba(255,255,255,.4)}
+  footer .fine{font-size:.78rem; color:rgba(255,255,255,.5); margin-top:14px}
+  @media (max-width:1023px){ .hero h1{font-size:2.3rem} }
+  @media (max-width:767px){ html{font-size:12px} .nav .cta{display:none} .week{grid-template-columns:1fr; gap:10px} }
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/value-chain.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+<div class="wrap">
+<p class="doc-eyebrow">Crawl &middot; walk &middot; run</p>
+<h1 class="doc-title">From zero to FOCUS in 30 days</h1>
+<p class="doc-lede">You don&rsquo;t adopt FOCUS in an afternoon, and you don&rsquo;t need to. Here&rsquo;s a calm, four-week plan with one clear win each week. A couple of hours a week is plenty.</p>
+<figure class="focus-vc" data-focus-value-chain data-variant="compact" style="margin:22px 0 0">
+  <figcaption class="vc-caption">Week&nbsp;1 gets you a FOCUS export (step&nbsp;2); weeks 3&ndash;4 turn it into a repeatable report (step&nbsp;5) and add a second provider. <a href="https://beau-finopsorg.github.io/focus-tools/reference-architectures/focus-reference-architectures.html">Reference architectures &rarr;</a></figcaption>
+</figure>
+</div>
+
+
+<section>
+  <div class="wrap reveal">
+    <div class="define">
+      <b>How to use this:</b> treat each week as a checklist, not a deadline. If a step takes longer, slow down — the order matters more than the calendar.
+      By day 30 you&rsquo;ll have FOCUS data flowing, a query you trust, and a repeatable report.
+    </div>
+  </div>
+</section>
+
+<section class="tint">
+  <div class="wrap">
+
+    <div class="week reveal">
+      <div class="label">
+        <div class="wk">WEEK 1</div>
+        <span class="phase crawl">Crawl</span>
+      </div>
+      <div>
+        <h3>Understand it &amp; get your data</h3>
+        <p class="goal">Goal: know what FOCUS is and have one real file in hand.</p>
+        <ul class="check">
+          <li>Read <a href="focus-in-5-minutes.html">FOCUS in 5 Minutes</a> and skim the <a href="focus-glossary.html">glossary</a>.</li>
+          <li>Pick <em>one</em> provider you already use to start with — don&rsquo;t boil the ocean.</li>
+          <li>Export that provider&rsquo;s billing data in the FOCUS format (see <a href="https://focus.finops.org/get-started/" target="_blank" rel="noopener">Get Started</a>).</li>
+          <li>Open the file and find five columns you recognize.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="week reveal">
+      <div class="label">
+        <div class="wk">WEEK 2</div>
+        <span class="phase crawl">Crawl</span>
+      </div>
+      <div>
+        <h3>Read a row with confidence</h3>
+        <p class="goal">Goal: understand what the data is actually telling you.</p>
+        <ul class="check">
+          <li>Work through <a href="focus-anatomy-of-a-dataset.html">Anatomy of a FOCUS Dataset</a>.</li>
+          <li>In your own file, locate <span class="mono">ServiceName</span>, <span class="mono">BilledCost</span>, <span class="mono">EffectiveCost</span>, and the charge period columns.</li>
+          <li>Run <a href="focus-first-query.html">your first query</a> in the Sandbox to see the pattern.</li>
+          <li>Write one sentence describing your single biggest cost. You now understand your data.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="week reveal">
+      <div class="label">
+        <div class="wk">WEEK 3</div>
+        <span class="phase walk">Walk</span>
+      </div>
+      <div>
+        <h3>Answer a real question</h3>
+        <p class="goal">Goal: turn the data into something a colleague would care about.</p>
+        <ul class="check">
+          <li>Load your file into whatever you already use — a spreadsheet, a database, or a BI tool.</li>
+          <li>Pick one question from <a href="focus-5-questions.html">5 Questions FOCUS Answers</a> that matters to your team.</li>
+          <li>Adapt the matching <a href="https://focus.finops.org/use-cases/" target="_blank" rel="noopener">use case query</a> to your data and run it.</li>
+          <li>Share the answer with one stakeholder and note their follow-up question.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="week reveal">
+      <div class="label">
+        <div class="wk">WEEK 4</div>
+        <span class="phase run">Run</span>
+      </div>
+      <div>
+        <h3>Make it repeatable &amp; widen</h3>
+        <p class="goal">Goal: a report you can re-run, and a second source on the way.</p>
+        <ul class="check">
+          <li>Turn week 3&rsquo;s query into a saved, scheduled, or templated report.</li>
+          <li>Add a <em>second</em> provider&rsquo;s FOCUS data and confirm the same query works across both.</li>
+          <li>Document your steps so a teammate could repeat them.</li>
+          <li>Decide your next capability to tackle — forecasting, anomalies, chargeback — and find its use case.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section>
+  <div class="wrap reveal">
+    <h2 style="font-size:1.5rem; margin:0 0 12px">After day 30</h2>
+    <div class="callout">
+      You&rsquo;ve gone from &ldquo;what is FOCUS?&rdquo; to a working, multi-provider report — the <b>crawl-walk-run</b> arc in miniature.
+      From here, every new provider that supports FOCUS slots into the same reports you already built, and every new question is just another query.
+    </div>
+    <p style="margin-top:22px">Keep a reference handy: the <a href="focus-glossary.html">glossary</a>, the <a href="https://focus.finops.org/focus-columns/" target="_blank" rel="noopener">Column Library</a>, and the <a href="https://focus.finops.org/use-cases/" target="_blank" rel="noopener">Use Cases &amp; Queries</a> library.</p>
+  </div>
+</section>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+<footer>
+  <div class="wrap">
+    <p>An adoption plan for <strong>FOCUS</strong>, the FinOps Open Cost and Usage Specification.</p>
+    <p style="margin-top:14px">Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. </p>
+    <p class="fine">This plan is a suggested starting point, not a requirement; adapt the pace to your environment.</p>
+  </div>
+</footer>
+
+<script>
+  const obs=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});},{threshold:0.14,rootMargin:"0px 0px -8% 0px"});
+  document.querySelectorAll('.reveal:not(.in)').forEach(el=>obs.observe(el));
+</script>
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/value-chain.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>

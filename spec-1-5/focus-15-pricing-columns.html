@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The pricing columns problem — FOCUS 1.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --focus-purple:#bd3bfd;
+    --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --focus-green-ring:#009e76;
+    --focus-dark:#2B3F50;
+    --ink-92: rgba(0,0,0,.92);
+    --ink-72: rgba(0,0,0,.72);
+    --ink-56: rgba(0,0,0,.56);
+    --line-08: rgba(0,0,0,.08);
+    --line-12: rgba(0,0,0,.12);
+    --line-24: rgba(0,0,0,.24);
+    --bg-tint: rgba(0,0,0,.02);
+    --bg-panel:#f9fafa;
+    --bg-table-head:#f5f5f5;
+    --border-table:#e0e0e0;
+    --row-even:#f9f9f9;
+    --series-a:#2a78d6;
+    --series-b:#eb6834;
+    --series-c:#1baf7a;
+    --series-d:#8a5cd6;
+    --series-muted:#a9a79f;
+    --chart-surface:#fcfcfb;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:16px;}
+  body{
+    margin:0;
+    font-family:"IBM Plex Sans", sans-serif;
+    color:var(--ink-92);
+    background:#fff;
+    line-height:1.6;
+  }
+  .font-mono{font-family:"IBM Plex Mono", monospace;}
+  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
+  code{font-size:.9em;}
+
+  .site-content a{color:var(--focus-purple);}
+  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
+  h2{font-size:1.6rem; letter-spacing:-.01em;}
+  h3{font-size:1.1rem; margin-bottom:.4em;}
+  p{margin:0 0 1em;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+  section{padding:56px 0;}
+  section + section{border-top:1px solid var(--line-08);}
+  section[id]{scroll-margin-top:70px;}
+  h2,h3{scroll-margin-top:70px;}
+  .eyebrow{
+    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--focus-purple); margin-bottom:.6em;
+  }
+
+  /* ---------- doc header ---------- */
+  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
+  .doc-lede strong{color:var(--ink-92); font-weight:600;}
+  .doc-lede code{background:var(--focus-purple-tint); color:var(--focus-purple);
+    padding:1px 5px; border-radius:4px; font-size:.9em;}
+  .status-strip{
+    display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;
+  }
+  .status-chip{
+    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
+    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
+  }
+  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
+  .status-chip.draft{border-color:var(--focus-purple); color:#9b2fd6; background:var(--focus-purple-tint);}
+  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
+
+  /* ---------- generic components ---------- */
+  .callout{
+    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
+    padding:20px 24px; margin:20px 0;
+  }
+  .callout.rules{border-left:3px solid var(--focus-purple);}
+  .callout.warn{border-left:3px solid #eb6834;}
+  .callout.good{border-left:3px solid var(--focus-green);}
+  .callout ul{margin:0; padding-left:1.1em;}
+  .callout li{margin-bottom:.5em;}
+  .callout li:last-child{margin-bottom:0;}
+  .callout p:last-child{margin-bottom:0;}
+
+  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
+  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
+  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
+  thead th{background:var(--bg-table-head); font-weight:600;}
+  tbody tr:nth-child(even){background:var(--row-even);}
+  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
+
+  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
+  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
+  table.data-table th, table.data-table td{
+    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
+    border:1px solid var(--border-table); border-top:none; border-left:none;
+  }
+  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
+  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
+  table.data-table tr:last-child td{border-bottom:none;}
+  table.data-table tbody tr:nth-child(even){background:var(--row-even);}
+  .nullval{color:var(--ink-56); font-style:italic;}
+
+  .col-card{
+    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  }
+  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
+  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
+  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
+    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
+  }
+  .tag.grey{background:rgba(0,0,0,.05); color:var(--ink-56);}
+  .tag.green{background:rgba(31,163,130,.12); color:#14795f;}
+
+  pre.jsonblock{
+    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
+    white-space:pre;
+  }
+  .jsonblock .k{color:#8a3d99;}
+  .jsonblock .v-num{color:#0d6b3c;}
+  .jsonblock .v-str{color:#1c5cab;}
+  .jsonblock .cmt{color:var(--ink-56); font-style:italic;}
+  .jsonblock .hl{background:var(--focus-purple-tint); border-radius:3px; padding:1px 2px;}
+
+  /* ---------- diagrams ---------- */
+  .diagram{margin:28px 0;}
+  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
+  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
+
+  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
+  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
+  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
+  .legend-item .stat{color:var(--ink-56);}
+  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
+
+  .tooltip{
+    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
+    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:250px;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip .t-em{color:#ffd7a8;}
+
+  /* ---------- interactive toy chrome ---------- */
+  .toy{
+    border:1px solid var(--line-12); border-radius:10px; background:var(--chart-surface);
+    padding:0; margin:28px 0; overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  }
+  .toy-head{
+    padding:12px 18px; border-bottom:1px solid var(--line-08); background:#fff;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .toy-title{font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56);}
+  .toy-body{padding:20px 18px;}
+  .toy-foot{
+    padding:12px 18px; border-top:1px solid var(--line-08); background:#fff;
+    font-size:.84rem; color:var(--ink-72);
+  }
+
+  .seg{display:inline-flex; border:1px solid var(--line-12); border-radius:8px; overflow:hidden; background:#fff; flex-wrap:wrap;}
+  .seg button{
+    font-family:inherit; font-size:.85rem; font-weight:500; padding:7px 14px; border:none;
+    background:#fff; color:var(--ink-72); cursor:pointer; border-right:1px solid var(--line-08);
+    transition:background .12s ease, color .12s ease;
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button:hover{background:var(--bg-tint);}
+  .seg button[aria-pressed="true"]{background:var(--focus-purple-tint); color:var(--focus-purple); font-weight:600;}
+  .seg button:focus-visible{outline:2px solid var(--focus-green-ring); outline-offset:-2px;}
+
+  .switch-list{display:grid; gap:2px;}
+  .switch{
+    display:flex; align-items:flex-start; gap:12px; padding:10px 12px; border-radius:8px;
+    cursor:pointer; border:1px solid transparent; transition:background .12s ease;
+  }
+  .switch:hover{background:var(--bg-tint);}
+  .switch input{position:absolute; opacity:0; width:0; height:0;}
+  .switch .track{
+    flex:none; width:38px; height:21px; border-radius:999px; background:rgba(0,0,0,.16);
+    position:relative; transition:background .15s ease; margin-top:2px;
+  }
+  .switch .track::after{
+    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s ease;
+  }
+  .switch input:checked + .track{background:var(--focus-purple);}
+  .switch input:checked + .track::after{transform:translateX(17px);}
+  .switch input:focus-visible + .track{outline:2px solid var(--focus-green-ring); outline-offset:2px;}
+  .switch .sw-label{font-size:.9rem; line-height:1.4;}
+  .switch .sw-label .sw-id{font-family:"IBM Plex Mono", monospace; font-size:.84rem; font-weight:500;}
+  .switch .sw-label .sw-desc{display:block; color:var(--ink-56); font-size:.82rem; margin-top:1px;}
+
+  .slider-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
+  .slider-row label{font-size:.88rem; font-weight:500; min-width:190px;}
+  .slider-row input[type=range]{
+    flex:1; min-width:160px; accent-color:var(--focus-purple); height:4px;
+  }
+  .slider-row .val{
+    font-family:"IBM Plex Mono", monospace; font-size:.88rem; font-weight:600;
+    min-width:72px; text-align:right; color:var(--focus-purple);
+  }
+
+  .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;}
+  .kpi{
+    flex:1 1 150px; border:1px solid var(--line-12); border-radius:8px; padding:12px 14px; background:#fff;
+  }
+  .kpi .kpi-label{font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-56); margin-bottom:4px;}
+  .kpi .kpi-val{font-family:"IBM Plex Mono", monospace; font-size:1.28rem; font-weight:600; line-height:1.2;}
+  .kpi .kpi-sub{font-size:.78rem; color:var(--ink-56); margin-top:3px;}
+  .kpi.accent .kpi-val{color:var(--focus-purple);}
+  .kpi.good .kpi-val{color:#14795f;}
+  .kpi.bad .kpi-val{color:#c14a1c;}
+
+  .pill-list{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0;}
+  .pill{
+    font-size:.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line-12);
+    background:#fff; color:var(--ink-72); font-family:"IBM Plex Mono", monospace;
+  }
+  .pill.on{background:var(--focus-purple-tint); border-color:var(--focus-purple); color:var(--focus-purple); font-weight:600;}
+  .pill.off{opacity:.4; text-decoration:line-through;}
+  .pill.new{background:rgba(31,163,130,.1); border-color:var(--focus-green); color:#14795f; font-weight:600;}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0;}
+  .panel{
+    border:1px solid var(--line-12); border-radius:8px; background:#fff; padding:16px 18px;
+  }
+  .panel h4{margin:0 0 .5em; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); font-weight:600;}
+  .panel.bad{border-top:3px solid #eb6834;}
+  .panel.good{border-top:3px solid var(--focus-green);}
+
+  .steps{counter-reset:step; margin:20px 0; padding:0; list-style:none;}
+  .steps li{
+    counter-increment:step; position:relative; padding-left:40px; margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step); position:absolute; left:0; top:1px;
+    width:26px; height:26px; border-radius:50%; background:var(--focus-purple-tint);
+    color:var(--focus-purple); font-weight:700; font-size:.82rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+
+  footer.doc-footer{padding:30px 0 0; font-size:.84rem; color:var(--ink-56); border-top:1px solid var(--line-08);}
+  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
+  footer.doc-footer .attn{color:var(--ink-72);}
+  footer.doc-footer .draft-note{
+    border-left:3px solid var(--focus-purple); padding:2px 0 2px 14px; margin-bottom:16px; color:var(--ink-72);
+  }
+
+  @media (max-width: 1023px){
+    .two-col{grid-template-columns:1fr;}
+  }
+  @media (max-width: 767px){
+    html{font-size:12px;}
+    table{font-size:1rem;}
+    .slider-row label{min-width:100%;}
+    /* prose tables scroll rather than pushing the page wide */
+    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
+    .seg{max-width:100%;}
+    .seg button{padding:7px 10px;}
+  }
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+
+<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.5 <span class="sep">/</span> Pricing columns</p>
+<h1 class="doc-title">When “savings” is a reporting choice</h1>
+<p class="doc-lede">FOCUS specifies the type, nullability and arithmetic of its pricing columns precisely, and leaves the one question that matters open: <strong>which price?</strong> FR 2492 starts closing that, and defers the hardest part.</p>
+<div class="status-strip"><span class="status-chip live">Phase 1 ratified · FOCUS 1.5</span><span class="status-chip ">FR 2492</span><span class="status-chip draft">General tier selection: see note</span></div>
+<hr class="doc-rule">
+<aside class="ratified-note" role="note"><p><strong>What ratified in FOCUS 1.5 (December 3, 2026).</strong> This page was first written against the working draft in August and September 2026. The body below keeps that account, including FR and PR numbers, as history. Where it differs from this note, this note and the <a href="https://focus.finops.org/docs/specification/v1-5/">ratified specification</a> are right.</p><ul><li>FR 2492 Phase 1 ratified. <code>ListUnitPrice</code> and <code>ListCost</code> are now defined as "service-provider-suggested" (not necessarily public) and exclude negotiated pricing terms and discount-bearing commitment programs. Requirements are now split by <code>ChargeCategory</code>: Tax is null for unit prices; Usage and Purchase (non-Correction) must not be null; for Credit, <code>ListCost</code> equals <code>BilledCost</code>.</li><li>The statement below that the 1.4 text is still current is out of date: the ratified 1.5 text differs.</li><li><code>ListUnitPrice</code> guidance now covers a <em>negotiated</em> tier configuration: list price is the provider-suggested price for the same quantity under the provider-suggested tiers. <code>ListCost</code> remains Mandatory and non-null, so FR 1523 did not land in 1.5.</li><li><code>IncludesListUnitPrices</code> and <code>IncludesNegotiatedPricing</code> are not ratified conditions; these columns use Includes Unit Pricing.</li><li><span class="uncertain">Not verified:</span> whether general tier selection (FR 1625) is fully addressed. The ratified text covers negotiated tiers, not tier choice for list prices in general.</li></ul></aside>
+
+
+
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The problem</div>
+    <h2>A conformant dataset can still lie about your savings</h2>
+
+    <p>Here is an uncomfortable property of FOCUS v1.4. Take a service with volume-tiered pricing &mdash;
+    cheaper per unit the more you buy, which describes most storage, most egress and most token pricing. The
+    spec requires <code class="font-mono">ListUnitPrice</code> to be <em>"the suggested service-provider-published
+    unit price for a single Pricing Unit of the associated SKU, exclusive of any discounts."</em></p>
+
+    <p>Which tier's price is that? The spec does not say. There is <strong>no normative guidance on tier
+    selection anywhere in v1.4.</strong></p>
+
+    <p>So a provider publishing the first-tier price and a provider publishing the volume-weighted average
+    are both conformant, and their datasets are not comparable. Worse: since your reported "savings" is
+    <code class="font-mono">ListCost − EffectiveCost</code>, whichever tier the provider picks directly
+    determines how good your discount looks.</p>
+
+    <p>Move the tier selection and watch a number that is supposed to be objective move with it.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">Same usage, same bill, same spec &mdash; four defensible list prices</span>
+      </div>
+      <div class="toy-body">
+        <div class="slider-row">
+          <label for="p-qty">Monthly volume (TB egress)</label>
+          <input type="range" id="p-qty" min="10" max="800" step="10" value="420">
+          <span class="val" id="p-qty-v"></span>
+        </div>
+        <div class="slider-row" style="align-items:flex-start;">
+          <label style="padding-top:6px;">Provider's ListUnitPrice choice</label>
+          <div class="seg" id="p-choice">
+            <button data-seg="first">First tier ($0.090)</button>
+            <button data-seg="marginal">Your marginal tier</button>
+            <button data-seg="blended">Blended average</button>
+            <button data-seg="lowest">Lowest tier ($0.035)</button>
+          </div>
+        </div>
+
+        <div class="kpi-row" id="p-kpi" style="margin-top:18px;"></div>
+        <div class="diagram" id="p-bar" style="margin:20px 0 0;"></div>
+        <div class="legend-row" id="p-legend"></div>
+      </div>
+      <div class="toy-foot" id="p-foot"></div>
+    </div>
+
+    <div class="callout warn">
+      <p><strong>Every one of those four is conformant today.</strong> The bill does not change. The
+      <code class="font-mono">EffectiveCost</code> does not change. Only
+      <code class="font-mono">ListUnitPrice</code> changes, and with it
+      <code class="font-mono">ListCost</code>, and with that every savings percentage in every report you
+      built on top. A provider with an incentive to look generous has a spec-compliant way to do it.</p>
+    </div>
+  </div>
+</section>
+
+<section id="text">
+  <div class="wrap">
+    <div class="eyebrow">The current text</div>
+    <h2>What v1.4 actually requires</h2>
+
+    <p>Worth reading in full, because the gaps are easier to see once you have seen how much the spec
+    <em>does</em> pin down. This is the complete normative requirement set for
+    <code class="font-mono">ListCost</code> &mdash; Mandatory, MUST NOT be null, Decimal:</p>
+
+    <div class="callout rules">
+      <ul style="font-size:.94rem;">
+        <li>ListCost MUST be of type Decimal.</li>
+        <li>ListCost MUST conform to NumericFormat requirements.</li>
+        <li>ListCost MUST NOT be null.</li>
+        <li>ListCost MUST be denominated in the BillingCurrency.</li>
+        <li>When ListUnitPrice is null, ListCost MUST adhere to the following requirements:
+          <ul style="margin-top:.4em;">
+            <li>ListCost of a <em>charge</em> calculated based on other <em>charges</em> (e.g., when the
+            ChargeCategory is "Tax") MUST be calculated based on the ListCost of those related
+            <em>charges</em>.</li>
+            <li>ListCost of a <em>charge</em> unrelated to other <em>charges</em> (e.g., when the
+            ChargeCategory is "Credit") MUST be equal to the BilledCost.</li>
+          </ul>
+        </li>
+        <li>ListCost MUST equal the product of ListUnitPrice and PricingQuantity when ListUnitPrice is not
+        null and PricingQuantity is not null.</li>
+      </ul>
+    </div>
+
+    <p>And <code class="font-mono">ListUnitPrice</code> &mdash; Conditional, nullable, Decimal:</p>
+
+    <div class="callout rules">
+      <ul style="font-size:.94rem;">
+        <li>ListUnitPrice MUST be null when SkuPriceId is null.</li>
+        <li>ListUnitPrice MUST be null when ChargeCategory is "Tax".</li>
+        <li>ListUnitPrice MUST NOT be null when SkuPriceId is not null.</li>
+        <li>ListUnitPrice MUST NOT be null when ChargeCategory is "Usage" or "Purchase" and ChargeClass is
+        not "Correction".</li>
+        <li>ListUnitPrice MAY be null in all other cases.</li>
+        <li>When not null: MUST be a non-negative decimal value; MUST be denominated in the
+        BillingCurrency.</li>
+      </ul>
+    </div>
+
+    <p>Notice the shape of it. Type, nullability, currency and the arithmetic relationship between the two
+    columns are all specified with real precision. What is <em>not</em> specified is the semantics: which
+    price, out of several defensible candidates, the number should be.</p>
+  </div>
+</section>
+
+<section id="gaps">
+  <div class="wrap">
+    <div class="eyebrow">The gaps</div>
+    <h2>Four ambiguities FR 2492 names</h2>
+
+    <div class="col-card">
+      <span class="id">1 · Tiered pricing has no rule</span>
+      <p class="desc" style="margin-top:.5em;">No guidance on which tier a list price should reflect for
+      volume- or time-based pricing. Demonstrated above. A provider can publish the highest-tier price, stay
+      compliant, and inflate apparent savings.</p>
+    </div>
+
+    <div class="col-card">
+      <span class="id">2 · Discount scope in ContractedUnitPrice is undefined</span>
+      <p class="desc" style="margin-top:.5em;">Negotiated discounts are in scope; commitment discounts are
+      out. But the spec gives no test to distinguish them, and the definition's trailing phrase
+      <em>"or any other discounts"</em> makes the boundary worse rather than better. Two providers can
+      classify the same contractual arrangement differently and both be right.</p>
+    </div>
+
+    <div class="col-card">
+      <span class="id">3 · Incomplete semantics when the unit price is null</span>
+      <p class="desc" style="margin-top:.5em;"><code class="font-mono">ListCost</code> and
+      <code class="font-mono">ContractedCost</code> are defined as unit price &times; quantity. When the unit
+      price is null, only two cases are carved out &mdash; tax and credit. Every other null-unit-price row is
+      semantically undefined, and there are more of them than you would expect.</p>
+    </div>
+
+    <div class="col-card">
+      <span class="id">4 · Operating-model gaps</span>
+      <p class="desc" style="margin-top:.5em;">When <code class="font-mono">IncludesListUnitPrices</code> or
+      <code class="font-mono">IncludesNegotiatedPricing</code> is false &mdash; an internal data center with
+      no rate card, say &mdash; the cost columns remain <strong>Mandatory</strong> with no guidance on what to
+      populate. A provider with no list price still has to put something in
+      <code class="font-mono">ListCost</code>, and the spec is silent on what.</p>
+    </div>
+
+    <p>That last one is a direct interaction with the Conditions work in the same release: the conditions
+    exist to say "this provider has no list prices", but the Mandatory column downstream of that condition
+    still demands a number.</p>
+  </div>
+</section>
+
+<section id="fix">
+  <div class="wrap">
+    <div class="eyebrow">The proposed fix</div>
+    <h2>Phased, and the interesting half is deferred</h2>
+
+    <div class="two-col">
+      <div class="panel good">
+        <h4>Phase 1 &mdash; targeted at v1.5</h4>
+        <ul style="margin:0; padding-left:1.1em; font-size:.94rem;">
+          <li>Definitional clarity across all four columns</li>
+          <li>Explicit normative defaults, so a null has a specified meaning</li>
+          <li>Per-<code class="font-mono">ChargeCategory</code> requirements, mirroring the structure
+          <code class="font-mono">EffectiveCost</code> already has</li>
+          <li>Aggregation guidance reframed in covering-charge and covered-charge terms</li>
+        </ul>
+      </div>
+      <div class="panel bad">
+        <h4>Phase 2 &mdash; deferred</h4>
+        <ul style="margin:0; padding-left:1.1em; font-size:.94rem;">
+          <li>Normative <strong>tier-selection</strong> requirements &mdash; the ambiguity demonstrated at
+          the top of this page</li>
+          <li>Blocked on defining a glossary term first</li>
+          <li>No target version</li>
+        </ul>
+      </div>
+    </div>
+
+    <p>Be clear about what that means: <strong>the tier problem is not being fixed in 1.5.</strong> Phase 1
+    makes the columns' semantics tighter and more consistently structured, which is real and useful work. The
+    specific hole that lets a provider choose a flattering list price stays open, because closing it requires
+    agreeing on vocabulary the specification does not yet have.</p>
+
+    <p>Two related proposals are in champion scope and currently expected to carry to FOCUS 1.6:</p>
+
+    <table>
+      <caption>Adjacent pricing work, deferred to 1.6</caption>
+      <thead><tr><th style="width:16%">Item</th><th>What it would do</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">FR 1625</td><td>Tier handling guidance in <code class="font-mono">ListUnitPrice</code>, explicitly to remove savings inflation. The direct fix for the problem at the top of this page.</td></tr>
+        <tr><td class="mono">FR 1523</td><td>Allow <code class="font-mono">ListCost</code> to be null for negotiated-only pricing, eliminating misleading zeros where no public rate exists at all.</td></tr>
+        <tr><td class="mono">FR 1832</td><td>Defaulting rules for list cost and unit price uniformity.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="practice">
+  <div class="wrap">
+    <div class="eyebrow">In practice</div>
+    <h2>What to do while this is unresolved</h2>
+
+    <ol class="steps">
+      <li><strong>Stop reporting a single savings percentage across providers.</strong> If two providers
+      choose different tier conventions, a blended savings rate across both is not measuring anything. Report
+      it per provider, and know which convention each one uses.</li>
+      <li><strong>Ask your providers directly which tier they publish.</strong> It is a one-line question
+      with a factual answer, they are not hiding it, and nothing in FOCUS obliges them to volunteer it. Write
+      the answer down next to the feed.</li>
+      <li><strong>Sanity-check <code class="font-mono">ListUnitPrice</code> against your own arithmetic.</strong>
+      If <code class="font-mono">ListCost ÷ PricingQuantity</code> for a high-volume SKU is far above the
+      rate you would compute from the published rate card at your actual volume, you are looking at a
+      top-tier list price, and your savings number is inflated.</li>
+      <li><strong>Treat savings as a trend, not a level.</strong> Within one provider whose convention is
+      stable, the change in savings percentage over time is meaningful even when the absolute level is
+      convention-dependent. That is the number worth putting on a slide.</li>
+    </ol>
+
+    <div class="callout">
+      <p><strong>The broader point.</strong> This is what a specification looks like when it is honest about
+      its own gaps. FOCUS v1.4's pricing columns are precisely specified on everything mechanical and
+      under-specified on the one thing that requires agreement between competitors. That is not an oversight;
+      it is the hard part, and the working group has explicitly sequenced it after the vocabulary work rather
+      than shipping a rule nobody would follow.</p>
+    </div>
+  </div>
+</section>
+
+
+<footer class="doc-footer">
+  <div class="wrap">
+
+    <p class="draft-note"><strong>Status as of 28 August 2026.</strong> FR 2492 is <em>core scope, under
+    review</em> for FOCUS 1.5, carried by PR #2513. <code class="font-mono">listcost.md</code> and
+    <code class="font-mono">listunitprice.md</code> show <strong>no substantive change</strong> in the working
+    draft &mdash; verified by diff against the v1.4 tag &mdash; so everything quoted above is still current
+    normative text. The phased plan and the four named ambiguities come from the issue body. Phase 2, which
+    contains the tier-selection fix, is deferred with no target version. FOCUS 1.5 ratifies 3 December 2026.
+    Rate cards and volumes in the widget are illustrative.</p>
+    <p>Sources: <a href="https://focus.finops.org/focus-1-5-release-scope/" target="_blank" rel="noopener">FOCUS 1.5 release scope</a> &middot;
+    <a href="https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2492" target="_blank" rel="noopener">FR 2492</a> &middot;
+    <a href="https://focus.finops.org/focus-specification/v1-4/" target="_blank" rel="noopener">FOCUS Specification v1.4</a>, &sect;3.1.33, &sect;3.1.34, &sect;3.1.40, &sect;3.1.41.
+    Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under CC BY 4.0.</p>
+
+  </div>
+</footer>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+
+/* ---- tiny helpers shared by every FOCUS explainer ---- */
+var NS='http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){
+  var isSvg = ['svg','g','rect','text','line','path','circle','polygon','polyline','tspan','defs','marker','ellipse'].indexOf(tag)>-1;
+  var n = isSvg ? document.createElementNS(NS, tag) : document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==='text'){ n.textContent = attrs[k]; }
+    else if(k==='html'){ n.innerHTML = attrs[k]; }
+    else { n.setAttribute(k, attrs[k]); }
+  }
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function money(n, dp){ dp = (dp===undefined)?2:dp;
+  return '$' + n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+function num(n, dp){ dp = (dp===undefined)?0:dp;
+  return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+
+var TIP = document.getElementById('tooltip');
+function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('show'); tipMove(evt); }
+function tipMove(evt){
+  if(!TIP) return;
+  var x = (evt.clientX!==undefined) ? evt.clientX : 0, y = (evt.clientY!==undefined) ? evt.clientY : 0;
+  if(evt.type==='focus' && evt.target.getBoundingClientRect){
+    var r = evt.target.getBoundingClientRect(); x = r.left + r.width/2; y = r.top;
+  }
+  var w = TIP.offsetWidth, h = TIP.offsetHeight;
+  var left = Math.min(Math.max(8, x + 14), window.innerWidth - w - 8);
+  var top  = Math.max(8, y - h - 12);
+  TIP.style.left = left+'px'; TIP.style.top = top+'px';
+}
+function tipOff(){ if(TIP) TIP.classList.remove('show'); }
+function bindTip(node, htmlFn){
+  node.addEventListener('mouseenter', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('mousemove', tipMove);
+  node.addEventListener('mouseleave', tipOff);
+  node.addEventListener('focus', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('blur', tipOff);
+  if(!node.hasAttribute('tabindex')) node.setAttribute('tabindex','0');
+}
+/* segmented control: container with [data-seg] buttons */
+function segment(container, onChange){
+  var btns = container.querySelectorAll('button');
+  function set(v){
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed', btns[i].dataset.seg===v ? 'true':'false'); }
+    onChange(v);
+  }
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click', function(){ set(b.dataset.seg); }); })(btns[i]);
+  }
+  set(container.querySelector('button').dataset.seg);
+  return set;
+}
+
+
+/* volume-tiered egress, illustrative rate card. tier bounds in GB, rate per GB. */
+var TIERS=[
+  {min:0,      max:50000,  rate:0.090},
+  {min:50000,  max:150000, rate:0.070},
+  {min:150000, max:500000, rate:0.050},
+  {min:500000, max:null,   rate:0.035}
+];
+function tierFor(q){
+  for(var i=0;i<TIERS.length;i++){
+    var t=TIERS[i];
+    if(q>=t.min && (t.max===null || q<t.max)) return t;
+  }
+  return TIERS[TIERS.length-1];
+}
+function blendedCost(q){
+  var c=0;
+  for(var i=0;i<TIERS.length;i++){
+    var t=TIERS[i];
+    if(q<=t.min) break;
+    var top = (t.max===null)? q : Math.min(q, t.max);
+    c += (top - t.min) * t.rate;
+  }
+  return c;
+}
+(function(){
+  var st={qty:420, choice:'first'};
+  var kpi=document.getElementById('p-kpi'), foot=document.getElementById('p-foot');
+  var bar=document.getElementById('p-bar'), legend=document.getElementById('p-legend');
+  var qEl=document.getElementById('p-qty'), qV=document.getElementById('p-qty-v');
+
+  /* actual cost paid: true tiered arithmetic, minus a fixed 18% negotiated discount */
+  var DISCOUNT=0.18;
+
+  function render(){
+    var q=st.qty*1000; /* slider is TB; the rate card and PricingQuantity are GB */
+    var effective = blendedCost(q) * (1-DISCOUNT);
+    var lup;
+    if(st.choice==='first')         lup = TIERS[0].rate;
+    else if(st.choice==='marginal') lup = tierFor(q).rate;
+    else if(st.choice==='blended')  lup = blendedCost(q)/q;
+    else                            lup = TIERS[TIERS.length-1].rate;
+    var listCost = lup * q;
+    var savings  = listCost - effective;
+    var pct      = listCost>0 ? (savings/listCost*100) : 0;
+
+    kpi.innerHTML=
+      '<div class="kpi"><div class="kpi-label">ListUnitPrice</div><div class="kpi-val">$'+lup.toFixed(4)+
+        '</div><div class="kpi-sub">per GB, as published</div></div>'+
+      '<div class="kpi"><div class="kpi-label">ListCost</div><div class="kpi-val">'+money(listCost,0)+
+        '</div><div class="kpi-sub">ListUnitPrice × PricingQuantity</div></div>'+
+      '<div class="kpi"><div class="kpi-label">EffectiveCost</div><div class="kpi-val">'+money(effective,0)+
+        '</div><div class="kpi-sub">unchanged by any choice</div></div>'+
+      '<div class="kpi '+(pct<0?'bad':'accent')+'"><div class="kpi-label">Reported savings</div><div class="kpi-val">'+
+        pct.toFixed(1)+'%</div><div class="kpi-sub">true discount is <strong>18.0%</strong></div></div>';
+
+    /* bar */
+    bar.innerHTML='';
+    var W=900,H=124;
+    var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'List cost versus effective cost'},bar);
+    var x0=110, w=W-x0-130, maxV=Math.max(listCost, effective, TIERS[0].rate*q);
+    function row(y,label,val,color){
+      var t=el('text',{x:x0-12,y:y+18,'text-anchor':'end','font-size':12.5,fill:'var(--ink-72)'},svg);
+      t.textContent=label;
+      el('rect',{x:x0,y:y,width:w,height:26,rx:4,fill:'rgba(0,0,0,.035)'},svg);
+      var bw=Math.max(3,w*val/maxV);
+      el('rect',{x:x0,y:y,width:bw,height:26,rx:4,fill:color},svg);
+      var v=el('text',{x:x0+bw+10,y:y+18,'font-size':12.5,'font-weight':600},svg);
+      v.textContent=money(val,0);
+      return bw;
+    }
+    var bw1=row(14,'ListCost',listCost,'var(--series-muted)');
+    var bw2=row(58,'EffectiveCost',effective,'var(--series-c)');
+    if(Math.abs(bw1-bw2)>6){
+      var lo=Math.min(bw1,bw2), hi=Math.max(bw1,bw2), neg=(bw2>bw1);
+      el('rect',{x:x0+lo,y:14,width:hi-lo,height:72,
+        fill:neg?'#eb6834':'var(--focus-purple)',opacity:.15},svg);
+      var g=el('text',{x:x0+lo+(hi-lo)/2,y:106,'text-anchor':'middle','font-size':11.5,
+        'font-weight':700,fill:neg?'#c14a1c':'var(--focus-purple)'},svg);
+      if(hi-lo > 80) g.textContent = neg ? 'reported as a loss' : 'reported as "savings"';
+    }
+    legend.innerHTML='<span class="legend-item"><span class="stat">Green bar is fixed. The grey bar &mdash; '+
+      'and therefore the gap between them &mdash; is entirely a reporting choice.</span></span>';
+
+    var notes={
+      first:'<strong>First tier, $0.090.</strong> The rate a brand-new customer pays for their first GB. '+
+        'Every unit priced as if you had no volume at all. Maximises reported savings, and is fully '+
+        'conformant with FOCUS v1.4. This is the case FR 1625 exists to close.',
+      marginal:'<strong>Your marginal tier.</strong> The rate the <em>next</em> GB would cost you. Arguably '+
+        'the most defensible economically, and it makes savings look almost nonexistent — which is why a '+
+        'provider optimising for appearance would never choose it.',
+      blended:'<strong>Blended average.</strong> ListCost equals what you would genuinely have paid at rack '+
+        'rate, so reported savings converge on the real 18% discount. This is what most practitioners assume '+
+        'they are getting. <span style="color:var(--focus-green); font-weight:600;">FOCUS does not require it.</span>',
+      lowest:'<strong>Lowest tier, $0.035.</strong> The best rate on the card, applied to every unit. '+
+        'Reported savings go <em>negative</em> — the data now claims your negotiated contract is worse than '+
+        'list. Also conformant.'
+    };
+    foot.innerHTML=notes[st.choice]+' <span style="color:var(--ink-56);">Rate card: $0.090/GB to 50 TB, '+
+      '$0.070 to 150 TB, $0.050 to 500 TB, $0.035 above. A flat 18% negotiated discount is applied to the '+
+      'true tiered cost — so 18% is the honest answer in every view.</span>';
+  }
+  function sync(){ qV.textContent=st.qty+' TB'; render(); }
+  qEl.addEventListener('input',function(){ st.qty=+qEl.value; sync(); });
+  segment(document.getElementById('p-choice'), function(v){ st.choice=v; sync(); });
+})();
+
+})();
+</script>
+</body>
+</html>

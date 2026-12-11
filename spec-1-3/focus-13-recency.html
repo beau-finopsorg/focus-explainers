@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recency and time sectors — FOCUS 1.3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --focus-purple:#bd3bfd;
+    --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --focus-green-ring:#009e76;
+    --focus-dark:#2B3F50;
+    --ink-92: rgba(0,0,0,.92);
+    --ink-72: rgba(0,0,0,.72);
+    --ink-56: rgba(0,0,0,.56);
+    --line-08: rgba(0,0,0,.08);
+    --line-12: rgba(0,0,0,.12);
+    --line-24: rgba(0,0,0,.24);
+    --bg-tint: rgba(0,0,0,.02);
+    --bg-panel:#f9fafa;
+    --bg-table-head:#f5f5f5;
+    --border-table:#e0e0e0;
+    --row-even:#f9f9f9;
+    --series-a:#2a78d6;
+    --series-b:#eb6834;
+    --series-c:#1baf7a;
+    --series-d:#8a5cd6;
+    --series-muted:#a9a79f;
+    --chart-surface:#fcfcfb;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:16px;}
+  body{
+    margin:0;
+    font-family:"IBM Plex Sans", sans-serif;
+    color:var(--ink-92);
+    background:#fff;
+    line-height:1.6;
+  }
+  .font-mono{font-family:"IBM Plex Mono", monospace;}
+  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
+  code{font-size:.9em;}
+
+  .site-content a{color:var(--focus-purple);}
+  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
+  h2{font-size:1.6rem; letter-spacing:-.01em;}
+  h3{font-size:1.1rem; margin-bottom:.4em;}
+  p{margin:0 0 1em;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+  section{padding:56px 0;}
+  section + section{border-top:1px solid var(--line-08);}
+  section[id]{scroll-margin-top:70px;}
+  h2,h3{scroll-margin-top:70px;}
+  .eyebrow{
+    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--focus-purple); margin-bottom:.6em;
+  }
+
+  /* ---------- doc header ---------- */
+  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
+  .doc-lede strong{color:var(--ink-92); font-weight:600;}
+  .doc-lede code{background:var(--focus-purple-tint); color:var(--focus-purple);
+    padding:1px 5px; border-radius:4px; font-size:.9em;}
+  .status-strip{
+    display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;
+  }
+  .status-chip{
+    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
+    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
+  }
+  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
+  .status-chip.draft{border-color:var(--focus-purple); color:#9b2fd6; background:var(--focus-purple-tint);}
+  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
+
+  /* ---------- generic components ---------- */
+  .callout{
+    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
+    padding:20px 24px; margin:20px 0;
+  }
+  .callout.rules{border-left:3px solid var(--focus-purple);}
+  .callout.warn{border-left:3px solid #eb6834;}
+  .callout.good{border-left:3px solid var(--focus-green);}
+  .callout ul{margin:0; padding-left:1.1em;}
+  .callout li{margin-bottom:.5em;}
+  .callout li:last-child{margin-bottom:0;}
+  .callout p:last-child{margin-bottom:0;}
+
+  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
+  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
+  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
+  thead th{background:var(--bg-table-head); font-weight:600;}
+  tbody tr:nth-child(even){background:var(--row-even);}
+  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
+
+  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
+  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
+  table.data-table th, table.data-table td{
+    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
+    border:1px solid var(--border-table); border-top:none; border-left:none;
+  }
+  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
+  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
+  table.data-table tr:last-child td{border-bottom:none;}
+  table.data-table tbody tr:nth-child(even){background:var(--row-even);}
+  .nullval{color:var(--ink-56); font-style:italic;}
+
+  .col-card{
+    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  }
+  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
+  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
+  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
+    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
+  }
+  .tag.grey{background:rgba(0,0,0,.05); color:var(--ink-56);}
+  .tag.green{background:rgba(31,163,130,.12); color:#14795f;}
+
+  pre.jsonblock{
+    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
+    white-space:pre;
+  }
+  .jsonblock .k{color:#8a3d99;}
+  .jsonblock .v-num{color:#0d6b3c;}
+  .jsonblock .v-str{color:#1c5cab;}
+  .jsonblock .cmt{color:var(--ink-56); font-style:italic;}
+  .jsonblock .hl{background:var(--focus-purple-tint); border-radius:3px; padding:1px 2px;}
+
+  /* ---------- diagrams ---------- */
+  .diagram{margin:28px 0;}
+  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
+  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
+
+  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
+  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
+  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
+  .legend-item .stat{color:var(--ink-56);}
+  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
+
+  .tooltip{
+    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
+    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:250px;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip .t-em{color:#ffd7a8;}
+
+  /* ---------- interactive toy chrome ---------- */
+  .toy{
+    border:1px solid var(--line-12); border-radius:10px; background:var(--chart-surface);
+    padding:0; margin:28px 0; overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  }
+  .toy-head{
+    padding:12px 18px; border-bottom:1px solid var(--line-08); background:#fff;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .toy-title{font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56);}
+  .toy-body{padding:20px 18px;}
+  .toy-foot{
+    padding:12px 18px; border-top:1px solid var(--line-08); background:#fff;
+    font-size:.84rem; color:var(--ink-72);
+  }
+
+  .seg{display:inline-flex; border:1px solid var(--line-12); border-radius:8px; overflow:hidden; background:#fff; flex-wrap:wrap;}
+  .seg button{
+    font-family:inherit; font-size:.85rem; font-weight:500; padding:7px 14px; border:none;
+    background:#fff; color:var(--ink-72); cursor:pointer; border-right:1px solid var(--line-08);
+    transition:background .12s ease, color .12s ease;
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button:hover{background:var(--bg-tint);}
+  .seg button[aria-pressed="true"]{background:var(--focus-purple-tint); color:var(--focus-purple); font-weight:600;}
+  .seg button:focus-visible{outline:2px solid var(--focus-green-ring); outline-offset:-2px;}
+
+  .switch-list{display:grid; gap:2px;}
+  .switch{
+    display:flex; align-items:flex-start; gap:12px; padding:10px 12px; border-radius:8px;
+    cursor:pointer; border:1px solid transparent; transition:background .12s ease;
+  }
+  .switch:hover{background:var(--bg-tint);}
+  .switch input{position:absolute; opacity:0; width:0; height:0;}
+  .switch .track{
+    flex:none; width:38px; height:21px; border-radius:999px; background:rgba(0,0,0,.16);
+    position:relative; transition:background .15s ease; margin-top:2px;
+  }
+  .switch .track::after{
+    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s ease;
+  }
+  .switch input:checked + .track{background:var(--focus-purple);}
+  .switch input:checked + .track::after{transform:translateX(17px);}
+  .switch input:focus-visible + .track{outline:2px solid var(--focus-green-ring); outline-offset:2px;}
+  .switch .sw-label{font-size:.9rem; line-height:1.4;}
+  .switch .sw-label .sw-id{font-family:"IBM Plex Mono", monospace; font-size:.84rem; font-weight:500;}
+  .switch .sw-label .sw-desc{display:block; color:var(--ink-56); font-size:.82rem; margin-top:1px;}
+
+  .slider-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
+  .slider-row label{font-size:.88rem; font-weight:500; min-width:190px;}
+  .slider-row input[type=range]{
+    flex:1; min-width:160px; accent-color:var(--focus-purple); height:4px;
+  }
+  .slider-row .val{
+    font-family:"IBM Plex Mono", monospace; font-size:.88rem; font-weight:600;
+    min-width:72px; text-align:right; color:var(--focus-purple);
+  }
+
+  .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;}
+  .kpi{
+    flex:1 1 150px; border:1px solid var(--line-12); border-radius:8px; padding:12px 14px; background:#fff;
+  }
+  .kpi .kpi-label{font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-56); margin-bottom:4px;}
+  .kpi .kpi-val{font-family:"IBM Plex Mono", monospace; font-size:1.28rem; font-weight:600; line-height:1.2;}
+  .kpi .kpi-sub{font-size:.78rem; color:var(--ink-56); margin-top:3px;}
+  .kpi.accent .kpi-val{color:var(--focus-purple);}
+  .kpi.good .kpi-val{color:#14795f;}
+  .kpi.bad .kpi-val{color:#c14a1c;}
+
+  .pill-list{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0;}
+  .pill{
+    font-size:.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line-12);
+    background:#fff; color:var(--ink-72); font-family:"IBM Plex Mono", monospace;
+  }
+  .pill.on{background:var(--focus-purple-tint); border-color:var(--focus-purple); color:var(--focus-purple); font-weight:600;}
+  .pill.off{opacity:.4; text-decoration:line-through;}
+  .pill.new{background:rgba(31,163,130,.1); border-color:var(--focus-green); color:#14795f; font-weight:600;}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0;}
+  .panel{
+    border:1px solid var(--line-12); border-radius:8px; background:#fff; padding:16px 18px;
+  }
+  .panel h4{margin:0 0 .5em; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); font-weight:600;}
+  .panel.bad{border-top:3px solid #eb6834;}
+  .panel.good{border-top:3px solid var(--focus-green);}
+
+  .steps{counter-reset:step; margin:20px 0; padding:0; list-style:none;}
+  .steps li{
+    counter-increment:step; position:relative; padding-left:40px; margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step); position:absolute; left:0; top:1px;
+    width:26px; height:26px; border-radius:50%; background:var(--focus-purple-tint);
+    color:var(--focus-purple); font-weight:700; font-size:.82rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+
+  footer.doc-footer{padding:30px 0 0; font-size:.84rem; color:var(--ink-56); border-top:1px solid var(--line-08);}
+  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
+  footer.doc-footer .attn{color:var(--ink-72);}
+  footer.doc-footer .draft-note{
+    border-left:3px solid var(--focus-purple); padding:2px 0 2px 14px; margin-bottom:16px; color:var(--ink-72);
+  }
+
+  @media (max-width: 1023px){
+    .two-col{grid-template-columns:1fr;}
+  }
+  @media (max-width: 767px){
+    html{font-size:12px;}
+    table{font-size:1rem;}
+    .slider-row label{min-width:100%;}
+    /* prose tables scroll rather than pushing the page wide */
+    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
+    .seg{max-width:100%;}
+    .seg button{padding:7px 10px;}
+  }
+.data-table{min-width:0;} .data-table th,.data-table td{padding:8px 11px; font-size:.75rem;}</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+
+<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.3 <span class="sep">/</span> Recency &amp; time sectors</p>
+<h1 class="doc-title">Knowing without downloading</h1>
+<p class="doc-lede">A finished export and an unfinished one look identical from the outside. FOCUS 1.3 added metadata that answers “has this changed, and is it done?” &mdash; with a requirement that you be able to read it <strong>without opening the data at all</strong>.</p>
+<div class="status-strip"><span class="status-chip live">Ratified · FOCUS v1.3</span><span class="status-chip ">§5.2 + §5.3</span><span class="status-chip ">Metadata, not columns</span><span class="status-chip ">Recency is optional</span></div>
+<hr class="doc-rule">
+
+
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The problem</div>
+    <h2>The file looks identical whether or not it is finished</h2>
+
+    <p>You pull the daily export for 30 September on 2 October. It has rows in it. Every row is well-formed.
+    Nothing in <code class="font-mono">ChargePeriodEnd</code>, nothing in
+    <code class="font-mono">ChargeClass</code>, nothing anywhere in the data tells you whether the provider
+    considers that day <em>done</em> or is still writing to it.</p>
+
+    <p>So you do what everyone does: pull it again tomorrow and diff. Then again the day after. You burn
+    egress and warehouse time discovering, most of the time, that nothing moved.</p>
+
+    <p>FOCUS v1.3 answers this out of band. Not with a column &mdash; a column would mean downloading the
+    data to find out whether it was worth downloading &mdash; but with <strong>metadata</strong>, in a
+    separate document with a hard requirement attached:</p>
+
+    <div class="callout rules">
+      <p><em>&ldquo;Recency collection object MUST be retrievable <strong>without inspection of the contents
+      of dataset instance artifacts</strong>.&rdquo;</em></p>
+      <p style="margin-top:.7em; font-size:.86rem; color:var(--ink-56);">&mdash; FOCUS v1.3 &sect;5.3</p>
+    </div>
+
+    <p>That single requirement is the whole point. Poll a small JSON document; download terabytes only when
+    it tells you something changed.</p>
+  </div>
+</section>
+
+<section id="section5">
+  <div class="wrap">
+    <div class="eyebrow">The change</div>
+    <h2>Section 5 went from two parts to four</h2>
+
+    <p>v1.2's metadata section had Data Generator and Schema. v1.3 inserts two new sections between them, and
+    adds a summary table describing all four.</p>
+
+    <table>
+      <caption>&sect;5 Metadata, v1.3 &mdash; descriptions verbatim</caption>
+      <thead><tr><th style="width:10%"></th><th style="width:24%">Section</th><th>Describes</th></tr></thead>
+      <tbody>
+        <tr><td>5.1</td><td>Data Generator</td><td><em>&ldquo;Describes the entity delivering the dataset artifact.&rdquo;</em></td></tr>
+        <tr><td>5.2</td><td><strong>Dataset Instance</strong> <span class="tag">new</span></td><td><em>&ldquo;Describes the nature of the dataset artifact.&rdquo;</em></td></tr>
+        <tr><td>5.3</td><td><strong>Recency</strong> <span class="tag">new</span></td><td><em>&ldquo;Describes the recency and completeness of data within the artifact.&rdquo;</em></td></tr>
+        <tr><td>5.4</td><td>Schema</td><td><em>&ldquo;Describes the schema of data within the artifact.&rdquo;</em></td></tr>
+      </tbody>
+    </table>
+
+    <p>The two are a pair and the order matters. Dataset Instance gives every export a stable identity;
+    Recency then makes statements about that identity. Without the first, "is it complete?" is ambiguous the
+    moment a provider offers both an hourly and a daily version of the same dataset.</p>
+
+    <h3 style="margin-top:32px;">&sect;5.2 Dataset Instance &mdash; three fields</h3>
+    <table>
+      <caption>All Mandatory, none nullable, all introduced in 1.3</caption>
+      <thead><tr><th style="width:26%">Metadata ID</th><th>Description, verbatim</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">DatasetInstanceId</td>
+            <td><em>&ldquo;a data generator-specified unique identifier that represents a specific FOCUS dataset instance provided by the data generator&rdquo;</em> &mdash; GUID recommended, unique within the generator.</td></tr>
+        <tr><td class="mono">DatasetInstanceName</td>
+            <td><em>&ldquo;The human-readable name of the dataset instance as provided by the data generator.&rdquo;</em></td></tr>
+        <tr><td class="mono">FocusDatasetId</td>
+            <td><em>&ldquo;The identifier of the FOCUS dataset for which the schema and its data conform to&hellip; such as 'FOCUS Cost and Usage' or 'FOCUS Contract.'&rdquo;</em> MUST match a Dataset ID defined in the spec.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <p>The collection rule is strong: <em>&ldquo;MUST contain at least one object for every FOCUS dataset
+      supported by the data generator&rdquo;</em>, and each object <em>&ldquo;MUST be associated with one and
+      only one FOCUS dataset.&rdquo;</em> So this metadata doubles as a manifest &mdash; it tells you which
+      FOCUS datasets a provider offers at all, before you go looking for them.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sectors">
+  <div class="wrap">
+    <div class="eyebrow">The mechanic</div>
+    <h2>Time sectors, and what your pipeline should do with each</h2>
+
+    <p>For a time-series dataset, completeness is not one boolean for the whole export. It is a boolean
+    <em>per slice of time</em>. The <code class="font-mono">TimeSectors</code> collection carries four fields
+    per slice &mdash; start, end, complete, last updated &mdash; and the spec is specific about what those
+    slices represent:</p>
+
+    <div class="callout rules">
+      <p><em>&ldquo;Time sectors do not represent start and end dates of the dataset artifact but rather
+      periods of time relative to the datasets Charge Period Start and Charge Period End. Length of time
+      sectors can be determined by the Data Generator, though it is suggested to align time sector periods to
+      the reports time granularity (Hourly cost reports = hourly time sectors).&rdquo;</em></p>
+    </div>
+
+    <p>Here is a day of hourly sectors as a provider might publish them. Move your last load and see what
+    each sector licenses you to do.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">Time sectors &mdash; 2026-08-27, hourly</span>
+        <div class="seg" id="s-view">
+          <button data-seg="pipeline">What should my pipeline do?</button>
+          <button data-seg="json">As metadata JSON</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <div class="slider-row">
+          <label for="s-load">Your last successful load</label>
+          <input type="range" id="s-load" min="0" max="6" step="1" value="2">
+          <span class="val" id="s-load-v"></span>
+        </div>
+        <div id="s-out"></div>
+        <div class="kpi-row" id="s-kpi" style="margin-top:18px;"></div>
+      </div>
+      <div class="toy-foot" id="s-foot"></div>
+    </div>
+
+    <div class="callout rules">
+      <p style="margin-bottom:.6em;">Two requirements make the sectors trustworthy:</p>
+      <ul>
+        <li><em>&ldquo;TimeSectorEnd must be exclusive of the end time of the subsequent time sector&rdquo;</em>
+        and <em>&ldquo;MUST be later than TimeSectorStart.&rdquo;</em> No gaps, no overlaps.</li>
+        <li>Each object <em>&ldquo;MUST be updated, if already present, or added to the collection whenever the
+        data generator updates or provides new dataset artifacts.&rdquo;</em> The collection is kept current
+        by obligation, not by convention.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="complete">
+  <div class="wrap">
+    <div class="eyebrow">The fine print</div>
+    <h2>“Complete” means whatever the generator says it means</h2>
+
+    <p>Read this one carefully before you build a gate on it. &sect;5.3.7, verbatim:</p>
+
+    <div class="callout rules">
+      <p><em>&ldquo;Dataset Instance Complete provides a boolean value to indicate that the dataset instance is
+      considered complete by the Data Generator. <strong>The definition of complete is determined by the Data
+      Generator and should be provided in documentation provided by the Data Generator.</strong> For Datasets
+      that are time series, the Complete value indicates that the time sector is complete and therefore is
+      located in as key value in a time sector. For datasets that are not time series, a value of "true"
+      indicates that the dataset is complete and therefore is a property of the recency object.&rdquo;</em></p>
+    </div>
+
+    <p>So the flag is a reliable signal that <em>the provider's own definition of done has been met</em>, and
+    it is only as meaningful as that definition. Two providers can both report
+    <code class="font-mono">true</code> and mean materially different things &mdash; one may mean "no more
+    usage will be added", another "invoiced and final". Read the documentation once, per provider, and write
+    down what you learn.</p>
+
+    <h3 style="margin-top:32px;">Two shapes, depending on the dataset</h3>
+    <p>Where the completeness flag lives depends on whether the dataset is a time series:</p>
+
+    <div class="two-col">
+      <div class="panel">
+        <h4>Time-series dataset</h4>
+        <p style="margin:0 0 .6em;font-size:.93rem;"><em>&ldquo;TimeSectors MUST be present in an object within
+        the Recency collection when the associated FOCUS dataset is defined as a time series dataset.&rdquo;</em></p>
+        <p style="margin:0;font-size:.93rem;">Completeness is per sector, via
+        <code class="font-mono">TimeSectorComplete</code>. The collection MUST contain at least one object.</p>
+      </div>
+      <div class="panel">
+        <h4>Non-time-series dataset</h4>
+        <p style="margin:0 0 .6em;font-size:.93rem;"><em>&ldquo;DatasetInstanceComplete MUST be present in an
+        object within the Recency collection when the dataset instance is not a time-series dataset.&rdquo;</em></p>
+        <p style="margin:0;font-size:.93rem;">One boolean for the whole instance, on the Recency object
+        itself.</p>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <p><strong>An undefined term in the middle of a normative rule.</strong> Both requirements turn on
+      whether a dataset "is defined as a time series dataset" &mdash; and <strong>"time series dataset" is not
+      a glossary term in v1.3</strong>. The only guidance is the &sect;5.3.7 prose above. In practice Cost and
+      Usage is plainly time-series and Contract Commitment plainly is not, so the ambiguity has not bitten
+      anyone yet. It is worth knowing it is there.</p>
+    </div>
+
+    <div class="callout">
+      <p><strong>And Recency itself is optional.</strong> <em>&ldquo;Recency MAY be present in the
+      Metadata.&rdquo;</em> Everything on this page is conditional on a provider choosing to publish it. What
+      is <em>not</em> optional is the internal structure &mdash; a provider who publishes Recency must publish
+      it correctly, retrievable without touching the artifacts, and updated when the data moves.</p>
+    </div>
+  </div>
+</section>
+
+<section id="practice">
+  <div class="wrap">
+    <div class="eyebrow">In practice</div>
+    <h2>What this replaces</h2>
+
+    <ol class="steps">
+      <li><strong>Poll the metadata, not the data.</strong> <code class="font-mono">RecencyLastUpdated</code>
+      on a small document tells you whether anything is worth fetching. This is the difference between a
+      nightly job that scans everything and one that usually does nothing.</li>
+      <li><strong>Key your watermark on <code class="font-mono">DatasetInstanceId</code>.</strong> Not on the
+      dataset, not on the provider. The hourly and daily instances of Cost and Usage are different things
+      with different recency, and &sect;5.2 exists precisely so you can tell them apart.</li>
+      <li><strong>Gate publishing on complete; gate loading on last-updated.</strong> They answer different
+      questions. A sector can be incomplete and unchanged (nothing to do), or complete and recently updated
+      (a correction landed — reload and republish).</li>
+      <li><strong>Write down each provider's definition of "complete".</strong> The spec explicitly delegates
+      it. An undocumented provider flag is a flag you cannot safely automate against.</li>
+    </ol>
+
+    <div class="callout good">
+      <p><strong>How this relates to the Billing Period dataset.</strong> v1.4 later added
+      <code class="font-mono">BillingPeriodStatus</code> and
+      <code class="font-mono">BillingPeriodLastUpdated</code> as <em>columns</em>, answering a similar
+      question at billing-period grain. Recency metadata is finer and cheaper: it works per time sector, it
+      covers datasets that have no billing period at all, and you can read it without downloading anything.
+      Use Recency to decide whether to fetch; use Billing Period to decide whether to publish. They are
+      complementary, not redundant.</p>
+    </div>
+  </div>
+</section>
+
+
+<footer class="doc-footer">
+  <div class="wrap">
+
+    <p class="attn">Dataset Instance (&sect;5.2) and Recency (&sect;5.3) metadata shipped in
+    <strong>FOCUS v1.3</strong>, ratified 5 December 2025, and are unchanged in v1.4. Recency itself is
+    optional &mdash; <em>&ldquo;Recency MAY be present in the Metadata&rdquo;</em> &mdash; but its internal
+    requirements are not. Every metadata ID, feature level and quoted requirement on this page is read from
+    the ratified specification. Note that "time series dataset", which two normative requirements turn on, is
+    not defined in the v1.3 glossary. Timestamps and instance ids in the widget are illustrative.</p>
+    <p>Source: <a href="https://focus.finops.org/focus-specification/v1-3/" target="_blank" rel="noopener">FOCUS Specification v1.3</a>,
+    &sect;5.2 (Dataset Instance), &sect;5.3 (Recency), &sect;5.3.7 (Dataset Instance Complete), &sect;5.3.10 (Time Sectors).
+    Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under CC BY 4.0.</p>
+
+  </div>
+</footer>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+
+/* ---- tiny helpers shared by every FOCUS explainer ---- */
+var NS='http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){
+  var isSvg = ['svg','g','rect','text','line','path','circle','polygon','polyline','tspan','defs','marker','ellipse'].indexOf(tag)>-1;
+  var n = isSvg ? document.createElementNS(NS, tag) : document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==='text'){ n.textContent = attrs[k]; }
+    else if(k==='html'){ n.innerHTML = attrs[k]; }
+    else { n.setAttribute(k, attrs[k]); }
+  }
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function money(n, dp){ dp = (dp===undefined)?2:dp;
+  return '$' + n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+function num(n, dp){ dp = (dp===undefined)?0:dp;
+  return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+
+var TIP = document.getElementById('tooltip');
+function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('show'); tipMove(evt); }
+function tipMove(evt){
+  if(!TIP) return;
+  var x = (evt.clientX!==undefined) ? evt.clientX : 0, y = (evt.clientY!==undefined) ? evt.clientY : 0;
+  if(evt.type==='focus' && evt.target.getBoundingClientRect){
+    var r = evt.target.getBoundingClientRect(); x = r.left + r.width/2; y = r.top;
+  }
+  var w = TIP.offsetWidth, h = TIP.offsetHeight;
+  var left = Math.min(Math.max(8, x + 14), window.innerWidth - w - 8);
+  var top  = Math.max(8, y - h - 12);
+  TIP.style.left = left+'px'; TIP.style.top = top+'px';
+}
+function tipOff(){ if(TIP) TIP.classList.remove('show'); }
+function bindTip(node, htmlFn){
+  node.addEventListener('mouseenter', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('mousemove', tipMove);
+  node.addEventListener('mouseleave', tipOff);
+  node.addEventListener('focus', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('blur', tipOff);
+  if(!node.hasAttribute('tabindex')) node.setAttribute('tabindex','0');
+}
+/* segmented control: container with [data-seg] buttons */
+function segment(container, onChange){
+  var btns = container.querySelectorAll('button');
+  function set(v){
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed', btns[i].dataset.seg===v ? 'true':'false'); }
+    onChange(v);
+  }
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click', function(){ set(b.dataset.seg); }); })(btns[i]);
+  }
+  set(container.querySelector('button').dataset.seg);
+  return set;
+}
+
+
+var LOADS=['Aug 27, 02:00','Aug 27, 08:00','Aug 27, 14:00','Aug 27, 20:00',
+           'Aug 28, 02:00','Aug 28, 08:00','Aug 28, 14:00'];
+/* hourly sectors for 2026-08-27; luIdx = index on the LOADS scale (fractional = between loads) */
+var SECTORS=[
+  {s:'00:00',e:'01:00',c:true,  lu:'Aug 27, 01:40', luIdx:0.5},
+  {s:'01:00',e:'02:00',c:true,  lu:'Aug 27, 02:40', luIdx:1.2},
+  {s:'02:00',e:'03:00',c:true,  lu:'Aug 27, 03:40', luIdx:1.4},
+  {s:'03:00',e:'04:00',c:true,  lu:'Aug 28, 09:15', luIdx:5.5, corrected:true},
+  {s:'04:00',e:'05:00',c:true,  lu:'Aug 27, 05:40', luIdx:1.8},
+  {s:'05:00',e:'06:00',c:false, lu:'Aug 28, 13:10', luIdx:6.0}
+];
+(function(){
+  var st={load:2, view:'pipeline'};
+  var out=document.getElementById('s-out'), kpi=document.getElementById('s-kpi'), foot=document.getElementById('s-foot');
+  var lEl=document.getElementById('s-load'), lV=document.getElementById('s-load-v');
+
+  function changed(x){ return x.luIdx > st.load; }
+  function action(x){
+    if(!x.c) return ['hold','Incomplete — do not publish'];
+    if(changed(x)) return ['reload','Complete and moved — reload'];
+    return ['skip','Complete and unchanged — skip'];
+  }
+  function render(){
+    out.innerHTML='';
+    if(st.view==='json'){
+      var pre=el('pre',{class:'jsonblock'},out); pre.style.margin='0';
+      var body=SECTORS.map(function(x){
+        return '    {\n'+
+          '      <span class="k">"TimeSectorStart"</span>: <span class="v-str">"2026-08-27T'+x.s+':00Z"</span>,\n'+
+          '      <span class="k">"TimeSectorEnd"</span>: <span class="v-str">"2026-08-27T'+x.e+':00Z"</span>,\n'+
+          '      <span class="k">"TimeSectorComplete"</span>: <span class="v-num">'+x.c+'</span>,\n'+
+          '      <span class="k">"TimeSectorLastUpdated"</span>: <span class="v-str">"'+x.lu+'"</span>\n'+
+          '    }';
+      }).join(',\n');
+      pre.innerHTML='{\n  <span class="k">"DatasetInstanceId"</span>: <span class="v-str">"9f2a-hourly-cu"</span>,\n'+
+        '  <span class="k">"DatasetInstanceLastUpdated"</span>: <span class="v-str">"Aug 28, 13:10"</span>,\n'+
+        '  <span class="k">"TimeSectors"</span>: [\n'+body+'\n  ]\n}\n'+
+        '<span class="cmt">// RecencyLastUpdated sits on the metadata root, outside this collection</span>';
+    } else {
+      var wrapDiv=el('div',{class:'table-scroll'},out); wrapDiv.style.margin='0';
+      var t=el('table',{class:'data-table'},wrapDiv);
+      var th=el('thead',{},t), tr=el('tr',{},th);
+      ['TimeSectorStart','TimeSectorEnd','Complete','TimeSectorLastUpdated','Your pipeline']
+        .forEach(function(h){ el('th',{text:h},tr); });
+      var tb=el('tbody',{},t);
+      SECTORS.forEach(function(x){
+        var a=action(x), row=el('tr',{},tb);
+        el('td',{text:'2026-08-27T'+x.s+':00Z'},row);
+        el('td',{text:'2026-08-27T'+x.e+':00Z'},row);
+        var c=el('td',{text:String(x.c)},row);
+        c.style.cssText = x.c ? 'color:#14795f;font-weight:600;' : 'color:#c14a1c;font-weight:600;';
+        var l=el('td',{text:x.lu},row);
+        if(changed(x)) l.style.cssText='color:var(--focus-purple);font-weight:600;';
+        var d=el('td',{},row);
+        if(a[0]==='reload'){ d.innerHTML='<span style="color:#14795f;font-weight:700;">↻</span> '+a[1]; }
+        else if(a[0]==='hold'){ d.innerHTML='<span style="color:#c14a1c;font-weight:700;">⏸</span> '+a[1];
+          d.style.background='rgba(235,104,52,.08)'; }
+        else { d.innerHTML='<span style="color:var(--ink-56);">–</span> '+a[1]; d.style.color='var(--ink-56)'; }
+      });
+    }
+    var reload=SECTORS.filter(function(x){return action(x)[0]==='reload';}).length;
+    var hold  =SECTORS.filter(function(x){return action(x)[0]==='hold';}).length;
+    var skip  =SECTORS.filter(function(x){return action(x)[0]==='skip';}).length;
+    kpi.innerHTML=
+      '<div class="kpi good"><div class="kpi-label">Reload</div><div class="kpi-val">'+reload+
+        '</div><div class="kpi-sub">complete and moved</div></div>'+
+      '<div class="kpi"><div class="kpi-label">Skip</div><div class="kpi-val">'+skip+
+        '</div><div class="kpi-sub">nothing to fetch</div></div>'+
+      '<div class="kpi bad"><div class="kpi-label">Hold</div><div class="kpi-val">'+hold+
+        '</div><div class="kpi-sub">incomplete — do not publish</div></div>'+
+      '<div class="kpi accent"><div class="kpi-label">Bytes downloaded</div><div class="kpi-val">'+
+        (reload?reload+'/6':'0')+'</div><div class="kpi-sub">sectors, not the whole day</div></div>';
+
+    var corrected = SECTORS.some(function(x){ return x.corrected && changed(x); });
+    foot.innerHTML = corrected
+      ? 'The <strong>03:00 sector</strong> is complete but its last-updated jumped to 28 August — a correction '+
+        'landed a day after the hour closed. Completeness alone would have told you to skip it; last-updated is '+
+        'what catches it.'
+      : (hold ? 'The <strong>05:00 sector</strong> is still incomplete. Load it if you like, but do not publish '+
+                'a chargeback from it — the provider is still writing.'
+              : 'Everything complete and unchanged since your last load. The correct amount of work to do here is none.');
+  }
+  function sync(){ lV.textContent=LOADS[st.load]; render(); }
+  lEl.addEventListener('input',function(){ st.load=+lEl.value; sync(); });
+  segment(document.getElementById('s-view'), function(v){ st.view=v; sync(); });
+})();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The four costs — FOCUS 1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --focus-purple:#bd3bfd;
+    --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --focus-green-ring:#009e76;
+    --focus-dark:#2B3F50;
+    --ink-92: rgba(0,0,0,.92);
+    --ink-72: rgba(0,0,0,.72);
+    --ink-56: rgba(0,0,0,.56);
+    --line-08: rgba(0,0,0,.08);
+    --line-12: rgba(0,0,0,.12);
+    --line-24: rgba(0,0,0,.24);
+    --bg-tint: rgba(0,0,0,.02);
+    --bg-panel:#f9fafa;
+    --bg-table-head:#f5f5f5;
+    --border-table:#e0e0e0;
+    --row-even:#f9f9f9;
+    --series-a:#2a78d6;
+    --series-b:#eb6834;
+    --series-c:#1baf7a;
+    --series-d:#8a5cd6;
+    --series-muted:#a9a79f;
+    --chart-surface:#fcfcfb;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:16px;}
+  body{
+    margin:0;
+    font-family:"IBM Plex Sans", sans-serif;
+    color:var(--ink-92);
+    background:#fff;
+    line-height:1.6;
+  }
+  .font-mono{font-family:"IBM Plex Mono", monospace;}
+  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
+  code{font-size:.9em;}
+
+  .site-content a{color:var(--focus-purple);}
+  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
+  h2{font-size:1.6rem; letter-spacing:-.01em;}
+  h3{font-size:1.1rem; margin-bottom:.4em;}
+  p{margin:0 0 1em;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+  section{padding:56px 0;}
+  section + section{border-top:1px solid var(--line-08);}
+  section[id]{scroll-margin-top:70px;}
+  h2,h3{scroll-margin-top:70px;}
+  .eyebrow{
+    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--focus-purple); margin-bottom:.6em;
+  }
+
+  /* ---------- doc header ---------- */
+  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
+  .doc-lede strong{color:var(--ink-92); font-weight:600;}
+  .doc-lede code{background:var(--focus-purple-tint); color:var(--focus-purple);
+    padding:1px 5px; border-radius:4px; font-size:.9em;}
+  .status-strip{
+    display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;
+  }
+  .status-chip{
+    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
+    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
+  }
+  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
+  .status-chip.draft{border-color:var(--focus-purple); color:#9b2fd6; background:var(--focus-purple-tint);}
+  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
+
+  /* ---------- generic components ---------- */
+  .callout{
+    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
+    padding:20px 24px; margin:20px 0;
+  }
+  .callout.rules{border-left:3px solid var(--focus-purple);}
+  .callout.warn{border-left:3px solid #eb6834;}
+  .callout.good{border-left:3px solid var(--focus-green);}
+  .callout ul{margin:0; padding-left:1.1em;}
+  .callout li{margin-bottom:.5em;}
+  .callout li:last-child{margin-bottom:0;}
+  .callout p:last-child{margin-bottom:0;}
+
+  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
+  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
+  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
+  thead th{background:var(--bg-table-head); font-weight:600;}
+  tbody tr:nth-child(even){background:var(--row-even);}
+  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
+
+  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
+  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
+  table.data-table th, table.data-table td{
+    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
+    border:1px solid var(--border-table); border-top:none; border-left:none;
+  }
+  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
+  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
+  table.data-table tr:last-child td{border-bottom:none;}
+  table.data-table tbody tr:nth-child(even){background:var(--row-even);}
+  .nullval{color:var(--ink-56); font-style:italic;}
+
+  .col-card{
+    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  }
+  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
+  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
+  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
+    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
+  }
+  .tag.grey{background:rgba(0,0,0,.05); color:var(--ink-56);}
+  .tag.green{background:rgba(31,163,130,.12); color:#14795f;}
+
+  pre.jsonblock{
+    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
+    white-space:pre;
+  }
+  .jsonblock .k{color:#8a3d99;}
+  .jsonblock .v-num{color:#0d6b3c;}
+  .jsonblock .v-str{color:#1c5cab;}
+  .jsonblock .cmt{color:var(--ink-56); font-style:italic;}
+  .jsonblock .hl{background:var(--focus-purple-tint); border-radius:3px; padding:1px 2px;}
+
+  /* ---------- diagrams ---------- */
+  .diagram{margin:28px 0;}
+  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
+  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
+
+  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
+  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
+  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
+  .legend-item .stat{color:var(--ink-56);}
+  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
+
+  .tooltip{
+    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
+    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:250px;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip .t-em{color:#ffd7a8;}
+
+  /* ---------- interactive toy chrome ---------- */
+  .toy{
+    border:1px solid var(--line-12); border-radius:10px; background:var(--chart-surface);
+    padding:0; margin:28px 0; overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  }
+  .toy-head{
+    padding:12px 18px; border-bottom:1px solid var(--line-08); background:#fff;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .toy-title{font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56);}
+  .toy-body{padding:20px 18px;}
+  .toy-foot{
+    padding:12px 18px; border-top:1px solid var(--line-08); background:#fff;
+    font-size:.84rem; color:var(--ink-72);
+  }
+
+  .seg{display:inline-flex; border:1px solid var(--line-12); border-radius:8px; overflow:hidden; background:#fff; flex-wrap:wrap;}
+  .seg button{
+    font-family:inherit; font-size:.85rem; font-weight:500; padding:7px 14px; border:none;
+    background:#fff; color:var(--ink-72); cursor:pointer; border-right:1px solid var(--line-08);
+    transition:background .12s ease, color .12s ease;
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button:hover{background:var(--bg-tint);}
+  .seg button[aria-pressed="true"]{background:var(--focus-purple-tint); color:var(--focus-purple); font-weight:600;}
+  .seg button:focus-visible{outline:2px solid var(--focus-green-ring); outline-offset:-2px;}
+
+  .switch-list{display:grid; gap:2px;}
+  .switch{
+    display:flex; align-items:flex-start; gap:12px; padding:10px 12px; border-radius:8px;
+    cursor:pointer; border:1px solid transparent; transition:background .12s ease;
+  }
+  .switch:hover{background:var(--bg-tint);}
+  .switch input{position:absolute; opacity:0; width:0; height:0;}
+  .switch .track{
+    flex:none; width:38px; height:21px; border-radius:999px; background:rgba(0,0,0,.16);
+    position:relative; transition:background .15s ease; margin-top:2px;
+  }
+  .switch .track::after{
+    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s ease;
+  }
+  .switch input:checked + .track{background:var(--focus-purple);}
+  .switch input:checked + .track::after{transform:translateX(17px);}
+  .switch input:focus-visible + .track{outline:2px solid var(--focus-green-ring); outline-offset:2px;}
+  .switch .sw-label{font-size:.9rem; line-height:1.4;}
+  .switch .sw-label .sw-id{font-family:"IBM Plex Mono", monospace; font-size:.84rem; font-weight:500;}
+  .switch .sw-label .sw-desc{display:block; color:var(--ink-56); font-size:.82rem; margin-top:1px;}
+
+  .slider-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
+  .slider-row label{font-size:.88rem; font-weight:500; min-width:190px;}
+  .slider-row input[type=range]{
+    flex:1; min-width:160px; accent-color:var(--focus-purple); height:4px;
+  }
+  .slider-row .val{
+    font-family:"IBM Plex Mono", monospace; font-size:.88rem; font-weight:600;
+    min-width:72px; text-align:right; color:var(--focus-purple);
+  }
+
+  .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;}
+  .kpi{
+    flex:1 1 150px; border:1px solid var(--line-12); border-radius:8px; padding:12px 14px; background:#fff;
+  }
+  .kpi .kpi-label{font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-56); margin-bottom:4px;}
+  .kpi .kpi-val{font-family:"IBM Plex Mono", monospace; font-size:1.28rem; font-weight:600; line-height:1.2;}
+  .kpi .kpi-sub{font-size:.78rem; color:var(--ink-56); margin-top:3px;}
+  .kpi.accent .kpi-val{color:var(--focus-purple);}
+  .kpi.good .kpi-val{color:#14795f;}
+  .kpi.bad .kpi-val{color:#c14a1c;}
+
+  .pill-list{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0;}
+  .pill{
+    font-size:.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line-12);
+    background:#fff; color:var(--ink-72); font-family:"IBM Plex Mono", monospace;
+  }
+  .pill.on{background:var(--focus-purple-tint); border-color:var(--focus-purple); color:var(--focus-purple); font-weight:600;}
+  .pill.off{opacity:.4; text-decoration:line-through;}
+  .pill.new{background:rgba(31,163,130,.1); border-color:var(--focus-green); color:#14795f; font-weight:600;}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0;}
+  .panel{
+    border:1px solid var(--line-12); border-radius:8px; background:#fff; padding:16px 18px;
+  }
+  .panel h4{margin:0 0 .5em; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); font-weight:600;}
+  .panel.bad{border-top:3px solid #eb6834;}
+  .panel.good{border-top:3px solid var(--focus-green);}
+
+  .steps{counter-reset:step; margin:20px 0; padding:0; list-style:none;}
+  .steps li{
+    counter-increment:step; position:relative; padding-left:40px; margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step); position:absolute; left:0; top:1px;
+    width:26px; height:26px; border-radius:50%; background:var(--focus-purple-tint);
+    color:var(--focus-purple); font-weight:700; font-size:.82rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+
+  footer.doc-footer{padding:30px 0 0; font-size:.84rem; color:var(--ink-56); border-top:1px solid var(--line-08);}
+  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
+  footer.doc-footer .attn{color:var(--ink-72);}
+  footer.doc-footer .draft-note{
+    border-left:3px solid var(--focus-purple); padding:2px 0 2px 14px; margin-bottom:16px; color:var(--ink-72);
+  }
+
+  @media (max-width: 1023px){
+    .two-col{grid-template-columns:1fr;}
+  }
+  @media (max-width: 767px){
+    html{font-size:12px;}
+    table{font-size:1rem;}
+    .slider-row label{min-width:100%;}
+    /* prose tables scroll rather than pushing the page wide */
+    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
+    .seg{max-width:100%;}
+    .seg button{padding:7px 10px;}
+  }
+#m-table{min-width:0;} #m-table th,#m-table td{padding:8px 11px; font-size:.76rem;}</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+
+<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.0 <span class="sep">/</span> The four costs</p>
+<h1 class="doc-title">Four columns called cost</h1>
+<p class="doc-lede">On a simple row they are all the same number, which is why people treat them as interchangeable. Add one upfront purchase and they diverge &mdash; and only one of them <strong>ever matches your invoice</strong>.</p>
+<div class="status-strip"><span class="status-chip live">Ratified · FOCUS v1.0</span><span class="status-chip ">4 Mandatory columns</span><span class="status-chip ">Unchanged through v1.4</span><span class="status-chip ">The foundation everything sits on</span></div>
+<hr class="doc-rule">
+
+
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The problem</div>
+    <h2>Four columns, all called cost, none interchangeable</h2>
+
+    <p>Every FOCUS row carries four cost figures. All four are Mandatory, all four are non-nullable, all four
+    are in the billing currency, and on a plain pay-as-you-go row all four are often the same number &mdash;
+    which is exactly why people assume they are interchangeable and then produce a report that does not
+    reconcile.</p>
+
+    <p>They diverge the moment anything interesting happens: a discount, a commitment, an upfront purchase.
+    Two of them answer <em>what did the provider charge</em>. Two answer <em>what would it have cost
+    otherwise</em>. Only one of them matches your invoice, and only one of them is safe to sum across a
+    reservation.</p>
+
+    <table>
+      <caption>The four cost columns, FOCUS v1.0 &mdash; all Mandatory, non-null, Decimal</caption>
+      <thead><tr><th style="width:20%">Column</th><th>Description, verbatim</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">BilledCost</td>
+            <td><em>&ldquo;A charge serving as the basis for invoicing, inclusive of all reduced rates and
+            discounts while excluding the amortization of upfront charges (one-time or recurring).&rdquo;</em></td></tr>
+        <tr><td class="mono">EffectiveCost</td>
+            <td><em>&ldquo;The amortized cost of the charge after applying all reduced rates, discounts, and
+            the applicable portion of relevant, prepaid purchases (one-time or recurring) that covered this
+            charge.&rdquo;</em></td></tr>
+        <tr><td class="mono">ListCost</td>
+            <td><em>&ldquo;Cost calculated by multiplying List Unit Price and the corresponding Pricing
+            Quantity.&rdquo;</em></td></tr>
+        <tr><td class="mono">ContractedCost</td>
+            <td><em>&ldquo;Cost calculated by multiplying contracted unit price and the corresponding Pricing
+            Quantity.&rdquo;</em></td></tr>
+      </tbody>
+    </table>
+
+    <p>Read those first two carefully. The distinction between them is one clause:
+    <strong>excluding</strong> the amortization of upfront charges, versus <strong>applying</strong> the
+    portion of prepaid purchases that covered this charge. That single difference is the whole story.</p>
+  </div>
+</section>
+
+<section id="amortize">
+  <div class="wrap">
+    <div class="eyebrow">The mechanic</div>
+    <h2>Watch an upfront purchase move through the columns</h2>
+
+    <p>Buy a one-year reservation, all upfront, in January. Then use it for twelve months. Step through and
+    watch which columns carry the money.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">$12,000 reservation, paid up front in January</span>
+        <div class="seg" id="m-seg">
+          <button data-seg="0">January &mdash; the purchase</button>
+          <button data-seg="1">February &mdash; using it</button>
+          <button data-seg="2">The full year</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <div class="table-scroll" style="margin:0;">
+          <table class="data-table" id="m-table">
+            <thead><tr>
+              <th>ChargePeriod</th><th>ChargeCategory</th><th>BilledCost</th>
+              <th>EffectiveCost</th><th>ListCost</th><th>ContractedCost</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="kpi-row" id="m-kpi" style="margin-top:18px;"></div>
+      </div>
+      <div class="toy-foot" id="m-foot"></div>
+    </div>
+
+    <div class="callout rules">
+      <p>The rule that makes January work, verbatim:
+      <em>&ldquo;EffectiveCost MUST be 0 when ChargeCategory is 'Purchase' and the purchase is intended to
+      cover future eligible charges.&rdquo;</em></p>
+      <p style="margin-top:.7em;">The purchase row carries the cash but no amortised cost, because the cost
+      belongs to the months that consume it. If it carried both, you would count the same $12,000 twice.</p>
+    </div>
+  </div>
+</section>
+
+<section id="invoice">
+  <div class="wrap">
+    <div class="eyebrow">The one that reconciles</div>
+    <h2>Only BilledCost matches the invoice — and the spec says so both ways</h2>
+
+    <p>This pair of statements is the most practically useful thing in the whole four-cost model, and they
+    sit in different sections so people rarely read them together.</p>
+
+    <div class="two-col">
+      <div class="panel good">
+        <h4><code class="font-mono">BilledCost</code> &mdash; a MUST</h4>
+        <p style="margin:0;font-size:.93rem;"><em>&ldquo;The sum of the BilledCost for rows in a given billing
+        period MUST match the sum of the invoices received for that billing period for a billing
+        account.&rdquo;</em></p>
+      </div>
+      <div class="panel bad">
+        <h4><code class="font-mono">EffectiveCost</code> &mdash; an explicit warning</h4>
+        <p style="margin:0;font-size:.93rem;"><em>&ldquo;The aggregated EffectiveCost for a billing period may
+        not match the charge received on the invoice for the same billing period.&rdquo;</em></p>
+      </div>
+    </div>
+
+    <p>So the answer to "which cost do I use?" depends entirely on who is asking. Finance reconciling to the
+    ledger needs <code class="font-mono">BilledCost</code> and nothing else will do. An engineering team
+    deciding whether a service is worth running needs
+    <code class="font-mono">EffectiveCost</code>, because that is the one that spreads a prepayment across
+    the months it actually covers.</p>
+
+    <div class="callout warn">
+      <p><strong>Where this goes wrong in practice.</strong> A showback built on
+      <code class="font-mono">EffectiveCost</code> is correct and will not tie to the invoice. A showback
+      built on <code class="font-mono">BilledCost</code> ties to the invoice and will show a team a
+      catastrophic January and eleven free months. Both are defensible; publishing one while someone else
+      assumes the other is what produces the meeting where nobody's numbers agree.</p>
+      <p style="margin-top:.7em;">Label the column on every chart. It costs one line and prevents the
+      argument.</p>
+    </div>
+  </div>
+</section>
+
+<section id="listcontracted">
+  <div class="wrap">
+    <div class="eyebrow">The other two</div>
+    <h2>List and Contracted are arithmetic, not opinions</h2>
+
+    <p>Unlike the first pair, these two are defined as a multiplication. The requirement is explicit:</p>
+
+    <div class="callout rules">
+      <p><em>&ldquo;When ListUnitPrice is present and not null, multiplying the ListUnitPrice by
+      PricingQuantity MUST produce the ListCost, except in cases of ChargeClass 'Correction'&hellip;&rdquo;</em></p>
+      <p style="margin-top:.7em;">And the same shape for <code class="font-mono">ContractedCost</code> with
+      <code class="font-mono">ContractedUnitPrice</code>, plus a defaulting rule:
+      <em>&ldquo;If negotiated discounts are not applicable, the Contracted Cost defaults to the List
+      Cost.&rdquo;</em></p>
+    </div>
+
+    <p>So the four columns split cleanly into two pairs with different natures:</p>
+
+    <div class="diagram" id="dg-pairs"></div>
+    <p class="diagram-caption">Two columns describe money that moved. Two describe what the same usage would
+    have cost at published or negotiated rates.</p>
+
+    <p>That makes the discount stack legible in one row.
+    <code class="font-mono">ListCost − ContractedCost</code> is your negotiated discount;
+    <code class="font-mono">ContractedCost − EffectiveCost</code> is what the commitment bought you. Both are
+    subtractions you can do without a join.</p>
+
+    <div class="callout warn">
+      <p><strong>The double-counting warning attached to both.</strong> v1.0 gives
+      <code class="font-mono">ListCost</code> and <code class="font-mono">ContractedCost</code> the identical
+      caution: when aggregating, exclude either the Purchase rows or the charges they cover, or you count the
+      commitment twice. And it hands you the filter:</p>
+      <p style="margin-top:.7em;"><em>&ldquo;Purchase charges that cover future eligible charges can be
+      identified by filtering for Charge Category 'Purchase' records with a Billed Cost greater than 0 and an
+      Effective Cost equal to 0.&rdquo;</em></p>
+      <p style="margin-top:.7em;">That is a genuinely useful one-liner. <code class="font-mono">BilledCost &gt;
+      0 AND EffectiveCost = 0</code> isolates every prepaid purchase in the dataset, with no reference to
+      commitment columns at all.</p>
+    </div>
+  </div>
+</section>
+
+<section id="choose">
+  <div class="wrap">
+    <div class="eyebrow">Choosing</div>
+    <h2>Which cost answers which question</h2>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">Pick the question</span>
+        <div class="seg" id="c-seg">
+          <button data-seg="invoice">Does this tie to the invoice?</button>
+          <button data-seg="team">What did this team really cost?</button>
+          <button data-seg="save">How much are we saving?</button>
+          <button data-seg="rate">Is our rate any good?</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <div id="c-answer"></div>
+      </div>
+      <div class="toy-foot" id="c-foot"></div>
+    </div>
+
+    <div class="callout good">
+      <p><strong>The habit worth forming.</strong> Before writing any cost query, say out loud whether you are
+      answering a cash question or a value question. Cash questions take
+      <code class="font-mono">BilledCost</code>. Value questions take
+      <code class="font-mono">EffectiveCost</code>. The other two exist to measure the gap between what you
+      paid and what you would have paid, and are almost never the number you report on their own.</p>
+    </div>
+  </div>
+</section>
+
+<section id="legacy">
+  <div class="wrap">
+    <div class="eyebrow">Why it has lasted</div>
+    <h2>Five releases and not one change</h2>
+
+    <p>The four-cost model shipped in FOCUS v1.0 in June 2024 and has survived every release since without
+    a single alteration to its definitions. Everything built on top of it inherits its shape:</p>
+
+    <ul>
+      <li>The <a href="../spec-1-4/focus-14-currency-chain.html">pricing-currency columns</a> in v1.2 are currency-scoped
+      restatements of these same metrics.</li>
+      <li><a href="../spec-1-4/focus-14-invoice-detail.html">Invoice Detail</a> in v1.4 reconciles on
+      <code class="font-mono">BilledCost</code> precisely because of the invoice-match MUST above.</li>
+      <li><a href="../spec-1-5/focus-15-pricing-columns.html">FR 2492, ratified in FOCUS 1.5,</a> tightens
+      <code class="font-mono">ListCost</code> and <code class="font-mono">ListUnitPrice</code> — the
+      first serious revisit of any of the four.</li>
+    </ul>
+
+    <p>That last one is worth knowing about if you use list-versus-effective savings figures. The columns are
+    stable; the question of <em>which list price</em> a provider should publish is not, and FOCUS 1.5 adds guidance
+    for negotiated tier configurations, but not a general rule for tier choice.</p>
+  </div>
+</section>
+
+
+<footer class="doc-footer">
+  <div class="wrap">
+
+    <p class="attn">The four-cost model shipped in <strong>FOCUS v1.0</strong>, generally available
+    20 June 2024, and its column definitions are unchanged through v1.4.
+    <code class="font-mono">BilledCost</code> and <code class="font-mono">EffectiveCost</code> carry
+    "Introduced 0.5"; <code class="font-mono">ContractedCost</code> carries 1.0 and
+    <code class="font-mono">ListCost</code> 1.0-preview. Descriptions and requirements are read verbatim from
+    the ratified v1.0 specification. Reservation amounts and rates in the widget are illustrative.</p>
+    <p>Source: <a href="https://focus.finops.org/focus-specification/v1-0/" target="_blank" rel="noopener">FOCUS Specification v1.0</a>,
+    &sect;2.2 (Billed Cost), &sect;2.21 (Contracted Cost), &sect;2.23 (Effective Cost), &sect;2.25 (List Cost).
+    Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under CC BY 4.0.</p>
+
+  </div>
+</footer>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+
+/* ---- tiny helpers shared by every FOCUS explainer ---- */
+var NS='http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){
+  var isSvg = ['svg','g','rect','text','line','path','circle','polygon','polyline','tspan','defs','marker','ellipse'].indexOf(tag)>-1;
+  var n = isSvg ? document.createElementNS(NS, tag) : document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==='text'){ n.textContent = attrs[k]; }
+    else if(k==='html'){ n.innerHTML = attrs[k]; }
+    else { n.setAttribute(k, attrs[k]); }
+  }
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function money(n, dp){ dp = (dp===undefined)?2:dp;
+  return '$' + n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+function num(n, dp){ dp = (dp===undefined)?0:dp;
+  return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+
+var TIP = document.getElementById('tooltip');
+function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('show'); tipMove(evt); }
+function tipMove(evt){
+  if(!TIP) return;
+  var x = (evt.clientX!==undefined) ? evt.clientX : 0, y = (evt.clientY!==undefined) ? evt.clientY : 0;
+  if(evt.type==='focus' && evt.target.getBoundingClientRect){
+    var r = evt.target.getBoundingClientRect(); x = r.left + r.width/2; y = r.top;
+  }
+  var w = TIP.offsetWidth, h = TIP.offsetHeight;
+  var left = Math.min(Math.max(8, x + 14), window.innerWidth - w - 8);
+  var top  = Math.max(8, y - h - 12);
+  TIP.style.left = left+'px'; TIP.style.top = top+'px';
+}
+function tipOff(){ if(TIP) TIP.classList.remove('show'); }
+function bindTip(node, htmlFn){
+  node.addEventListener('mouseenter', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('mousemove', tipMove);
+  node.addEventListener('mouseleave', tipOff);
+  node.addEventListener('focus', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('blur', tipOff);
+  if(!node.hasAttribute('tabindex')) node.setAttribute('tabindex','0');
+}
+/* segmented control: container with [data-seg] buttons */
+function segment(container, onChange){
+  var btns = container.querySelectorAll('button');
+  function set(v){
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed', btns[i].dataset.seg===v ? 'true':'false'); }
+    onChange(v);
+  }
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click', function(){ set(b.dataset.seg); }); })(btns[i]);
+  }
+  set(container.querySelector('button').dataset.seg);
+  return set;
+}
+
+
+/* ---------------- amortization walk ---------------- */
+var MONTHS={
+  0:{rows:[['2026-01','Purchase','12,000.00','0.00','12,000.00','12,000.00']],
+     kpi:[['Cash out this month','$12,000','BilledCost'],['Amortised cost','$0','EffectiveCost'],
+          ['Invoice for January','$12,000','matches BilledCost']],
+     foot:'The purchase row. <code class="font-mono">BilledCost</code> carries the full payment because that '+
+       'is what the invoice says. <code class="font-mono">EffectiveCost</code> is <strong>0</strong> by rule — '+
+       'this money buys future months, so none of the cost belongs to January.'},
+  1:{rows:[['2026-02','Usage','0.00','1,000.00','1,450.00','1,300.00']],
+     kpi:[['Cash out this month','$0','nothing was invoiced'],['Amortised cost','$1,000','EffectiveCost'],
+          ['Invoice for February','$0','matches BilledCost']],
+     foot:'A usage month covered by the reservation. Nothing is billed — you already paid — so '+
+       '<code class="font-mono">BilledCost</code> is 0 and the invoice agrees. '+
+       '<code class="font-mono">EffectiveCost</code> carries February\'s twelfth of the prepayment. '+
+       '<code class="font-mono">ListCost</code> shows what the same usage would have cost at rack rate.'},
+  2:{rows:[['2026-01','Purchase','12,000.00','0.00','12,000.00','12,000.00'],
+           ['2026-02','Usage','0.00','1,000.00','1,450.00','1,300.00'],
+           ['2026-03','Usage','0.00','1,000.00','1,450.00','1,300.00'],
+           ['…','…','…','…','…','…'],
+           ['2026-12','Usage','0.00','1,000.00','1,450.00','1,300.00']],
+     kpi:[['Σ BilledCost','$12,000','ties to the invoices'],['Σ EffectiveCost','$11,000','11 months × $1,000'],
+          ['Σ ListCost','$27,950','at published rates']],
+     foot:'Over the year the two columns tell different true stories. '+
+       '<code class="font-mono">BilledCost</code> sums to the cash that left the building, in the month it left. '+
+       '<code class="font-mono">EffectiveCost</code> spreads it across the months that consumed it. '+
+       '<span style="color:var(--ink-56);">(Eleven usage months shown here for a January purchase; the '+
+       'twelfth month\'s share lands outside this window.)</span>'}
+};
+(function(){
+  var tbody=document.querySelector('#m-table tbody'), kpi=document.getElementById('m-kpi'), foot=document.getElementById('m-foot');
+  segment(document.getElementById('m-seg'), function(i){
+    var M=MONTHS[+i];
+    tbody.innerHTML='';
+    M.rows.forEach(function(r){
+      var tr=el('tr',{},tbody);
+      r.forEach(function(v,j){
+        var td=el('td',{text:v},tr);
+        if(j===2&&v!=='0.00'&&v!=='…') td.style.cssText='font-weight:700;color:var(--series-a);';
+        if(j===3&&v!=='0.00'&&v!=='…') td.style.cssText='font-weight:700;color:var(--series-c);';
+        if((j===2||j===3)&&v==='0.00') td.style.color='var(--ink-56)';
+      });
+    });
+    kpi.innerHTML=M.kpi.map(function(k,n){
+      return '<div class="kpi'+(n===1?' accent':'')+'"><div class="kpi-label">'+k[0]+
+             '</div><div class="kpi-val">'+k[1]+'</div><div class="kpi-sub">'+k[2]+'</div></div>';}).join('');
+    foot.innerHTML=M.foot;
+  });
+})();
+
+/* ---------------- pairs diagram ---------------- */
+(function(){
+  var host=document.getElementById('dg-pairs'); if(!host) return;
+  var W=900,H=230;
+  var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img',
+    'aria-label':'BilledCost and EffectiveCost describe money that moved; ListCost and ContractedCost describe what the usage would have cost at published or negotiated rates.'},host);
+  el('rect',{x:0,y:0,width:W,height:H,fill:'var(--chart-surface)',rx:10},svg);
+
+  function group(x,title,sub,items,accent){
+    el('rect',{x:x,y:44,width:390,height:140,rx:9,fill:'#fff',stroke:accent,'stroke-width':1.8},svg);
+    var t=el('text',{x:x+20,y:36,'font-size':11.5,'font-weight':700,'letter-spacing':'.07em',fill:accent},svg);
+    t.textContent=title;
+    var s=el('text',{x:x+20,y:70,'font-size':12,fill:'var(--ink-72)'},svg); s.textContent=sub;
+    items.forEach(function(it,i){
+      var y=98+i*34;
+      var n=el('text',{x:x+20,y:y,'font-size':12.5,'font-weight':600,
+        'font-family':'IBM Plex Mono, monospace',fill:accent},svg);
+      n.textContent=it[0];
+      var d=el('text',{x:x+20,y:y+16,'font-size':10.8,fill:'var(--ink-56)'},svg);
+      d.textContent=it[1];
+    });
+  }
+  group(40,'MONEY THAT MOVED','What the provider actually charged',
+    [['BilledCost','cash basis · matches the invoice'],
+     ['EffectiveCost','amortised · spreads prepayments']],'var(--series-a)');
+  group(470,'WHAT IT WOULD HAVE COST','Reference rates × PricingQuantity',
+    [['ListCost','published rate, no discounts'],
+     ['ContractedCost','negotiated rate, before commitments']],'var(--focus-purple)');
+
+  var f=el('text',{x:40,y:208,'font-size':11.5,fill:'var(--ink-56)','font-style':'italic'},svg);
+  f.textContent='ListCost − ContractedCost = negotiated discount.   ContractedCost − EffectiveCost = what the commitment bought.';
+})();
+
+/* ---------------- which cost ---------------- */
+var ANSWERS={
+  invoice:{col:'BilledCost',
+    why:'<em>“The sum of the BilledCost for rows in a given billing period MUST match the sum of the invoices '+
+      'received for that billing period for a billing account.”</em> It is the only column with that guarantee.',
+    avoid:'<code class="font-mono">EffectiveCost</code> — the spec explicitly warns it <em>“may not match the '+
+      'charge received on the invoice.”</em>',
+    c:'var(--series-a)'},
+  team:{col:'EffectiveCost',
+    why:'It amortises prepayments across the periods that consumed them, so a team that used a reservation in '+
+      'August is charged for August rather than for whoever happened to buy it in January.',
+    avoid:'<code class="font-mono">BilledCost</code> — it would give one team a huge purchase month and everyone '+
+      'else eleven free ones.',
+    c:'var(--series-c)'},
+  save:{col:'ListCost − EffectiveCost',
+    why:'The full stack: published rate down to what you actually bore, negotiated discounts and commitments '+
+      'included. Split it if you need to attribute — <code class="font-mono">ListCost − ContractedCost</code> is '+
+      'the negotiated part.',
+    avoid:'Summing across Purchase rows and the charges they cover. Filter with '+
+      '<code class="font-mono">BilledCost &gt; 0 AND EffectiveCost = 0</code> to find them.',
+    c:'var(--focus-purple)'},
+  rate:{col:'ContractedCost vs ListCost',
+    why:'Both are unit price × <code class="font-mono">PricingQuantity</code> on the same quantity, so the ratio '+
+      'is a clean rate comparison uncontaminated by how much you used.',
+    avoid:'Trusting the result across providers without knowing which tier each publishes as list — see '+
+      '<a href="../spec-1-5/focus-15-pricing-columns.html">the pricing columns problem</a>.',
+    c:'var(--series-b)'}
+};
+(function(){
+  var host=document.getElementById('c-answer'), foot=document.getElementById('c-foot');
+  segment(document.getElementById('c-seg'), function(k){
+    var A=ANSWERS[k];
+    host.innerHTML=
+      '<div style="text-align:center;padding:18px 0 22px;">'+
+      '<div style="font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-56);margin-bottom:8px;">Use</div>'+
+      '<div style="font-family:\'IBM Plex Mono\',monospace;font-size:1.5rem;font-weight:700;color:'+A.c+';">'+A.col+'</div></div>'+
+      '<div class="two-col" style="margin:0;">'+
+      '<div class="panel good"><h4>Why</h4><p style="margin:0;font-size:.93rem;">'+A.why+'</p></div>'+
+      '<div class="panel bad"><h4>Watch out for</h4><p style="margin:0;font-size:.93rem;">'+A.avoid+'</p></div>'+
+      '</div>';
+    foot.innerHTML='All four columns are Mandatory and non-nullable, so every one of them is present on every '+
+      'row. Choosing correctly is entirely a question of which you read.';
+  });
+})();
+
+})();
+</script>
+</body>
+</html>

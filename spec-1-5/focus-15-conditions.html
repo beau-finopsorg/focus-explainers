@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conditions: why a column is missing — FOCUS 1.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --focus-purple:#bd3bfd;
+    --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --focus-green-ring:#009e76;
+    --focus-dark:#2B3F50;
+    --ink-92: rgba(0,0,0,.92);
+    --ink-72: rgba(0,0,0,.72);
+    --ink-56: rgba(0,0,0,.56);
+    --line-08: rgba(0,0,0,.08);
+    --line-12: rgba(0,0,0,.12);
+    --line-24: rgba(0,0,0,.24);
+    --bg-tint: rgba(0,0,0,.02);
+    --bg-panel:#f9fafa;
+    --bg-table-head:#f5f5f5;
+    --border-table:#e0e0e0;
+    --row-even:#f9f9f9;
+    --series-a:#2a78d6;
+    --series-b:#eb6834;
+    --series-c:#1baf7a;
+    --series-d:#8a5cd6;
+    --series-muted:#a9a79f;
+    --chart-surface:#fcfcfb;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:16px;}
+  body{
+    margin:0;
+    font-family:"IBM Plex Sans", sans-serif;
+    color:var(--ink-92);
+    background:#fff;
+    line-height:1.6;
+  }
+  .font-mono{font-family:"IBM Plex Mono", monospace;}
+  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
+  code{font-size:.9em;}
+
+  .site-content a{color:var(--focus-purple);}
+  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
+  h2{font-size:1.6rem; letter-spacing:-.01em;}
+  h3{font-size:1.1rem; margin-bottom:.4em;}
+  p{margin:0 0 1em;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+  section{padding:56px 0;}
+  section + section{border-top:1px solid var(--line-08);}
+  section[id]{scroll-margin-top:70px;}
+  h2,h3{scroll-margin-top:70px;}
+  .eyebrow{
+    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--focus-purple); margin-bottom:.6em;
+  }
+
+  /* ---------- doc header ---------- */
+  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
+  .doc-lede strong{color:var(--ink-92); font-weight:600;}
+  .doc-lede code{background:var(--focus-purple-tint); color:var(--focus-purple);
+    padding:1px 5px; border-radius:4px; font-size:.9em;}
+  .status-strip{
+    display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;
+  }
+  .status-chip{
+    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
+    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
+  }
+  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
+  .status-chip.draft{border-color:var(--focus-purple); color:#9b2fd6; background:var(--focus-purple-tint);}
+  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
+
+  /* ---------- generic components ---------- */
+  .callout{
+    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
+    padding:20px 24px; margin:20px 0;
+  }
+  .callout.rules{border-left:3px solid var(--focus-purple);}
+  .callout.warn{border-left:3px solid #eb6834;}
+  .callout.good{border-left:3px solid var(--focus-green);}
+  .callout ul{margin:0; padding-left:1.1em;}
+  .callout li{margin-bottom:.5em;}
+  .callout li:last-child{margin-bottom:0;}
+  .callout p:last-child{margin-bottom:0;}
+
+  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
+  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
+  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
+  thead th{background:var(--bg-table-head); font-weight:600;}
+  tbody tr:nth-child(even){background:var(--row-even);}
+  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
+
+  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
+  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
+  table.data-table th, table.data-table td{
+    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
+    border:1px solid var(--border-table); border-top:none; border-left:none;
+  }
+  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
+  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
+  table.data-table tr:last-child td{border-bottom:none;}
+  table.data-table tbody tr:nth-child(even){background:var(--row-even);}
+  .nullval{color:var(--ink-56); font-style:italic;}
+
+  .col-card{
+    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  }
+  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
+  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
+  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
+    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
+  }
+  .tag.grey{background:rgba(0,0,0,.05); color:var(--ink-56);}
+  .tag.green{background:rgba(31,163,130,.12); color:#14795f;}
+
+  pre.jsonblock{
+    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
+    white-space:pre;
+  }
+  .jsonblock .k{color:#8a3d99;}
+  .jsonblock .v-num{color:#0d6b3c;}
+  .jsonblock .v-str{color:#1c5cab;}
+  .jsonblock .cmt{color:var(--ink-56); font-style:italic;}
+  .jsonblock .hl{background:var(--focus-purple-tint); border-radius:3px; padding:1px 2px;}
+
+  /* ---------- diagrams ---------- */
+  .diagram{margin:28px 0;}
+  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
+  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
+
+  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
+  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
+  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
+  .legend-item .stat{color:var(--ink-56);}
+  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
+
+  .tooltip{
+    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
+    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:250px;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip .t-em{color:#ffd7a8;}
+
+  /* ---------- interactive toy chrome ---------- */
+  .toy{
+    border:1px solid var(--line-12); border-radius:10px; background:var(--chart-surface);
+    padding:0; margin:28px 0; overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  }
+  .toy-head{
+    padding:12px 18px; border-bottom:1px solid var(--line-08); background:#fff;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .toy-title{font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56);}
+  .toy-body{padding:20px 18px;}
+  .toy-foot{
+    padding:12px 18px; border-top:1px solid var(--line-08); background:#fff;
+    font-size:.84rem; color:var(--ink-72);
+  }
+
+  .seg{display:inline-flex; border:1px solid var(--line-12); border-radius:8px; overflow:hidden; background:#fff; flex-wrap:wrap;}
+  .seg button{
+    font-family:inherit; font-size:.85rem; font-weight:500; padding:7px 14px; border:none;
+    background:#fff; color:var(--ink-72); cursor:pointer; border-right:1px solid var(--line-08);
+    transition:background .12s ease, color .12s ease;
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button:hover{background:var(--bg-tint);}
+  .seg button[aria-pressed="true"]{background:var(--focus-purple-tint); color:var(--focus-purple); font-weight:600;}
+  .seg button:focus-visible{outline:2px solid var(--focus-green-ring); outline-offset:-2px;}
+
+  .switch-list{display:grid; gap:2px;}
+  .switch{
+    display:flex; align-items:flex-start; gap:12px; padding:10px 12px; border-radius:8px;
+    cursor:pointer; border:1px solid transparent; transition:background .12s ease;
+  }
+  .switch:hover{background:var(--bg-tint);}
+  .switch input{position:absolute; opacity:0; width:0; height:0;}
+  .switch .track{
+    flex:none; width:38px; height:21px; border-radius:999px; background:rgba(0,0,0,.16);
+    position:relative; transition:background .15s ease; margin-top:2px;
+  }
+  .switch .track::after{
+    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s ease;
+  }
+  .switch input:checked + .track{background:var(--focus-purple);}
+  .switch input:checked + .track::after{transform:translateX(17px);}
+  .switch input:focus-visible + .track{outline:2px solid var(--focus-green-ring); outline-offset:2px;}
+  .switch .sw-label{font-size:.9rem; line-height:1.4;}
+  .switch .sw-label .sw-id{font-family:"IBM Plex Mono", monospace; font-size:.84rem; font-weight:500;}
+  .switch .sw-label .sw-desc{display:block; color:var(--ink-56); font-size:.82rem; margin-top:1px;}
+
+  .slider-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
+  .slider-row label{font-size:.88rem; font-weight:500; min-width:190px;}
+  .slider-row input[type=range]{
+    flex:1; min-width:160px; accent-color:var(--focus-purple); height:4px;
+  }
+  .slider-row .val{
+    font-family:"IBM Plex Mono", monospace; font-size:.88rem; font-weight:600;
+    min-width:72px; text-align:right; color:var(--focus-purple);
+  }
+
+  .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;}
+  .kpi{
+    flex:1 1 150px; border:1px solid var(--line-12); border-radius:8px; padding:12px 14px; background:#fff;
+  }
+  .kpi .kpi-label{font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-56); margin-bottom:4px;}
+  .kpi .kpi-val{font-family:"IBM Plex Mono", monospace; font-size:1.28rem; font-weight:600; line-height:1.2;}
+  .kpi .kpi-sub{font-size:.78rem; color:var(--ink-56); margin-top:3px;}
+  .kpi.accent .kpi-val{color:var(--focus-purple);}
+  .kpi.good .kpi-val{color:#14795f;}
+  .kpi.bad .kpi-val{color:#c14a1c;}
+
+  .pill-list{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0;}
+  .pill{
+    font-size:.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line-12);
+    background:#fff; color:var(--ink-72); font-family:"IBM Plex Mono", monospace;
+  }
+  .pill.on{background:var(--focus-purple-tint); border-color:var(--focus-purple); color:var(--focus-purple); font-weight:600;}
+  .pill.off{opacity:.4; text-decoration:line-through;}
+  .pill.new{background:rgba(31,163,130,.1); border-color:var(--focus-green); color:#14795f; font-weight:600;}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0;}
+  .panel{
+    border:1px solid var(--line-12); border-radius:8px; background:#fff; padding:16px 18px;
+  }
+  .panel h4{margin:0 0 .5em; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); font-weight:600;}
+  .panel.bad{border-top:3px solid #eb6834;}
+  .panel.good{border-top:3px solid var(--focus-green);}
+
+  .steps{counter-reset:step; margin:20px 0; padding:0; list-style:none;}
+  .steps li{
+    counter-increment:step; position:relative; padding-left:40px; margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step); position:absolute; left:0; top:1px;
+    width:26px; height:26px; border-radius:50%; background:var(--focus-purple-tint);
+    color:var(--focus-purple); font-weight:700; font-size:.82rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+
+  footer.doc-footer{padding:30px 0 0; font-size:.84rem; color:var(--ink-56); border-top:1px solid var(--line-08);}
+  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
+  footer.doc-footer .attn{color:var(--ink-72);}
+  footer.doc-footer .draft-note{
+    border-left:3px solid var(--focus-purple); padding:2px 0 2px 14px; margin-bottom:16px; color:var(--ink-72);
+  }
+
+  @media (max-width: 1023px){
+    .two-col{grid-template-columns:1fr;}
+  }
+  @media (max-width: 767px){
+    html{font-size:12px;}
+    table{font-size:1rem;}
+    .slider-row label{min-width:100%;}
+    /* prose tables scroll rather than pushing the page wide */
+    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
+    .seg{max-width:100%;}
+    .seg button{padding:7px 10px;}
+  }
+@media (max-width:767px){#c-grid{grid-template-columns:1fr !important;}}</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+
+<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.5 <span class="sep">/</span> Conditions</p>
+<h1 class="doc-title">Why that column is empty</h1>
+<p class="doc-lede">Null used to mean three different things and you could not tell which. FOCUS 1.5 promotes <strong>26 named operating model conditions</strong> into the specification, so a missing column becomes a documented fact instead of a mystery.</p>
+<div class="status-strip"><span class="status-chip live">Ratified · FOCUS 1.5</span><span class="status-chip ">26 operating model conditions</span></div>
+<hr class="doc-rule">
+<aside class="ratified-note" role="note"><p><strong>What ratified in FOCUS 1.5 (December 3, 2026).</strong> This page was first written against the working draft in August and September 2026. The body below keeps that account, including FR and PR numbers, as history. Where it differs from this note, this note and the <a href="https://focus.finops.org/docs/specification/v1-5/">ratified specification</a> are right.</p><ul><li>Conditions ratified as <strong>operating model conditions</strong>, and there are 26 of them, not 25. Each Conditional column now names its condition in its constraints. For example, <code>ListUnitPrice</code>, <code>ContractedUnitPrice</code>, and <code>SkuPriceDetails</code> name Includes Unit Pricing. <code>AvailabilityZone</code> names Includes Availability Zones, and <code>ResourceId</code> names Includes Provisioned Resources. The "wiring still in progress" point below is resolved.</li><li>Names in the working-draft list below that are <strong>not</strong> ratified conditions: <code>IncludesListUnitPrices</code>, <code>IncludesNegotiatedPricing</code>, <code>IncludesVirtualCurrency</code>, <code>IncludesSkuPrices</code>, and <code>IncludesRecommendations</code>. The quoted <code>IncludesListUnitPrices</code> rule did not ratify.</li><li>Ratified conditions not in the list below include Includes Requester Attribution, Includes Quantity Tier Pricing, Includes Purchases, Includes Usage Measurement, Includes Payable Invoices, Includes Purchase Order Numbers, Includes Partial Upfront Payments, Includes Resource Type Assignment, Includes Consumption Currency, Includes Billing and Payment Currency Differences, and Includes Aggregation Level Currency Differences. See the <a href="https://focus.finops.org/docs/specification/v1-5/">specification</a> for the full list.</li><li><span class="uncertain">Not verified:</span> the six-category grouping below. The ratified specification pages read for this check do not show categories.</li></ul></aside>
+
+
+
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The problem</div>
+    <h2>An empty column is not an answer</h2>
+
+    <p>You join a new provider's FOCUS export into your warehouse. Half of
+    <code class="font-mono">CommitmentDiscountId</code> is null. So is all of
+    <code class="font-mono">AvailabilityZone</code>. <code class="font-mono">ListUnitPrice</code> is populated
+    for some services and not others.</p>
+
+    <p>Three possible explanations, and until FOCUS 1.5 you had no way to tell them apart:</p>
+
+    <div class="two-col">
+      <div class="panel bad">
+        <h4>Is it a bug?</h4>
+        <p style="margin:0; font-size:.92rem;">The provider's export pipeline is broken and dropping values it
+        should be sending. You should open a ticket.</p>
+      </div>
+      <div class="panel bad">
+        <h4>Is it a conformance failure?</h4>
+        <p style="margin:0; font-size:.92rem;">The column is required and they simply aren't populating it.
+        You should escalate, and possibly not trust the rest of the dataset.</p>
+      </div>
+    </div>
+    <div class="panel good" style="margin:0 0 20px;">
+      <h4>Or is it correct?</h4>
+      <p style="margin:0; font-size:.92rem;">This provider genuinely does not have availability zones, or does
+      not sell commitment discounts, or does not publish list prices. The column is empty because there is
+      nothing to put in it, and that is a perfectly conformant dataset.</p>
+    </div>
+
+    <p>The third case is by far the most common, and it was the hardest to confirm. The information existed
+    &mdash; in a separate downstream artifact called the <strong>Requirements Model</strong>, which enumerated
+    the applicability criteria deciding when a Conditional column must appear. It defined criteria with names
+    like <code class="font-mono">TAGGING_SUPPORTED</code> and
+    <code class="font-mono">REGION_SUPPORTED</code>. But it lived outside the specification, so a data
+    generator had to consult a second document to know what to publish, and conformance tooling had no spec
+    text to derive its checks from.</p>
+
+    <p>FR 1676 fixes this by promoting that logic into the specification itself, as a first-class construct.
+    It is <strong>merged</strong>.</p>
+  </div>
+</section>
+
+<section id="levels">
+  <div class="wrap">
+    <div class="eyebrow">Groundwork</div>
+    <h2>Four feature levels, derived mechanically</h2>
+
+    <p>Every FOCUS column carries a <em>feature level</em>. It is not a judgement call &mdash; the spec derives
+    it from the normative verb used to describe the column's existence:</p>
+
+    <table>
+      <caption>Feature levels, from FOCUS v1.4 &sect;1.7</caption>
+      <thead><tr><th style="width:20%">Level</th><th style="width:28%">Normative language</th><th>What it means for you</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Mandatory</strong></td><td>MUST, with no conditions</td>
+            <td>Always present. If it is missing, that is a conformance failure, full stop.</td></tr>
+        <tr><td><strong>Conditional</strong></td><td>MUST, <em>with</em> conditions on when it applies</td>
+            <td>Present when the condition is true. Absent means the condition is false &mdash; this is the interesting case.</td></tr>
+        <tr><td><strong>Recommended</strong></td><td>SHOULD</td>
+            <td>The provider is expected to publish it but may decline. Absence is not a failure.</td></tr>
+        <tr><td><strong>Optional</strong></td><td>MAY</td>
+            <td>Entirely the provider's choice. Never assume it is there.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn">
+      <p><strong>A wrinkle worth knowing.</strong> The opening sentence of &sect;1.7 in v1.4 says the
+      designation describes a column as <em>"Mandatory, Conditional, or Optional"</em> &mdash; omitting
+      Recommended. The criteria list immediately below it then defines Recommended, and the column tables use
+      it throughout. The prose is internally inconsistent; <strong>the set is four</strong>. If you have ever
+      been confused reading that section, you were reading it correctly.</p>
+    </div>
+
+    <p>Mandatory and Optional need no further machinery. <strong>Conditional</strong> is where all the
+    difficulty lives, because "with conditions" begs the question: which conditions, defined where, verifiable
+    how?</p>
+  </div>
+</section>
+
+<section id="conditions">
+  <div class="wrap">
+    <div class="eyebrow">The change</div>
+    <h2>Twenty-five named Conditions, in the spec</h2>
+
+    <p>FOCUS 1.5 adds a new spec construct with its own directory. The working draft's overview:</p>
+
+    <div class="callout rules">
+      <p><em>"Conditions represent verifiable states of an operating model that determine the requirement for
+      specific data elements to be present in a FOCUS-compliant dataset."</em></p>
+    </div>
+
+    <p>Each Condition is a full spec entity: a Condition ID, a Display Name, a Description, normative
+    Requirements, and a Version Introduced. They are named in PascalCase as
+    <code class="font-mono">Includes&hellip;</code> and grouped into six categories.</p>
+
+    <p>Underneath them sits a new glossary term, <strong>Operating Model</strong>, defined as
+    <em>"the collective set of capabilities, business concepts, and data constructs underlying a
+    FOCUS-compliant dataset."</em> A Condition is a testable statement about that operating model.</p>
+
+    <p>Try it. Below is a provider's operating model as a set of switches. Flip them and watch the schema
+    on the right change &mdash; not because the spec changed, but because a different provider is publishing.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">Operating model &rarr; schema</span>
+        <div class="seg" id="c-preset">
+          <button data-seg="full">Large cloud provider</button>
+          <button data-seg="saas">SaaS vendor</button>
+          <button data-seg="ai">AI inference API</button>
+          <button data-seg="dc">On-premises data center</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px;" id="c-grid">
+          <div>
+            <div style="font-size:.74rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-56); margin-bottom:8px;">Conditions</div>
+            <div class="switch-list" id="c-switches"></div>
+          </div>
+          <div>
+            <div style="font-size:.74rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-56); margin-bottom:8px;">Cost and Usage columns</div>
+            <div class="pill-list" id="c-cols" style="margin:0;"></div>
+            <div class="legend-row" style="margin-top:14px; font-size:.8rem;">
+              <span class="legend-item"><span class="pill" style="padding:1px 8px; font-size:.72rem;">Aa</span> Mandatory</span>
+              <span class="legend-item"><span class="pill on" style="padding:1px 8px; font-size:.72rem;">Aa</span> Conditional, present</span>
+              <span class="legend-item"><span class="pill off" style="padding:1px 8px; font-size:.72rem;">Aa</span> Conditional, absent</span>
+            </div>
+            <div style="margin-top:18px;" class="kpi-row" id="c-kpi"></div>
+          </div>
+        </div>
+      </div>
+      <div class="toy-foot" id="c-foot"></div>
+    </div>
+
+    <div class="callout">
+      <p><strong>Conditions compose.</strong> They are not a flat list of independent flags &mdash; some are
+      defined in terms of others. Verbatim from the working draft:</p>
+      <p style="margin-top:.7em; font-family:'IBM Plex Mono',monospace; font-size:.84rem; background:var(--bg-panel); padding:12px 14px; border-radius:6px; border:1px solid var(--line-12);">
+      IncludesListUnitPrices MUST evaluate to true when IncludesUnitPricing is true and the <em>operating
+      model</em> includes standard, non-discounted unit prices.<br><br>
+      IncludesListUnitPrices MUST evaluate to false when IncludesUnitPricing is false or the <em>operating
+      model</em> does not include standard, non-discounted unit prices.</p>
+      <p style="margin-top:.7em;">Turn off <code class="font-mono">IncludesUnitPricing</code> in the widget
+      above and watch <code class="font-mono">IncludesListUnitPrices</code> follow it down. That dependency is
+      now normative text, not tribal knowledge.</p>
+    </div>
+  </div>
+</section>
+
+<section id="catalog">
+  <div class="wrap">
+    <div class="eyebrow">Reference</div>
+    <h2>The twenty-five, by category</h2>
+
+    <div class="two-col" style="grid-template-columns:1fr;">
+      <div class="panel">
+        <h4>Pricing &mdash; 6</h4>
+        <div class="pill-list" style="margin:0;">
+          <span class="pill">IncludesListUnitPrices</span><span class="pill">IncludesMultiplePricingCategories</span>
+          <span class="pill">IncludesNegotiatedPricing</span><span class="pill">IncludesPricingBillingCurrencyDifferences</span>
+          <span class="pill">IncludesUnitPricing</span><span class="pill">IncludesVirtualCurrency</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>Commitment &mdash; 5</h4>
+        <div class="pill-list" style="margin:0;">
+          <span class="pill">IncludesCapacityReservations</span><span class="pill">IncludesCommitmentDiscounts</span>
+          <span class="pill">IncludesCommitmentPrograms</span><span class="pill">IncludesContractCommitments</span>
+          <span class="pill">IncludesPartialUpfrontPayments</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>Billing &mdash; 5</h4>
+        <div class="pill-list" style="margin:0;">
+          <span class="pill">IncludesAggregationLevelCurrencyDifferences</span>
+          <span class="pill">IncludesBillingAndPaymentCurrencyDifferences</span>
+          <span class="pill">IncludesPayableInvoices</span><span class="pill">IncludesPurchaseOrderNumbers</span>
+          <span class="pill">IncludesUsageMeasurement</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>Resource &mdash; 4</h4>
+        <div class="pill-list" style="margin:0;">
+          <span class="pill">IncludesAvailabilityZones</span><span class="pill">IncludesProvisionedResources</span>
+          <span class="pill">IncludesRegions</span><span class="pill">IncludesResourceTypeAssignment</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>Account &mdash; 3</h4>
+        <div class="pill-list" style="margin:0;">
+          <span class="pill">IncludesMultipleBillingAccountTypes</span><span class="pill">IncludesMultipleSubAccountTypes</span>
+          <span class="pill">IncludesSubAccounts</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h4>Allocation &mdash; 2</h4>
+        <div class="pill-list" style="margin:0;">
+          <span class="pill">IncludesSplitCostAllocation</span><span class="pill">IncludesTags</span>
+        </div>
+      </div>
+    </div>
+
+    <p style="margin-top:20px;">Note that the two 1.5 dataset proposals introduce their own conditions on the
+    same pattern &mdash; <code class="font-mono">IncludesSkuPrices</code> and
+    <code class="font-mono">IncludesRecommendations</code> &mdash; which is how a whole
+    <em>dataset</em>, not just a column, becomes Conditional. The mechanism generalises.</p>
+  </div>
+</section>
+
+<section id="sowhat">
+  <div class="wrap">
+    <div class="eyebrow">Why it matters</div>
+    <h2>Absence becomes information</h2>
+
+    <p>This is the least glamorous item in FOCUS 1.5 and arguably the most useful, because it changes what a
+    null <em>means</em>.</p>
+
+    <ol class="steps">
+      <li><strong>You can stop guessing.</strong> A missing Conditional column now maps to a named, defined,
+      spec-level condition evaluating false for that provider. That is a documented fact about the provider's
+      business, not an unexplained gap in your pipeline.</li>
+      <li><strong>Validators get better.</strong> Conformance tooling can derive checks from spec text
+      instead of an external artifact that may lag the spec. A validator can ask "you left this null &mdash;
+      which condition is false?" and expect a real answer.</li>
+      <li><strong>Provider comparison becomes structured.</strong> Two providers' operating models are now
+      comparable as a set of 25 booleans rather than a prose FAQ. "Which of our vendors support tags?" is a
+      lookup.</li>
+      <li><strong>Onboarding a new feed gets shorter.</strong> The first question when integrating a
+      provider &mdash; what will actually be populated? &mdash; has a spec-shaped answer before you write a
+      line of code.</li>
+    </ol>
+
+    <div class="callout warn">
+      <p><strong>One caveat verified in the draft.</strong> The Conditions exist as standalone entities, but
+      the cross-referencing back from individual columns looks incomplete. For example,
+      <code class="font-mono">listunitprice.md</code> in the working draft does not yet reference
+      <code class="font-mono">IncludesListUnitPrices</code>. The construct has landed; the wiring of every
+      Conditional column to its condition is still in progress. Expect this to tighten before ratification.</p>
+    </div>
+
+    <div class="callout good">
+      <p><strong>What to do today.</strong> Build the 25-condition profile for each provider you ingest, even
+      before they publish it. You can infer most of them from data you already hold, and the exercise
+      immediately tells you which of your null-handling rules are load-bearing and which are superstition.</p>
+    </div>
+  </div>
+</section>
+
+
+<footer class="doc-footer">
+  <div class="wrap">
+
+    <p class="draft-note"><strong>Status as of 28 August 2026.</strong> FR 1676 is <strong>merged</strong> into
+    the FOCUS 1.5 working draft (PRs #2351, #2413). The 25 condition names, their six categories, the
+    Operating Model glossary definition and the quoted normative text are all read from the working-draft
+    source. Feature-level definitions are quoted from ratified FOCUS v1.4 &sect;1.7. FOCUS 1.5 ratifies
+    3 December 2026. The interactive column list is a representative subset chosen for clarity, not the
+    complete Cost and Usage schema.</p>
+    <p>Sources: <a href="https://focus.finops.org/focus-1-5-release-scope/" target="_blank" rel="noopener">FOCUS 1.5 release scope</a> &middot;
+    <a href="https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/1676" target="_blank" rel="noopener">FR 1676</a> &middot;
+    <a href="https://focus.finops.org/focus-specification/v1-4/" target="_blank" rel="noopener">FOCUS Specification v1.4</a>, &sect;1.7.
+    Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under CC BY 4.0.</p>
+
+  </div>
+</footer>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+
+/* ---- tiny helpers shared by every FOCUS explainer ---- */
+var NS='http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){
+  var isSvg = ['svg','g','rect','text','line','path','circle','polygon','polyline','tspan','defs','marker','ellipse'].indexOf(tag)>-1;
+  var n = isSvg ? document.createElementNS(NS, tag) : document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==='text'){ n.textContent = attrs[k]; }
+    else if(k==='html'){ n.innerHTML = attrs[k]; }
+    else { n.setAttribute(k, attrs[k]); }
+  }
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function money(n, dp){ dp = (dp===undefined)?2:dp;
+  return '$' + n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+function num(n, dp){ dp = (dp===undefined)?0:dp;
+  return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+
+var TIP = document.getElementById('tooltip');
+function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('show'); tipMove(evt); }
+function tipMove(evt){
+  if(!TIP) return;
+  var x = (evt.clientX!==undefined) ? evt.clientX : 0, y = (evt.clientY!==undefined) ? evt.clientY : 0;
+  if(evt.type==='focus' && evt.target.getBoundingClientRect){
+    var r = evt.target.getBoundingClientRect(); x = r.left + r.width/2; y = r.top;
+  }
+  var w = TIP.offsetWidth, h = TIP.offsetHeight;
+  var left = Math.min(Math.max(8, x + 14), window.innerWidth - w - 8);
+  var top  = Math.max(8, y - h - 12);
+  TIP.style.left = left+'px'; TIP.style.top = top+'px';
+}
+function tipOff(){ if(TIP) TIP.classList.remove('show'); }
+function bindTip(node, htmlFn){
+  node.addEventListener('mouseenter', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('mousemove', tipMove);
+  node.addEventListener('mouseleave', tipOff);
+  node.addEventListener('focus', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('blur', tipOff);
+  if(!node.hasAttribute('tabindex')) node.setAttribute('tabindex','0');
+}
+/* segmented control: container with [data-seg] buttons */
+function segment(container, onChange){
+  var btns = container.querySelectorAll('button');
+  function set(v){
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed', btns[i].dataset.seg===v ? 'true':'false'); }
+    onChange(v);
+  }
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click', function(){ set(b.dataset.seg); }); })(btns[i]);
+  }
+  set(container.querySelector('button').dataset.seg);
+  return set;
+}
+
+
+var CONDS=[
+  {id:'IncludesRegions',            d:'Sells capacity in named geographic regions'},
+  {id:'IncludesAvailabilityZones',  d:'Regions are subdivided into zones',           dep:'IncludesRegions'},
+  {id:'IncludesSubAccounts',        d:'Billing account contains sub-accounts'},
+  {id:'IncludesTags',               d:'Customer can apply their own tags'},
+  {id:'IncludesUnitPricing',        d:'Charges have a per-unit rate at all'},
+  {id:'IncludesListUnitPrices',     d:'Publishes standard, non-discounted unit prices', dep:'IncludesUnitPricing'},
+  {id:'IncludesNegotiatedPricing',  d:'Customers can hold negotiated rates',            dep:'IncludesUnitPricing'},
+  {id:'IncludesCommitmentDiscounts',d:'Sells reservations or savings-plan style discounts'},
+  {id:'IncludesProvisionedResources',d:'Charges attach to identifiable resources'},
+  {id:'IncludesSplitCostAllocation',d:'Publishes its own split of shared costs'}
+];
+var COLMAP=[
+  {col:'BilledCost',            always:true},
+  {col:'EffectiveCost',         always:true},
+  {col:'ChargeCategory',        always:true},
+  {col:'BillingAccountId',      always:true},
+  {col:'ServiceCategory',       always:true},
+  {col:'RegionId',              on:'IncludesRegions'},
+  {col:'RegionName',            on:'IncludesRegions'},
+  {col:'AvailabilityZone',      on:'IncludesAvailabilityZones'},
+  {col:'SubAccountId',          on:'IncludesSubAccounts'},
+  {col:'SubAccountName',        on:'IncludesSubAccounts'},
+  {col:'Tags',                  on:'IncludesTags'},
+  {col:'PricingUnit',           on:'IncludesUnitPricing'},
+  {col:'PricingQuantity',       on:'IncludesUnitPricing'},
+  {col:'ListUnitPrice',         on:'IncludesListUnitPrices'},
+  {col:'ContractedUnitPrice',   on:'IncludesNegotiatedPricing'},
+  {col:'CommitmentDiscountId',  on:'IncludesCommitmentDiscounts'},
+  {col:'CommitmentDiscountType',on:'IncludesCommitmentDiscounts'},
+  {col:'ResourceId',            on:'IncludesProvisionedResources'},
+  {col:'ResourceName',          on:'IncludesProvisionedResources'},
+  {col:'AllocatedResourceId',   on:'IncludesSplitCostAllocation'},
+  {col:'AllocatedMethodId',     on:'IncludesSplitCostAllocation'}
+];
+var PRESETS={
+  full:{on:['IncludesRegions','IncludesAvailabilityZones','IncludesSubAccounts','IncludesTags',
+            'IncludesUnitPricing','IncludesListUnitPrices','IncludesNegotiatedPricing',
+            'IncludesCommitmentDiscounts','IncludesProvisionedResources','IncludesSplitCostAllocation'],
+        note:'Everything on. This is the operating model FOCUS was originally shaped around, and the one most people picture when they read the spec.'},
+  saas:{on:['IncludesSubAccounts','IncludesUnitPricing','IncludesListUnitPrices','IncludesNegotiatedPricing'],
+        note:'No regions, no zones, no tags, no resources. A seat-based SaaS vendor can be fully conformant while leaving a third of the schema null — and now you can prove that rather than assume it.'},
+  ai:{on:['IncludesRegions','IncludesUnitPricing','IncludesListUnitPrices','IncludesNegotiatedPricing'],
+      note:'Regions but no zones. Per-token unit pricing, both list and negotiated. No provisioned resources — inference calls are not things you own — so the resource columns stay null by design.'},
+  dc:{on:['IncludesSubAccounts','IncludesTags','IncludesProvisionedResources','IncludesSplitCostAllocation','IncludesUnitPricing'],
+      note:'An internal data center publishing FOCUS to its own business units. Real hardware and real tags, but no list price and nothing negotiated — there is no external rate card. Split cost allocation matters a lot here.'}
+};
+(function(){
+  var state={};
+  CONDS.forEach(function(c){ state[c.id]=true; });
+  var swHost=document.getElementById('c-switches'), colHost=document.getElementById('c-cols');
+  var kpi=document.getElementById('c-kpi'), foot=document.getElementById('c-foot');
+  var currentNote='';
+
+  function enforce(){
+    /* dependent conditions cannot be true when their parent is false */
+    CONDS.forEach(function(c){
+      if(c.dep && !state[c.dep]) state[c.id]=false;
+    });
+  }
+  function renderSwitches(){
+    swHost.innerHTML='';
+    CONDS.forEach(function(c){
+      var lab=el('label',{class:'switch'},swHost);
+      var blocked = c.dep && !state[c.dep];
+      if(blocked){ lab.style.opacity='.45'; }
+      var inp=el('input',{type:'checkbox'},lab);
+      inp.checked=!!state[c.id]; inp.disabled=!!blocked;
+      el('span',{class:'track'},lab);
+      var t=el('span',{class:'sw-label'},lab);
+      t.innerHTML='<span class="sw-id">'+c.id+'</span><span class="sw-desc">'+c.d+
+        (c.dep?(' <em>· requires '+c.dep+'</em>'):'')+'</span>';
+      inp.addEventListener('change',function(){ state[c.id]=inp.checked; currentNote=''; render(); });
+    });
+  }
+  function render(){
+    enforce();
+    renderSwitches();
+    colHost.innerHTML='';
+    var present=0, absent=0;
+    COLMAP.forEach(function(m){
+      var on = m.always || state[m.on];
+      if(on) present++; else absent++;
+      var p=el('span',{class:'pill '+(m.always?'':(on?'on':'off')),text:m.col},colHost);
+      if(!m.always){
+        p.title = on ? (m.on+' = true') : (m.on+' = false');
+      } else { p.title='Mandatory — always present'; }
+    });
+    kpi.innerHTML=
+      '<div class="kpi"><div class="kpi-label">Populated</div><div class="kpi-val">'+present+
+        '</div><div class="kpi-sub">of '+COLMAP.length+' shown</div></div>'+
+      '<div class="kpi accent"><div class="kpi-label">Null by design</div><div class="kpi-val">'+absent+
+        '</div><div class="kpi-sub">not a bug, not a failure</div></div>';
+    foot.innerHTML = currentNote || ('Struck-through columns are absent because a named condition evaluates '+
+      'false. Hover any one of them to see which. That sentence is the whole point of FR 1676.');
+  }
+  segment(document.getElementById('c-preset'), function(v){
+    var p=PRESETS[v];
+    CONDS.forEach(function(c){ state[c.id]= p.on.indexOf(c.id)>-1; });
+    currentNote=p.note;
+    render();
+  });
+})();
+
+})();
+</script>
+</body>
+</html>

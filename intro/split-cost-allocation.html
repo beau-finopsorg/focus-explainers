@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Split Cost Allocation, intuitively — FOCUS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --focus-purple:#bd3bfd;
+    --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --focus-dark:#2B3F50;
+    --ink-92: rgba(0,0,0,.92);
+    --ink-72: rgba(0,0,0,.72);
+    --ink-56: rgba(0,0,0,.56);
+    --line-08: rgba(0,0,0,.08);
+    --line-12: rgba(0,0,0,.12);
+    --line-24: rgba(0,0,0,.24);
+    --bg-tint: rgba(0,0,0,.02);
+    --bg-panel:#f9fafa;
+    --bg-table-head:#f5f5f5;
+    --border-table:#e0e0e0;
+    --row-even:#f9f9f9;
+    /* chart series — dataviz reference palette, slots 1–3, used as documented (no re-stepping) */
+    --series-a:#2a78d6; /* blue   — Team A */
+    --series-b:#eb6834; /* orange — Team B */
+    --series-c:#1baf7a; /* aqua   — Team C */
+    --series-unalloc:#a9a79f; /* muted, non-series: unallocated remainder */
+    --chart-surface:#fcfcfb;
+    --chart-gap:#ffffff;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:16px;}
+  body{
+    margin:0;
+    font-family:"IBM Plex Sans", sans-serif;
+    color:var(--ink-92);
+    background:#fff;
+    line-height:1.6;
+  }
+  .font-mono{font-family:"IBM Plex Mono", monospace;}
+  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
+
+  .site-content a{color:var(--focus-purple);}
+  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
+  h2{font-size:1.6rem; letter-spacing:-.01em;}
+  h3{font-size:1.1rem; margin-bottom:.4em;}
+  p{margin:0 0 1em;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+  section{padding:56px 0;}
+  section + section{border-top:1px solid var(--line-08);}
+  .eyebrow{
+    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--focus-purple); margin-bottom:.6em;
+  }
+
+  /* ---------- doc header ---------- */
+  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
+  .doc-lede strong{color:var(--ink-92); font-weight:600;}
+  .status-strip{display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;}
+  .status-chip{
+    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
+    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
+  }
+  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
+  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
+
+  /* ---------- generic components ---------- */
+  .callout{
+    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
+    padding:20px 24px; margin:20px 0;
+  }
+  .callout.rules{border-left:3px solid var(--focus-purple);}
+  .callout ul{margin:0; padding-left:1.1em;}
+  .callout li{margin-bottom:.5em;}
+  .callout li:last-child{margin-bottom:0;}
+
+  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
+  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
+  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
+  thead th{background:var(--bg-table-head); font-weight:600;}
+  tbody tr:nth-child(even){background:var(--row-even);}
+  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
+
+  .col-card{
+    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  }
+  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
+  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
+  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
+    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
+  }
+
+  pre.jsonblock{
+    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
+  }
+  .jsonblock .k{color:#8a3d99;}
+  .jsonblock .v-num{color:#0d6b3c;}
+  .jsonblock .v-str{color:#1c5cab;}
+
+  /* ---------- diagrams ---------- */
+  .diagram{margin:28px 0;}
+  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
+  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
+
+  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
+  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
+  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
+  .legend-item .stat{color:var(--ink-56);}
+  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
+
+  .tooltip{
+    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
+    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:220px;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip .t-ratio{color:#ffd7a8;}
+
+  .bar-seg{cursor:pointer;}
+  .bar-seg:hover{filter:brightness(1.06);}
+
+  .check{color:var(--focus-green); font-weight:700;}
+  section[id]{scroll-margin-top:70px;}
+  h2,h3{scroll-margin-top:70px;}
+
+  .state-pill{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 11px; border-radius:999px;
+    border:1px solid var(--line-24); color:var(--ink-72); margin-bottom:8px;
+  }
+  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
+  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
+  table.data-table th, table.data-table td{
+    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
+    border:1px solid var(--border-table); border-top:none; border-left:none;
+  }
+  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
+  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
+  table.data-table tr:last-child td{border-bottom:none;}
+  table.data-table tr:nth-child(even){background:var(--row-even);}
+  table.data-table td.unalloc-row{background:rgba(0,0,0,.035);}
+  .nullval{color:var(--ink-56); font-style:italic;}
+
+  footer.doc-footer{padding:30px 0 0; border-top:1px solid var(--line-08); font-size:.84rem; color:var(--ink-56);}
+  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
+  footer.doc-footer .attn{color:var(--ink-72);}
+
+  @media (max-width: 1023px){
+    section{padding:44px 0;}
+  }
+  @media (max-width: 767px){
+    html{font-size:12px;}
+    section{padding:32px 0;}
+    table{font-size:1rem;}
+    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
+  }
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+
+
+<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.3 <span class="sep">/</span> Split Cost Allocation</p>
+<h1 class="doc-title">Split Cost Allocation, intuitively</h1>
+<p class="doc-lede">One meter, several tenants, one honest way to divide the bill.
+Here&rsquo;s the mental model behind FOCUS&rsquo;s <strong>Data Generator-Calculated Split Cost Allocation</strong>
+feature, in five minutes.</p>
+<div class="status-strip"><span class="status-chip live">Ratified &middot; FOCUS v1.3</span><span class="status-chip ">5 columns</span><span class="status-chip ">Conditional &amp; Recommended</span><span class="status-chip ">Opt-in at the source</span></div>
+<hr class="doc-rule">
+
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The problem</div>
+    <h2>Some things are billed once but used by many</h2>
+    <p>FOCUS usually assumes a clean link between one charge and one consumer: a row has a
+    <code class="font-mono">ResourceId</code>, and that resource's cost belongs to whoever owns it. That
+    breaks down for shared infrastructure. A Kubernetes node, a shared database engine, a storage pool:
+    the provider bills it as <em>one</em> line item, but several teams' workloads actually ran on it.</p>
+    <p>Split Cost Allocation (SCA) is FOCUS's answer: a standard shape for a provider (or an internal
+    platform team) to say, "here's the one charge for the shared thing, and here's how we divided it
+    among the people who actually used it."</p>
+
+    <div class="diagram" id="dg-hook"></div>
+    <p class="diagram-caption">One billed resource, several consumers drawing on it. Nothing here is visible
+    to FOCUS until a data generator does the split and reports it.</p>
+  </div>
+</section>
+
+<section id="mechanic">
+  <div class="wrap">
+    <div class="eyebrow">The mechanic</div>
+    <h2>One origin charge becomes several allocated charges</h2>
+    <p>Picture the node's ordinary FOCUS row: <code class="font-mono">ResourceId</code> = the node,
+    with its usual <code class="font-mono">BilledCost</code> and <code class="font-mono">EffectiveCost</code>.
+    Call that the <strong>origin charge</strong>. When a data generator supports SCA, it reports that same
+    cost again as a set of <strong>allocated charges</strong>, one per consumer, each carrying a slice.</p>
+
+    <div class="diagram" id="dg-bar"></div>
+    <div class="legend-row" id="dg-bar-legend"></div>
+    <p class="diagram-caption">A $120 node charge, split four ways. Hover a segment for detail.</p>
+
+    <p>The origin <code class="font-mono">ResourceId</code> stays the node on every row, nothing about the
+    physical resource is invented. What changes is a new column, <code class="font-mono">AllocatedResourceId</code>,
+    naming the actual consumer each row's slice belongs to.</p>
+
+    <div class="callout rules">
+      <p style="margin-bottom:.6em;"><strong>The invariant that makes it trustworthy:</strong> every slice's
+      <code class="font-mono">AllocatedRatio</code>, summed across all allocated rows from one origin charge,
+      MUST equal 1 (100%). <span class="check">✓ 0.40 + 0.35 + 0.15 + 0.10 = 1.00</span> above. No cost is
+      invented, and none goes missing.</p>
+    </div>
+
+    <p>Notice the gray slice: an <strong>unallocated remainder</strong> is allowed, for idle capacity or
+    overhead nobody's workload accounts for. It still carries <code class="font-mono">AllocatedMethodId</code>
+    (it's part of the split), but its <code class="font-mono">AllocatedResourceId</code> is null, because it
+    isn't attributed to anyone.</p>
+
+    <h3 style="margin-top:36px;">Before and after, as rows</h3>
+    <p>The bar above is a picture of exactly one row becoming four. Here are those rows, with illustrative
+    values, not any specific vendor's actual export. This is also the table-view twin of the chart: every
+    value it shows in color, this shows in text.</p>
+
+    <span class="state-pill">SCA off</span>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ChargePeriodStart</th><th>ResourceId</th><th>ResourceName</th><th>ServiceName</th>
+            <th>BilledCost</th><th>EffectiveCost</th><th>AllocatedMethodId</th><th>AllocatedResourceId</th>
+            <th>AllocatedResourceName</th><th>AllocatedTags</th><th>AllocatedMethodDetails</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>2026-08-19T14:00:00Z</td><td>node-7</td><td>gke-prod-node-7</td><td>Compute</td>
+            <td>120.00</td><td>120.00</td>
+            <td><span class="nullval">null</span></td><td><span class="nullval">null</span></td>
+            <td><span class="nullval">null</span></td><td><span class="nullval">null</span></td>
+            <td><span class="nullval">null</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:-10px; margin-bottom:28px; font-size:.86rem; color:var(--ink-56);">One row for the
+    hour. All five allocation columns are null, this charge isn't part of any split.</p>
+
+    <span class="state-pill">SCA on, 4-way split</span>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ChargePeriodStart</th><th>ResourceId</th><th>ResourceName</th><th>ServiceName</th>
+            <th>BilledCost</th><th>EffectiveCost</th><th>AllocatedMethodId</th><th>AllocatedResourceId</th>
+            <th>AllocatedResourceName</th><th>AllocatedTags</th><th>AllocatedMethodDetails</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>2026-08-19T14:00:00Z</td><td>node-7</td><td>gke-prod-node-7</td><td>Compute</td>
+            <td>48.00</td><td>48.00</td>
+            <td>cpu-seconds-v1</td><td>team-a-checkout</td><td>Team A workload</td>
+            <td>{"team/name":"Team A"}</td>
+            <td>{"Elements":[{"AllocatedRatio":0.40,"UsageUnit":"CPU","UsageQuantity":8}]}</td>
+          </tr>
+          <tr>
+            <td>2026-08-19T14:00:00Z</td><td>node-7</td><td>gke-prod-node-7</td><td>Compute</td>
+            <td>42.00</td><td>42.00</td>
+            <td>cpu-seconds-v1</td><td>team-b-search</td><td>Team B workload</td>
+            <td>{"team/name":"Team B"}</td>
+            <td>{"Elements":[{"AllocatedRatio":0.35,"UsageUnit":"CPU","UsageQuantity":7}]}</td>
+          </tr>
+          <tr>
+            <td>2026-08-19T14:00:00Z</td><td>node-7</td><td>gke-prod-node-7</td><td>Compute</td>
+            <td>18.00</td><td>18.00</td>
+            <td>cpu-seconds-v1</td><td>team-c-batch</td><td>Team C workload</td>
+            <td>{"team/name":"Team C"}</td>
+            <td>{"Elements":[{"AllocatedRatio":0.15,"UsageUnit":"CPU","UsageQuantity":3}]}</td>
+          </tr>
+          <tr>
+            <td class="unalloc-row">2026-08-19T14:00:00Z</td><td class="unalloc-row">node-7</td>
+            <td class="unalloc-row">gke-prod-node-7</td><td class="unalloc-row">Compute</td>
+            <td class="unalloc-row">12.00</td><td class="unalloc-row">12.00</td>
+            <td class="unalloc-row">cpu-seconds-v1</td>
+            <td class="unalloc-row"><span class="nullval">null</span></td>
+            <td class="unalloc-row"><span class="nullval">null</span></td>
+            <td class="unalloc-row"><span class="nullval">null</span></td>
+            <td class="unalloc-row">{"Elements":[{"AllocatedRatio":0.10,"UsageUnit":"CPU","UsageQuantity":2}]}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:-10px; font-size:.86rem; color:var(--ink-56);">The shaded row is the unallocated
+    remainder: it carries <code class="font-mono">AllocatedMethodId</code> like the other three, but
+    <code class="font-mono">AllocatedResourceId</code> stays null because it isn't anyone's. Add
+    <code class="font-mono">BilledCost</code> down the column, 48 + 42 + 18 + 12, and it's <strong>120.00</strong>,
+    the exact origin charge above. <code class="font-mono">ResourceId</code>, <code class="font-mono">ResourceName</code>,
+    and <code class="font-mono">ServiceName</code> don't move, per §4.4.1's rule that dimensions on an
+    allocated row must match the origin charge exactly. Only the cost columns and the five allocation columns
+    actually change.</p>
+  </div>
+</section>
+
+<section id="optin">
+  <div class="wrap">
+    <div class="eyebrow">The catch</div>
+    <h2>It's opt-in at the source, and that's deliberate</h2>
+    <p>FOCUS doesn't require a data generator to turn SCA on for everyone. The spec's own wording is a
+    SHOULD, not a MUST: <em>"CostAndUsage SHOULD offer data generator-calculated split cost allocation on
+    an opt-in basis."</em> In practice that tends to show up as a setting in the provider's billing-export
+    or usage-report configuration, a toggle or a separate report type, off by default, that a customer
+    turns on deliberately. FOCUS doesn't prescribe the exact mechanism, only the outcome: turning it on is
+    a choice, and wherever it's on, the method behind it MUST be documented and accessible.</p>
+
+    <p>The reason to default it off is granularity, not bureaucracy. Splitting isn't a column bolted onto
+    the existing rows, it's the row that changes. The spec's own handling rule for this feature (§4.4) is
+    explicit: SCA "allocates a charge to a more granular level" by "splitting it into multiple charge
+    records." One row per shared resource per charge period becomes one row per <em>consumer</em> of that
+    resource per charge period, plus, often, one more for whatever's unallocated. And it isn't just the new
+    columns that get added: every dimension and non-summable column, <code class="font-mono">ServiceName</code>,
+    region, unit prices, and so on, MUST match the origin charge exactly on every one of those new rows. Only
+    the summable metrics and the five allocation columns actually differ. Most of a split row's payload is the
+    origin row's data, copied once per consumer.</p>
+
+    <div class="diagram" id="dg-grain"></div>
+    <div class="legend-row" id="dg-grain-legend"></div>
+    <p class="diagram-caption">Same node, same 24-hour billing period, same hourly grain. Turning SCA on
+    doesn't add a column to each row, it multiplies the rows.</p>
+
+    <div class="callout">
+      <p style="margin:0;"><strong>The multiplier is resource-specific, not a spec constant.</strong> In the
+      worked example above, a flat 4-way split turns 24 origin rows a day into 96, exactly 4x, for that one
+      node. A resource shared by more consumers multiplies harder: a densely-shared Kubernetes cluster with
+      dozens of active namespaces could turn one origin row into dozens of allocated rows, every single
+      charge period. There's no ceiling defined anywhere in the spec; it's a direct function of how many
+      consumers share that specific resource, compounded by however fine the reporting grain already is.</p>
+    </div>
+
+    <p>Which is exactly why most data generators, and most FinOps teams who could turn it on, leave it off.
+    The extra rows are pure signal only to someone doing per-tenant chargeback on that specific shared
+    resource. For everyone else they're pure storage and query cost with no offsetting benefit: every
+    warehouse job and dashboard ingesting the feed pays to store and scan rows it has no use for, and now has
+    to know to include the unallocated remainder or it will quietly undercount. SCA earns its keep only when
+    something downstream is actually going to group by <code class="font-mono">AllocatedResourceId</code>.
+    Everyone else is better served leaving the toggle off, which is precisely the default FOCUS recommends.</p>
+  </div>
+</section>
+
+<section id="columns">
+  <div class="wrap">
+    <div class="eyebrow">The columns</div>
+    <h2>Five columns, two jobs</h2>
+    <p>Three columns say <em>where the cost went</em>; two say <em>how that was decided</em>.</p>
+
+    <div class="diagram" id="dg-map"></div>
+    <p class="diagram-caption">Each allocation-target column pairs with an existing FOCUS column it stands in for.</p>
+
+    <div style="display:grid; grid-template-columns:1fr; gap:0;">
+      <div class="col-card">
+        <span class="id">AllocatedResourceId</span><span class="tag">Conditional</span>
+        <div class="name">Allocated Resource ID</div>
+        <p class="desc">Who the slice belongs to. Null on the origin row and on any unallocated remainder;
+        required on every allocated row. Only guaranteed unique within its own origin
+        <code class="font-mono">ResourceId</code> and charge period, not globally, it's a local label, not a
+        new asset identity.</p>
+      </div>
+      <div class="col-card">
+        <span class="id">AllocatedResourceName</span><span class="tag">Conditional</span>
+        <div class="name">Allocated Resource Name</div>
+        <p class="desc">The display name for that same consumer. Follows <code class="font-mono">AllocatedResourceId</code>'s
+        nullability exactly: present whenever it is, absent whenever it isn't.</p>
+      </div>
+      <div class="col-card">
+        <span class="id">AllocatedTags</span><span class="tag">Conditional</span>
+        <div class="name">Allocated Tags</div>
+        <p class="desc">Tags belonging to the allocated consumer, kept separate from the origin resource's own
+        <code class="font-mono">Tags</code> so the two never collide.</p>
+      </div>
+      <div class="col-card">
+        <span class="id">AllocatedMethodId</span><span class="tag">Conditional</span>
+        <div class="name">Allocated Method ID</div>
+        <p class="desc">Which documented splitting method produced this row, a pointer into the provider's own
+        published docs. Required on every row touched by SCA, allocated or unallocated; null everywhere else.</p>
+      </div>
+      <div class="col-card">
+        <span class="id">AllocatedMethodDetails</span><span class="tag">Recommended</span>
+        <div class="name">Allocated Method Details</div>
+        <p class="desc">The receipt: a JSON object showing the ratio and the usage that justified it.</p>
+        <pre class="jsonblock">{
+  <span class="k">"Elements"</span>: [{
+    <span class="k">"AllocatedRatio"</span>: <span class="v-num">0.40</span>,
+    <span class="k">"UsageUnit"</span>: <span class="v-str">"CPU"</span>,
+    <span class="k">"UsageQuantity"</span>: <span class="v-num">8</span>
+  }]
+}</pre>
+        <p class="desc" style="margin-top:.4em;">Illustrative shape, Team A's row from the diagram above:
+        an 8 vCPU-hour share justified this consumer's 40% of the origin charge.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fit">
+  <div class="wrap">
+    <div class="eyebrow">Where it fits</div>
+    <h2>Not the same job as tags or sub-accounts</h2>
+    <p>FOCUS already has ways to attribute cost: <code class="font-mono">Tags</code> and
+    <code class="font-mono">SubAccountId</code> answer "whose budget is this?" for resources that already
+    belong to one owner. SCA exists for the narrower case where the <em>metering itself</em> is shared, one
+    billed unit, several consumers, so there's no single owner to tag in the first place.</p>
+
+    <table>
+      <caption>Two different problems, easy to conflate</caption>
+      <thead>
+        <tr><th></th><th>Tags / SubAccountId</th><th>Split Cost Allocation</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Answers</td>
+          <td>Whose budget owns this resource?</td>
+          <td>How much of this shared resource did each consumer use?</td>
+        </tr>
+        <tr>
+          <td>Assumes</td>
+          <td>One resource, one owner</td>
+          <td>One resource, many simultaneous consumers</td>
+        </tr>
+        <tr>
+          <td>Who sets it</td>
+          <td>The customer, at resource-creation time</td>
+          <td>The data generator, from its own usage metering, after the fact</td>
+        </tr>
+        <tr>
+          <td>Required?</td>
+          <td>Depends on provider support</td>
+          <td>Always optional; provider must publish the method if offered</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <p style="margin:0;"><strong>Worth remembering:</strong> SCA is data-generator-calculated, not
+      consumer-calculated. FOCUS doesn't hand you a formula to split shared costs from raw metrics yourself;
+      it standardizes how whoever already did that math, upstream, hands you the result, so the same query
+      works regardless of which provider or internal platform produced it.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="doc-footer">
+  <div class="wrap">
+    <p class="attn">Split Cost Allocation shipped as five columns in <strong>FOCUS v1.3</strong> (Dec 5, 2025)
+    and remains current in v1.4. All five are Conditional or Recommended, a data generator adopts the feature
+    or doesn't; nothing here is Mandatory.</p>
+    <p>Source: <a href="https://focus.finops.org/focus-specification/v1-4/" target="_blank" rel="noopener">FOCUS Specification v1.4</a>,
+    §2.10 and §3.1.1–3.1.5. Specification text quoted or adapted under CC BY 4.0.</p>
+  </div>
+</footer>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  /* ---------------- Diagram 1: hook (shared resource -> consumers) ---------------- */
+  (function(){
+    var host = document.getElementById('dg-hook');
+    var W = 720, H = 290;
+    var svg = el('svg', {viewBox: '0 0 ' + W + ' ' + H, role:'img',
+      'aria-label':'One shared node feeding three team workloads plus idle capacity'});
+    host.appendChild(svg);
+
+    var hookDefs = el('defs', {}, svg);
+    var arrowMarker = el('marker', {id:'arrow', viewBox:'0 0 10 10', refX:'9', refY:'5', markerWidth:'7', markerHeight:'7', orient:'auto-start-reverse'}, hookDefs);
+    el('path', {d:'M0,0 L10,5 L0,10 z', fill:'#bd3bfd'}, arrowMarker);
+
+    // origin box
+    var ox = 40, oy = 110, ow = 150, oh = 60;
+    el('rect', {x:ox, y:oy, width:ow, height:oh, rx:8, fill:'#2B3F50'}, svg);
+    var t1 = el('text', {x:ox+ow/2, y:oy+oh/2-4, 'text-anchor':'middle', fill:'#fff', 'font-size':'13', 'font-weight':'600'}, svg);
+    t1.textContent = 'Shared node';
+    var t2 = el('text', {x:ox+ow/2, y:oy+oh/2+14, 'text-anchor':'middle', fill:'rgba(255,255,255,.75)', 'font-size':'11'}, svg);
+    t2.textContent = '(Kubernetes cluster)';
+
+    var targets = [
+      {label:'Team A workload', sub:'40% of node', y: 10, color:'#2a78d6'},
+      {label:'Team B workload', sub:'35% of node', y: 82, color:'#eb6834'},
+      {label:'Team C workload', sub:'15% of node', y: 154, color:'#1baf7a'},
+      {label:'Idle capacity',   sub:'10%, unallocated', y: 226, color:'#a9a79f'}
+    ];
+    var bx = 470, bw = 210, bh = 44;
+    targets.forEach(function(t){
+      el('path', {d:'M'+(ox+ow)+','+(oy+oh/2)+' C '+(ox+ow+90)+','+(oy+oh/2)+' '+(bx-90)+','+(t.y+bh/2)+' '+bx+','+(t.y+bh/2),
+        stroke:'#bd3bfd', 'stroke-width':'1.6', fill:'none', 'marker-end':'url(#arrow)', opacity:'0.85'}, svg);
+      el('rect', {x:bx, y:t.y, width:bw, height:bh, rx:7, fill:'#fff', stroke:t.color, 'stroke-width':'2'}, svg);
+      el('rect', {x:bx, y:t.y, width:6, height:bh, fill:t.color}, svg);
+      var lt = el('text', {x:bx+18, y:t.y+bh/2-3, fill:'#0b0b0b', 'font-size':'13', 'font-weight':'600'}, svg);
+      lt.textContent = t.label;
+      var ls = el('text', {x:bx+18, y:t.y+bh/2+14, fill:'#52514e', 'font-size':'11'}, svg);
+      ls.textContent = t.sub;
+    });
+  })();
+
+  /* ---------------- Diagram 2: stacked bar of the split ---------------- */
+  var segments = [
+    {name:'Team A', color:'var(--series-a)', hex:'#2a78d6', ratio:0.40, cost:48, usage:'8 vCPU-hrs'},
+    {name:'Team B', color:'var(--series-b)', hex:'#eb6834', ratio:0.35, cost:42, usage:'7 vCPU-hrs'},
+    {name:'Team C', color:'var(--series-c)', hex:'#1baf7a', ratio:0.15, cost:18, usage:'3 vCPU-hrs'},
+    {name:'Unallocated', color:'var(--series-unalloc)', hex:'#a9a79f', ratio:0.10, cost:12, usage:'idle capacity'}
+  ];
+  (function(){
+    var host = document.getElementById('dg-bar');
+    var W = 720, H = 130;
+    var svg = el('svg', {viewBox:'0 0 '+W+' '+H, role:'img',
+      'aria-label':'Stacked bar showing a 120 dollar origin charge split into four allocated slices'});
+    host.appendChild(svg);
+
+    var padX = 10, barY = 30, barH = 46, gap = 2, radius = 8;
+    var totalW = W - padX*2;
+    el('text', {x:padX, y:16, fill:'#52514e', 'font-size':'12', 'font-weight':'600'}, svg).textContent =
+      'Origin charge · ResourceId = node-7 · $120.00';
+
+    var defs = el('defs', {}, svg);
+    var clip = el('clipPath', {id:'barclip'}, defs);
+    el('rect', {x:padX, y:barY, width:totalW, height:barH, rx:radius}, clip);
+
+    var g = el('g', {'clip-path':'url(#barclip)'}, svg);
+    var x = padX;
+    segments.forEach(function(seg, i){
+      var w = totalW * seg.ratio;
+      var r = el('rect', {
+        x:x, y:barY, width: Math.max(w-gap,0), height:barH, fill:seg.hex, class:'bar-seg',
+        'data-name':seg.name, 'data-ratio':seg.ratio, 'data-cost':seg.cost, 'data-usage':seg.usage
+      }, g);
+      x += w;
+    });
+
+    // baseline
+    el('line', {x1:padX, y1:barY+barH+10, x2:padX+totalW, y2:barY+barH+10, stroke:'#c3c2b7', 'stroke-width':'1'}, svg);
+    el('text', {x:padX, y:barY+barH+26, fill:'#898781', 'font-size':'11'}, svg).textContent = '$0';
+    el('text', {x:padX+totalW, y:barY+barH+26, fill:'#898781', 'font-size':'11', 'text-anchor':'end'}, svg).textContent = '$120';
+
+    // legend + tooltip wiring
+    var legend = document.getElementById('dg-bar-legend');
+    var tooltip = document.getElementById('tooltip');
+    segments.forEach(function(seg){
+      var item = document.createElement('div');
+      item.className = 'legend-item';
+      item.innerHTML = '<span class="swatch" style="background:'+seg.hex+'"></span>' +
+        '<span>'+seg.name+'</span>' +
+        '<span class="stat">&nbsp;'+Math.round(seg.ratio*100)+'% · <strong>$'+seg.cost.toFixed(2)+'</strong></span>';
+      legend.appendChild(item);
+    });
+
+    function showTip(evt, seg){
+      tooltip.innerHTML = '<strong>'+seg.name+'</strong><br>' +
+        '<span class="t-ratio">'+Math.round(seg.ratio*100)+'% of origin charge</span><br>' +
+        '$'+seg.cost.toFixed(2)+' · '+seg.usage;
+      tooltip.classList.add('show');
+      moveTip(evt);
+    }
+    function moveTip(evt){
+      var pad = 14;
+      tooltip.style.left = (evt.clientX + pad) + 'px';
+      tooltip.style.top = (evt.clientY + pad) + 'px';
+    }
+    function hideTip(){ tooltip.classList.remove('show'); }
+
+    svg.querySelectorAll('.bar-seg').forEach(function(rect){
+      var seg = segments.filter(function(s){return s.name === rect.getAttribute('data-name');})[0];
+      rect.addEventListener('mouseenter', function(e){ showTip(e, seg); });
+      rect.addEventListener('mousemove', moveTip);
+      rect.addEventListener('mouseleave', hideTip);
+      rect.addEventListener('focus', function(e){ showTip(e, seg); });
+      rect.addEventListener('blur', hideTip);
+      rect.setAttribute('tabindex', '0');
+    });
+  })();
+
+  /* ---------------- Diagram 3: column mapping ---------------- */
+  (function(){
+    var host = document.getElementById('dg-map');
+    var W = 720, H = 268;
+    var svg = el('svg', {viewBox:'0 0 '+W+' '+H, role:'img',
+      'aria-label':'Diagram mapping AllocatedResourceId, AllocatedResourceName and AllocatedTags to their origin-row counterparts, alongside AllocatedMethodId and AllocatedMethodDetails describing how the split was calculated'});
+    host.appendChild(svg);
+
+    var pairs = [
+      {top:'ResourceId', bottom:'AllocatedResourceId'},
+      {top:'ResourceName', bottom:'AllocatedResourceName'},
+      {top:'Tags', bottom:'AllocatedTags'}
+    ];
+    var colW = 190, colGap = 20, startX = 20;
+    el('text', {x:startX, y:18, fill:'#898781', 'font-size':'11', 'font-weight':'600'}, svg).textContent = 'ORIGIN ROW (unchanged)';
+    el('text', {x:startX, y:128, fill:'#898781', 'font-size':'11', 'font-weight':'600'}, svg).textContent = 'ALLOCATED ROW (new)';
+
+    pairs.forEach(function(p, i){
+      var x = startX + i*(colW+colGap);
+      el('rect', {x:x, y:26, width:colW, height:40, rx:6, fill:'#f5f5f5', stroke:'#e0e0e0'}, svg);
+      el('text', {x:x+colW/2, y:26+24, 'text-anchor':'middle', fill:'#0b0b0b', 'font-size':'12', class:'font-mono'}, svg).textContent = p.top;
+
+      el('line', {x1:x+colW/2, y1:66, x2:x+colW/2, y2:134, stroke:'#bd3bfd', 'stroke-width':'1.5'}, svg);
+      el('circle', {cx:x+colW/2, cy:100, r:3, fill:'#bd3bfd'}, svg);
+
+      el('rect', {x:x, y:134, width:colW, height:40, rx:6, fill:'#f3e8ff', stroke:'#bd3bfd'}, svg);
+      var t = el('text', {x:x+colW/2, y:134+24, 'text-anchor':'middle', fill:'#7a2199', 'font-size':'11.5', class:'font-mono'}, svg);
+      t.textContent = p.bottom;
+    });
+
+    // the two "how" columns, in their own row below, unpaired with the origin row
+    el('line', {x1:startX, y1:200, x2:W-startX, y2:200, stroke:'#e1e0d9', 'stroke-width':'1'}, svg);
+    el('text', {x:startX, y:222, fill:'#898781', 'font-size':'11', 'font-weight':'600'}, svg).textContent = 'THE "HOW" (no origin counterpart)';
+
+    var howW = 220, howGap = 24, howTotal = howW*2 + howGap;
+    var howStartX = (W - howTotal) / 2;
+    ['AllocatedMethodId','AllocatedMethodDetails'].forEach(function(name, i){
+      var x = howStartX + i*(howW+howGap);
+      var y = 232;
+      el('rect', {x:x, y:y, width:howW, height:34, rx:6, fill:'#fff', stroke:'#2B3F50', 'stroke-width':'1.5'}, svg);
+      var t = el('text', {x:x+howW/2, y:y+22, 'text-anchor':'middle', fill:'#2B3F50', 'font-size':'11.5', class:'font-mono'}, svg);
+      t.textContent = name;
+    });
+  })();
+
+  /* ---------------- Diagram 4: grain / row-count pictogram ---------------- */
+  (function(){
+    var host = document.getElementById('dg-grain');
+    var W = 720, H = 140;
+    var svg = el('svg', {viewBox:'0 0 '+W+' '+H, role:'img',
+      'aria-label':'Pictogram comparing 24 rows per day without split cost allocation to 96 rows per day with a four-way split, at hourly granularity'});
+    host.appendChild(svg);
+
+    var HOURS = 24, perRow = 12;
+    var cell = 14, gap = 3, sub = 6, subGap = 1;
+    var startX = (W - (perRow*(cell+gap) - gap)) / 2;
+
+    // Row group A: without SCA — one neutral square per hour
+    el('text', {x:startX, y:18, fill:'#52514e', 'font-size':'12', 'font-weight':'600'}, svg).textContent =
+      'Without SCA · 24 rows/day (hourly grain)';
+    for (var h = 0; h < HOURS; h++){
+      var col = h % perRow, row = Math.floor(h / perRow);
+      var x = startX + col*(cell+gap);
+      var y = 30 + row*(cell+gap);
+      el('rect', {x:x, y:y, width:cell, height:cell, rx:2, fill:'#c3c2b7'}, svg);
+    }
+
+    // Row group B: with SCA — each hour becomes a 2x2 cluster of 4 colored sub-squares
+    var groupY0 = 30 + 2*(cell+gap) + 26;
+    el('text', {x:startX, y:groupY0-8, fill:'#52514e', 'font-size':'12', 'font-weight':'600'}, svg).textContent =
+      'With SCA, 4-way split · 96 rows/day';
+    var subColors = ['#2a78d6', '#eb6834', '#1baf7a', '#a9a79f'];
+    for (var h2 = 0; h2 < HOURS; h2++){
+      var col2 = h2 % perRow, row2 = Math.floor(h2 / perRow);
+      var gx = startX + col2*(cell+gap);
+      var gy = groupY0 + row2*(cell+gap);
+      for (var s = 0; s < 4; s++){
+        var sc = s % 2, sr = Math.floor(s/2);
+        el('rect', {
+          x: gx + sc*(sub+subGap), y: gy + sr*(sub+subGap), width:sub, height:sub, rx:1,
+          fill: subColors[s]
+        }, svg);
+      }
+    }
+
+    var legend = document.getElementById('dg-grain-legend');
+    segments.forEach(function(seg){
+      var item = document.createElement('div');
+      item.className = 'legend-item';
+      item.innerHTML = '<span class="swatch" style="background:'+seg.hex+'"></span><span>'+seg.name+'</span>';
+      legend.appendChild(item);
+    });
+    var note = document.createElement('div');
+    note.className = 'legend-item';
+    note.innerHTML = '<span class="stat">Each 2×2 cluster = one hour’s four allocated rows, same consumers as the bar above.</span>';
+    legend.appendChild(note);
+  })();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Schema change management — FOCUS 1.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --focus-purple:#bd3bfd;
+    --focus-purple-tint:#f3e8ff;
+    --focus-green:#1fa382;
+    --focus-green-ring:#009e76;
+    --focus-dark:#2B3F50;
+    --ink-92: rgba(0,0,0,.92);
+    --ink-72: rgba(0,0,0,.72);
+    --ink-56: rgba(0,0,0,.56);
+    --line-08: rgba(0,0,0,.08);
+    --line-12: rgba(0,0,0,.12);
+    --line-24: rgba(0,0,0,.24);
+    --bg-tint: rgba(0,0,0,.02);
+    --bg-panel:#f9fafa;
+    --bg-table-head:#f5f5f5;
+    --border-table:#e0e0e0;
+    --row-even:#f9f9f9;
+    --series-a:#2a78d6;
+    --series-b:#eb6834;
+    --series-c:#1baf7a;
+    --series-d:#8a5cd6;
+    --series-muted:#a9a79f;
+    --chart-surface:#fcfcfb;
+  }
+
+  *{box-sizing:border-box;}
+  html{font-size:16px;}
+  body{
+    margin:0;
+    font-family:"IBM Plex Sans", sans-serif;
+    color:var(--ink-92);
+    background:#fff;
+    line-height:1.6;
+  }
+  .font-mono{font-family:"IBM Plex Mono", monospace;}
+  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
+  code{font-size:.9em;}
+
+  .site-content a{color:var(--focus-purple);}
+  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
+  h2{font-size:1.6rem; letter-spacing:-.01em;}
+  h3{font-size:1.1rem; margin-bottom:.4em;}
+  p{margin:0 0 1em;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+  section{padding:56px 0;}
+  section + section{border-top:1px solid var(--line-08);}
+  section[id]{scroll-margin-top:70px;}
+  h2,h3{scroll-margin-top:70px;}
+  .eyebrow{
+    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--focus-purple); margin-bottom:.6em;
+  }
+
+  /* ---------- doc header ---------- */
+  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
+  .doc-lede strong{color:var(--ink-92); font-weight:600;}
+  .doc-lede code{background:var(--focus-purple-tint); color:var(--focus-purple);
+    padding:1px 5px; border-radius:4px; font-size:.9em;}
+  .status-strip{
+    display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;
+  }
+  .status-chip{
+    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
+    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
+  }
+  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
+  .status-chip.draft{border-color:var(--focus-purple); color:#9b2fd6; background:var(--focus-purple-tint);}
+  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
+
+  /* ---------- generic components ---------- */
+  .callout{
+    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
+    padding:20px 24px; margin:20px 0;
+  }
+  .callout.rules{border-left:3px solid var(--focus-purple);}
+  .callout.warn{border-left:3px solid #eb6834;}
+  .callout.good{border-left:3px solid var(--focus-green);}
+  .callout ul{margin:0; padding-left:1.1em;}
+  .callout li{margin-bottom:.5em;}
+  .callout li:last-child{margin-bottom:0;}
+  .callout p:last-child{margin-bottom:0;}
+
+  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
+  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
+  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
+  thead th{background:var(--bg-table-head); font-weight:600;}
+  tbody tr:nth-child(even){background:var(--row-even);}
+  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
+
+  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
+  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
+  table.data-table th, table.data-table td{
+    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
+    border:1px solid var(--border-table); border-top:none; border-left:none;
+  }
+  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
+  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
+  table.data-table tr:last-child td{border-bottom:none;}
+  table.data-table tbody tr:nth-child(even){background:var(--row-even);}
+  .nullval{color:var(--ink-56); font-style:italic;}
+
+  .col-card{
+    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  }
+  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
+  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
+  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
+    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
+  }
+  .tag.grey{background:rgba(0,0,0,.05); color:var(--ink-56);}
+  .tag.green{background:rgba(31,163,130,.12); color:#14795f;}
+
+  pre.jsonblock{
+    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
+    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
+    white-space:pre;
+  }
+  .jsonblock .k{color:#8a3d99;}
+  .jsonblock .v-num{color:#0d6b3c;}
+  .jsonblock .v-str{color:#1c5cab;}
+  .jsonblock .cmt{color:var(--ink-56); font-style:italic;}
+  .jsonblock .hl{background:var(--focus-purple-tint); border-radius:3px; padding:1px 2px;}
+
+  /* ---------- diagrams ---------- */
+  .diagram{margin:28px 0;}
+  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
+  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
+
+  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
+  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
+  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
+  .legend-item .stat{color:var(--ink-56);}
+  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
+
+  .tooltip{
+    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
+    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:250px;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip .t-em{color:#ffd7a8;}
+
+  /* ---------- interactive toy chrome ---------- */
+  .toy{
+    border:1px solid var(--line-12); border-radius:10px; background:var(--chart-surface);
+    padding:0; margin:28px 0; overflow:hidden;
+    box-shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+  }
+  .toy-head{
+    padding:12px 18px; border-bottom:1px solid var(--line-08); background:#fff;
+    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .toy-title{font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56);}
+  .toy-body{padding:20px 18px;}
+  .toy-foot{
+    padding:12px 18px; border-top:1px solid var(--line-08); background:#fff;
+    font-size:.84rem; color:var(--ink-72);
+  }
+
+  .seg{display:inline-flex; border:1px solid var(--line-12); border-radius:8px; overflow:hidden; background:#fff; flex-wrap:wrap;}
+  .seg button{
+    font-family:inherit; font-size:.85rem; font-weight:500; padding:7px 14px; border:none;
+    background:#fff; color:var(--ink-72); cursor:pointer; border-right:1px solid var(--line-08);
+    transition:background .12s ease, color .12s ease;
+  }
+  .seg button:last-child{border-right:none;}
+  .seg button:hover{background:var(--bg-tint);}
+  .seg button[aria-pressed="true"]{background:var(--focus-purple-tint); color:var(--focus-purple); font-weight:600;}
+  .seg button:focus-visible{outline:2px solid var(--focus-green-ring); outline-offset:-2px;}
+
+  .switch-list{display:grid; gap:2px;}
+  .switch{
+    display:flex; align-items:flex-start; gap:12px; padding:10px 12px; border-radius:8px;
+    cursor:pointer; border:1px solid transparent; transition:background .12s ease;
+  }
+  .switch:hover{background:var(--bg-tint);}
+  .switch input{position:absolute; opacity:0; width:0; height:0;}
+  .switch .track{
+    flex:none; width:38px; height:21px; border-radius:999px; background:rgba(0,0,0,.16);
+    position:relative; transition:background .15s ease; margin-top:2px;
+  }
+  .switch .track::after{
+    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s ease;
+  }
+  .switch input:checked + .track{background:var(--focus-purple);}
+  .switch input:checked + .track::after{transform:translateX(17px);}
+  .switch input:focus-visible + .track{outline:2px solid var(--focus-green-ring); outline-offset:2px;}
+  .switch .sw-label{font-size:.9rem; line-height:1.4;}
+  .switch .sw-label .sw-id{font-family:"IBM Plex Mono", monospace; font-size:.84rem; font-weight:500;}
+  .switch .sw-label .sw-desc{display:block; color:var(--ink-56); font-size:.82rem; margin-top:1px;}
+
+  .slider-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
+  .slider-row label{font-size:.88rem; font-weight:500; min-width:190px;}
+  .slider-row input[type=range]{
+    flex:1; min-width:160px; accent-color:var(--focus-purple); height:4px;
+  }
+  .slider-row .val{
+    font-family:"IBM Plex Mono", monospace; font-size:.88rem; font-weight:600;
+    min-width:72px; text-align:right; color:var(--focus-purple);
+  }
+
+  .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;}
+  .kpi{
+    flex:1 1 150px; border:1px solid var(--line-12); border-radius:8px; padding:12px 14px; background:#fff;
+  }
+  .kpi .kpi-label{font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-56); margin-bottom:4px;}
+  .kpi .kpi-val{font-family:"IBM Plex Mono", monospace; font-size:1.28rem; font-weight:600; line-height:1.2;}
+  .kpi .kpi-sub{font-size:.78rem; color:var(--ink-56); margin-top:3px;}
+  .kpi.accent .kpi-val{color:var(--focus-purple);}
+  .kpi.good .kpi-val{color:#14795f;}
+  .kpi.bad .kpi-val{color:#c14a1c;}
+
+  .pill-list{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0;}
+  .pill{
+    font-size:.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line-12);
+    background:#fff; color:var(--ink-72); font-family:"IBM Plex Mono", monospace;
+  }
+  .pill.on{background:var(--focus-purple-tint); border-color:var(--focus-purple); color:var(--focus-purple); font-weight:600;}
+  .pill.off{opacity:.4; text-decoration:line-through;}
+  .pill.new{background:rgba(31,163,130,.1); border-color:var(--focus-green); color:#14795f; font-weight:600;}
+
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0;}
+  .panel{
+    border:1px solid var(--line-12); border-radius:8px; background:#fff; padding:16px 18px;
+  }
+  .panel h4{margin:0 0 .5em; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); font-weight:600;}
+  .panel.bad{border-top:3px solid #eb6834;}
+  .panel.good{border-top:3px solid var(--focus-green);}
+
+  .steps{counter-reset:step; margin:20px 0; padding:0; list-style:none;}
+  .steps li{
+    counter-increment:step; position:relative; padding-left:40px; margin-bottom:16px;
+  }
+  .steps li::before{
+    content:counter(step); position:absolute; left:0; top:1px;
+    width:26px; height:26px; border-radius:50%; background:var(--focus-purple-tint);
+    color:var(--focus-purple); font-weight:700; font-size:.82rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+
+  footer.doc-footer{padding:30px 0 0; font-size:.84rem; color:var(--ink-56); border-top:1px solid var(--line-08);}
+  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
+  footer.doc-footer .attn{color:var(--ink-72);}
+  footer.doc-footer .draft-note{
+    border-left:3px solid var(--focus-purple); padding:2px 0 2px 14px; margin-bottom:16px; color:var(--ink-72);
+  }
+
+  @media (max-width: 1023px){
+    .two-col{grid-template-columns:1fr;}
+  }
+  @media (max-width: 767px){
+    html{font-size:12px;}
+    table{font-size:1rem;}
+    .slider-row label{min-width:100%;}
+    /* prose tables scroll rather than pushing the page wide */
+    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
+    .seg{max-width:100%;}
+    .seg button{padding:7px 10px;}
+  }
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
+  <span class="hspace"></span>
+  <a class="hlink" href="../index.html">All pages</a>
+</header>
+<div class="site-scrim"></div>
+<div class="site-layout">
+  <nav class="site-leftnav" id="leftnav"></nav>
+  <main class="site-content">
+<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
+
+<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.2 <span class="sep">/</span> Schema change management</p>
+<h1 class="doc-title">Telling you a column is going away</h1>
+<p class="doc-lede">v1.2 gave schema metadata a vocabulary for change: a deprecation flag and a rename breadcrumb. Small fields, and <strong>the reason FOCUS could later retire two columns on a published schedule</strong> instead of breaking things.</p>
+<div class="status-strip"><span class="status-chip live">Ratified · FOCUS v1.2</span><span class="status-chip ">2 metadata fields</span><span class="status-chip ">§5 Column Definition</span><span class="status-chip ">Enabled the 1.3 → 1.4 removal</span></div>
+<hr class="doc-rule">
+
+
+<section id="problem">
+  <div class="wrap">
+    <div class="eyebrow">The problem</div>
+    <h2>Finding out a column is gone by watching it break</h2>
+
+    <p>A provider renames a column. Or removes one. Your pipeline discovers this the way pipelines always
+    discover it: a job fails at 3am, or worse, quietly returns nulls where there used to be values and nobody
+    notices for a month.</p>
+
+    <p>Through v1.1, FOCUS metadata described the schema you were <em>currently</em> being given. It had no
+    vocabulary for change &mdash; no way for a provider to say "this column is going away" or "this column
+    used to be called something else". Detecting either meant diffing schema definitions yourself and
+    inferring intent from the diff.</p>
+
+    <p>v1.2 adds two fields to the Column Definition metadata that close exactly that gap. Neither is large.
+    Together they are the machinery that later let FOCUS deprecate and remove columns on a published
+    schedule.</p>
+  </div>
+</section>
+
+<section id="fields">
+  <div class="wrap">
+    <div class="eyebrow">The fields</div>
+    <h2>Two booleans-worth of change management</h2>
+
+    <div class="col-card">
+      <span class="id">Deprecated</span><span class="tag">new in 1.2 &middot; &sect;5.2.7.4</span>
+      <div class="name">Deprecated &mdash; Boolean, Conditional, non-nullable</div>
+      <p class="desc" style="margin-top:.5em;"><em>&ldquo;The deprecation status of any column in a FOCUS
+      dataset. Deprecated MUST be provided in the FOCUS Metadata schema when a column will be removed in a
+      future delivered schema definition&hellip; The value of deprecated should only be 'true' if the column
+      is deprecated. Providers can choose to always provide the deprecation key or elect to only include it
+      when the deprecation status of a column is 'true'.&rdquo;</em></p>
+    </div>
+
+    <div class="col-card">
+      <span class="id">PreviousColumnName</span><span class="tag">new in 1.2 &middot; &sect;5.2.7.7</span>
+      <div class="name">Previous Column Name &mdash; String, Conditional, non-nullable</div>
+      <p class="desc" style="margin-top:.5em;"><em>&ldquo;The PreviousColumnName field indicates that on that
+      schema the column where the key is included was renamed.&rdquo;</em> Its requirements: MUST NOT be null,
+      MUST be of type String, <em>&ldquo;MUST be the name used in previous versions of the schema&rdquo;</em>,
+      and &mdash; the interesting one &mdash; <em>&ldquo;MUST NOT be present in schema versions created after
+      the rename.&rdquo;</em></p>
+    </div>
+
+    <div class="callout warn">
+      <p><strong>That last rule makes the field a one-release signal.</strong>
+      <code class="font-mono">PreviousColumnName</code> appears in the schema version <em>where the rename
+      happens</em> and must be gone from the next one. It is a flare, not a permanent record.</p>
+      <p style="margin-top:.7em;">Which has a direct consequence: if you skip a schema version, you can miss
+      a rename entirely. The old name is gone, the new name is present, and nothing anywhere says they are the
+      same column. Consume every schema version, or reconstruct renames by other means.</p>
+    </div>
+
+    <p>Walk a column through a rename and a deprecation and watch what the metadata says at each step.</p>
+
+    <div class="toy">
+      <div class="toy-head">
+        <span class="toy-title">One column, four schema versions</span>
+        <div class="seg" id="t-seg">
+          <button data-seg="0">v1</button>
+          <button data-seg="1">v2 · renamed</button>
+          <button data-seg="2">v3 · deprecated</button>
+          <button data-seg="3">v4 · removed</button>
+        </div>
+      </div>
+      <div class="toy-body">
+        <pre class="jsonblock" id="t-json" style="margin:0 0 16px;min-height:150px;"></pre>
+        <div id="t-signal"></div>
+      </div>
+      <div class="toy-foot" id="t-foot"></div>
+    </div>
+  </div>
+</section>
+
+<section id="rename">
+  <div class="wrap">
+    <div class="eyebrow">Eating its own cooking</div>
+    <h2>v1.2 used the mechanism on itself &mdash; badly</h2>
+
+    <p>In the same release that added <code class="font-mono">PreviousColumnName</code>, FOCUS renamed one of
+    its own metadata fields. v1.1's <code class="font-mono">ProviderVersion</code> became v1.2's
+    <code class="font-mono">DataGeneratorVersion</code>.</p>
+
+    <table>
+      <caption>The v1.1 &rarr; v1.2 metadata rename</caption>
+      <thead><tr><th style="width:22%"></th><th>v1.1</th><th>v1.2</th></tr></thead>
+      <tbody>
+        <tr><td>Section</td><td>&sect;4.2.6</td><td>&sect;5.2.6</td></tr>
+        <tr><td>Metadata ID</td><td class="mono">ProviderVersion</td><td class="mono">DataGeneratorVersion</td></tr>
+        <tr><td>Metadata Name</td><td>Provider Version</td><td>Data Generator Version</td></tr>
+        <tr><td>Introduced</td><td>1.1</td><td>1.1</td></tr>
+      </tbody>
+    </table>
+
+    <p>Note the last row. Both report "Introduced 1.1" &mdash; the rename is not versioned in place, so
+    nothing in the field's own metadata records that it changed name. Anyone reading a key called
+    <code class="font-mono">ProviderVersion</code> from a v1.1 generator and looking for it in v1.2 finds
+    nothing, with no breadcrumb.</p>
+
+    <div class="callout warn">
+      <p><strong>This is a breaking metadata rename between v1.1 and v1.2</strong>, and it is not widely
+      flagged. It sits alongside the broader terminology shift in the same release: v1.2 consistently says
+      "providers and data generators" where v1.1 said only "provider". The rename is the visible edge of that
+      shift &mdash; FOCUS acknowledging that whoever produces the data is not necessarily the provider whose
+      services it describes.</p>
+    </div>
+
+    <p>v1.2 also tightened what the field means, adding a bulleted requirement list and one obligation worth
+    knowing: <em>&ldquo;Data generators MUST document what changes are present in the
+    DataGeneratorVersion.&rdquo;</em> A version string you cannot interpret is not much use; the spec now
+    requires the changelog to exist.</p>
+  </div>
+</section>
+
+<section id="consistency">
+  <div class="wrap">
+    <div class="eyebrow">The other new rule</div>
+    <h2>Metadata that disagrees with the data must be fixed</h2>
+
+    <p>A third addition, easy to overlook and worth having in your back pocket during a vendor conversation.
+    New in v1.2, &sect;5.2.1.3 "Schema Metadata Updates":</p>
+
+    <div class="callout rules">
+      <p><em>&ldquo;Should there be an error where the schema metadata object does not match the schema of the
+      FOCUS data artifact, the provider MUST update the schema metadata object to match the schema of the
+      FOCUS data artifact.&rdquo;</em></p>
+    </div>
+
+    <p>So the metadata is not advisory. If it says a column exists and the file does not contain it, that is
+    a defect the provider MUST fix &mdash; and the direction of the fix is specified: the metadata is
+    corrected to match the data, not the other way round.</p>
+
+    <p>The same release added "Data Generator Version has changed" to the list of triggers that require a new
+    schema metadata object (&sect;5.2.1.2), which previously said "Provider Version".</p>
+
+    <div class="callout good">
+      <p><strong>Why this matters more than it reads.</strong> Together these three changes make schema
+      metadata something you can automate against rather than merely consult. A consumer can detect a pending
+      removal, a completed rename, and a version bump &mdash; and has a normative basis for raising it when
+      the metadata and the data disagree. That is the difference between documentation and an interface.</p>
+    </div>
+  </div>
+</section>
+
+<section id="legacy">
+  <div class="wrap">
+    <div class="eyebrow">What it enabled</div>
+    <h2>The mechanism that retired Provider and Publisher</h2>
+
+    <p>Follow the machinery forward and you can watch it work. FOCUS's only column removal to date ran
+    exactly the path v1.2 laid down.</p>
+
+    <div class="diagram" id="dg-timeline"></div>
+    <p class="diagram-caption">Two releases' notice, a deprecation flag, a named replacement, then removal.
+    None of it was expressible before v1.2.</p>
+
+    <p>The v1.3 deprecation notices are terse &mdash;
+    <em>&ldquo;Deprecated (version) &mdash; 1.3. Replaced by ServiceProviderName&rdquo;</em> for Provider,
+    and no replacement named for Publisher &mdash; but they exist, they are machine-readable via the
+    <code class="font-mono">Deprecated</code> field, and they gave consumers a full release cycle to migrate
+    before the columns disappeared in v1.4.</p>
+
+    <div class="callout">
+      <p><strong>The limits are worth naming too.</strong> The deprecation flag tells you a column is going
+      away. It does not tell you <em>what to do instead</em> &mdash; there is no
+      <code class="font-mono">ReplacedBy</code> field, only prose in the column's own section. And as
+      <a href="../spec-1-4/focus-14-provider-publisher.html">the Provider/Publisher migration</a> shows, even a stated
+      replacement can be misleading when the mapping is not one-to-one. The metadata gives you notice, not
+      a migration plan.</p>
+    </div>
+  </div>
+</section>
+
+<section id="practice">
+  <div class="wrap">
+    <div class="eyebrow">In practice</div>
+    <h2>Wiring this into a pipeline</h2>
+
+    <ol class="steps">
+      <li><strong>Alert on <code class="font-mono">Deprecated: true</code>.</strong> It is a Boolean in
+      metadata you already fetch. A column flagged deprecated is a scheduled outage with warning attached
+      &mdash; treat it like one.</li>
+      <li><strong>Capture <code class="font-mono">PreviousColumnName</code> the release it appears.</strong>
+      It MUST NOT survive into the next schema version, so a consumer who samples versions rather than
+      consuming all of them will miss renames silently.</li>
+      <li><strong>Do not assume the deprecation flag is always present.</strong> The spec explicitly permits
+      either behaviour: <em>&ldquo;Providers can choose to always provide the deprecation key or elect to only
+      include it when the deprecation status of a column is 'true'.&rdquo;</em> Absence is not "false".</li>
+      <li><strong>Use &sect;5.2.1.3 when metadata and data disagree.</strong> It is a MUST, and it names the
+      provider as the party who fixes it. That is a more productive conversation than reporting a mysterious
+      parsing failure.</li>
+    </ol>
+
+    <div class="callout">
+      <p><strong>A wording quirk, so you are not confused by it.</strong> The published text of the
+      <code class="font-mono">Deprecated</code> field contains the sentence <em>&ldquo;DataType MUST be of type
+      Boolean and MUST NOT contain null values&rdquo;</em> &mdash; which appears to be a copy-paste artifact
+      from the adjacent <code class="font-mono">DataType</code> field. Read it as applying to
+      <code class="font-mono">Deprecated</code> itself, which the Content Constraints table confirms is
+      Boolean and non-nullable.</p>
+    </div>
+  </div>
+</section>
+
+
+<footer class="doc-footer">
+  <div class="wrap">
+
+    <p class="attn"><code class="font-mono">Deprecated</code> and
+    <code class="font-mono">PreviousColumnName</code> were added to the Column Definition metadata in
+    <strong>FOCUS v1.2</strong>, ratified 29 May 2025, and remain in v1.4. Field descriptions, requirements
+    and the &sect;5.2.1.3 update rule are read verbatim from the ratified specification. The
+    <code class="font-mono">ProviderVersion</code> &rarr; <code class="font-mono">DataGeneratorVersion</code>
+    rename is confirmed against v1.1 &sect;4.2.6 and v1.2 &sect;5.2.6. Schema fragments in the widget are
+    illustrative rather than a complete Column Definition object.</p>
+    <p>Sources: <a href="https://focus.finops.org/focus-specification/v1-2/" target="_blank" rel="noopener">FOCUS Specification v1.2</a>
+    &sect;5.2.1.2, &sect;5.2.1.3, &sect;5.2.6, &sect;5.2.7.4, &sect;5.2.7.7; and
+    <a href="https://focus.finops.org/focus-specification/v1-1/" target="_blank" rel="noopener">v1.1</a> &sect;4.2.6.
+    Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under CC BY 4.0.</p>
+
+  </div>
+</footer>
+<aside class="unofficial-footer">
+  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
+  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
+  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+</aside>
+
+
+  </main>
+  <aside class="site-toc" id="toc"></aside>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+
+<script>window.SITE_BASE="../";</script>
+<script src="../assets/nav.js"></script>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+
+/* ---- tiny helpers shared by every FOCUS explainer ---- */
+var NS='http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){
+  var isSvg = ['svg','g','rect','text','line','path','circle','polygon','polyline','tspan','defs','marker','ellipse'].indexOf(tag)>-1;
+  var n = isSvg ? document.createElementNS(NS, tag) : document.createElement(tag);
+  if(attrs) for(var k in attrs){
+    if(k==='text'){ n.textContent = attrs[k]; }
+    else if(k==='html'){ n.innerHTML = attrs[k]; }
+    else { n.setAttribute(k, attrs[k]); }
+  }
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function money(n, dp){ dp = (dp===undefined)?2:dp;
+  return '$' + n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+function num(n, dp){ dp = (dp===undefined)?0:dp;
+  return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+
+var TIP = document.getElementById('tooltip');
+function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('show'); tipMove(evt); }
+function tipMove(evt){
+  if(!TIP) return;
+  var x = (evt.clientX!==undefined) ? evt.clientX : 0, y = (evt.clientY!==undefined) ? evt.clientY : 0;
+  if(evt.type==='focus' && evt.target.getBoundingClientRect){
+    var r = evt.target.getBoundingClientRect(); x = r.left + r.width/2; y = r.top;
+  }
+  var w = TIP.offsetWidth, h = TIP.offsetHeight;
+  var left = Math.min(Math.max(8, x + 14), window.innerWidth - w - 8);
+  var top  = Math.max(8, y - h - 12);
+  TIP.style.left = left+'px'; TIP.style.top = top+'px';
+}
+function tipOff(){ if(TIP) TIP.classList.remove('show'); }
+function bindTip(node, htmlFn){
+  node.addEventListener('mouseenter', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('mousemove', tipMove);
+  node.addEventListener('mouseleave', tipOff);
+  node.addEventListener('focus', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('blur', tipOff);
+  if(!node.hasAttribute('tabindex')) node.setAttribute('tabindex','0');
+}
+/* segmented control: container with [data-seg] buttons */
+function segment(container, onChange){
+  var btns = container.querySelectorAll('button');
+  function set(v){
+    for(var i=0;i<btns.length;i++){ btns[i].setAttribute('aria-pressed', btns[i].dataset.seg===v ? 'true':'false'); }
+    onChange(v);
+  }
+  for(var i=0;i<btns.length;i++){
+    (function(b){ b.addEventListener('click', function(){ set(b.dataset.seg); }); })(btns[i]);
+  }
+  set(container.querySelector('button').dataset.seg);
+  return set;
+}
+
+
+/* ---------------- schema version walk ---------------- */
+var STEPS=[
+  {label:'Schema v1 — steady state',
+   json:'{\n  <span class="k">"ColumnName"</span>: <span class="v-str">"ProviderName"</span>,\n'+
+        '  <span class="k">"DataType"</span>: <span class="v-str">"String"</span>,\n'+
+        '  <span class="k">"FocusVersion"</span>: <span class="v-str">"1.2"</span>\n}',
+   signals:[['Deprecated','absent','none'],['PreviousColumnName','absent','none']],
+   foot:'Nothing to signal. Neither field is Conditional-on-nothing — both appear only when they have '+
+     'something to say.'},
+  {label:'Schema v2 — the column is renamed',
+   json:'{\n  <span class="k">"ColumnName"</span>: <span class="v-str hl">"ServiceProviderName"</span>,\n'+
+        '  <span class="k">"DataType"</span>: <span class="v-str">"String"</span>,\n'+
+        '  <span class="k">"FocusVersion"</span>: <span class="v-str">"1.3"</span>,\n'+
+        '  <span class="k hl">"PreviousColumnName"</span>: <span class="v-str hl">"ProviderName"</span>\n}',
+   signals:[['Deprecated','absent','none'],['PreviousColumnName','"ProviderName"','rename']],
+   foot:'<span style="color:var(--focus-green);font-weight:600;">This is the only schema version that will '+
+     'ever carry the old name.</span> <em>“PreviousColumnName MUST NOT be present in schema versions created '+
+     'after the rename.”</em> Miss this version and the link is gone.'},
+  {label:'Schema v3 — flagged for removal',
+   json:'{\n  <span class="k">"ColumnName"</span>: <span class="v-str">"ProviderName"</span>,\n'+
+        '  <span class="k">"DataType"</span>: <span class="v-str">"String"</span>,\n'+
+        '  <span class="k">"FocusVersion"</span>: <span class="v-str">"1.3"</span>,\n'+
+        '  <span class="k hl">"Deprecated"</span>: <span class="v-num hl">true</span>\n}',
+   signals:[['Deprecated','true','deprecation'],['PreviousColumnName','absent','none']],
+   foot:'<span style="color:#c14a1c;font-weight:600;">Notice served.</span> <em>“Deprecated MUST be provided '+
+     '… when a column will be removed in a future delivered schema definition.”</em> The column still works — '+
+     'this is your window to migrate.'},
+  {label:'Schema v4 — gone',
+   json:'<span class="cmt">// the column definition is simply absent from the schema</span>\n\n'+
+        '<span class="cmt">// nothing here records that it ever existed;</span>\n'+
+        '<span class="cmt">// the deprecation flag was the last word on it</span>',
+   signals:[['Deprecated','n/a','removed'],['PreviousColumnName','n/a','removed']],
+   foot:'Removed. There is no tombstone field — the schema simply no longer defines the column. Everything '+
+     'you were going to learn, you learned in v3.'}
+];
+(function(){
+  var json=document.getElementById('t-json'), sig=document.getElementById('t-signal'), foot=document.getElementById('t-foot');
+  segment(document.getElementById('t-seg'), function(i){
+    var S=STEPS[+i];
+    json.innerHTML=S.json;
+    sig.innerHTML='';
+    S.signals.forEach(function(s){
+      var row=el('div',{},sig);
+      row.style.cssText='display:flex;gap:14px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line-08);';
+      var n=el('span',{text:s[0]},row);
+      n.style.cssText='flex:none;width:180px;font-family:"IBM Plex Mono",monospace;font-size:.85rem;font-weight:600;';
+      var v=el('span',{text:s[1]},row);
+      var col = s[2]==='rename' ? 'var(--focus-green)' : (s[2]==='deprecation' ? '#c14a1c' : 'var(--ink-56)');
+      v.style.cssText='font-family:"IBM Plex Mono",monospace;font-size:.85rem;color:'+col+';'+
+        (s[2]!=='none'&&s[2]!=='removed'?'font-weight:700;':'');
+      var tag=el('span',{},row);
+      tag.style.cssText='margin-left:auto;font-size:.74rem;color:'+col+';';
+      tag.textContent = s[2]==='none' ? '' : (s[2]==='removed' ? 'column gone' : 'signal');
+    });
+    foot.innerHTML='<strong>'+S.label+'.</strong> '+S.foot;
+  });
+})();
+
+/* ---------------- deprecation timeline ---------------- */
+(function(){
+  var host=document.getElementById('dg-timeline'); if(!host) return;
+  var W=900,H=230;
+  var svg=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img',
+    'aria-label':'Timeline: v1.2 adds the deprecation mechanism, v1.3 deprecates Provider and Publisher, v1.4 removes them.'},host);
+  el('rect',{x:0,y:0,width:W,height:H,fill:'var(--chart-surface)',rx:10},svg);
+
+  var Y=112;
+  el('line',{x1:70,y1:Y,x2:830,y2:Y,stroke:'var(--line-24)','stroke-width':2},svg);
+
+  var PTS=[
+    {x:150,v:'v1.2',d:'29 May 2025',t:'Mechanism added',s:'Deprecated + PreviousColumnName',c:'var(--focus-purple)'},
+    {x:420,v:'v1.3',d:'5 Dec 2025',t:'Notice served',s:'Provider + Publisher flagged',c:'#eb6834'},
+    {x:700,v:'v1.4',d:'4 Jun 2026',t:'Removed',s:'both columns gone',c:'#c14a1c'}
+  ];
+  PTS.forEach(function(p){
+    el('circle',{cx:p.x,cy:Y,r:9,fill:'#fff',stroke:p.c,'stroke-width':3},svg);
+    var v=el('text',{x:p.x,y:Y-52,'text-anchor':'middle','font-size':14,'font-weight':700,fill:p.c},svg);
+    v.textContent=p.v;
+    var d=el('text',{x:p.x,y:Y-34,'text-anchor':'middle','font-size':10.5,fill:'var(--ink-56)'},svg);
+    d.textContent=p.d;
+    var t=el('text',{x:p.x,y:Y+30,'text-anchor':'middle','font-size':12.5,'font-weight':600},svg);
+    t.textContent=p.t;
+    var s=el('text',{x:p.x,y:Y+48,'text-anchor':'middle','font-size':11,fill:'var(--ink-56)'},svg);
+    s.textContent=p.s;
+  });
+
+  /* migration window */
+  el('rect',{x:420,y:Y+62,width:280,height:22,rx:4,fill:'rgba(31,163,130,.14)',stroke:'var(--focus-green)','stroke-dasharray':'4 3'},svg);
+  var m=el('text',{x:560,y:Y+77,'text-anchor':'middle','font-size':11,'font-weight':600,fill:'#14795f'},svg);
+  m.textContent='six months of notice to migrate';
+
+  var n=el('text',{x:70,y:206,'font-size':11.5,fill:'var(--ink-56)','font-style':'italic'},svg);
+  n.textContent='FOCUS has removed columns exactly once. It followed this path — which only existed because of v1.2.';
+})();
+
+})();
+</script>
+</body>
+</html>
