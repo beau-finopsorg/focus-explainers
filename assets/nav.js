@@ -250,10 +250,6 @@ window.SITE_NAV = [
         "path": "ecosystem/focus-data-model-explained.html"
       },
       {
-        "label": "FOCUS and Open Semantic Interchange",
-        "path": "ecosystem/osi-focus-explainer.html"
-      },
-      {
         "label": "Ways to Contribute",
         "path": "ecosystem/focus-ways-to-contribute.html"
       }
