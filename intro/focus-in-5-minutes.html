@@ -107,6 +107,19 @@
         </div>
       </div>
       <p class="fine">Column names on the left are illustrative examples of how vendors differ; the FOCUS columns on the right are real.</p>
+      <h3 id="collision">Same question, three native answers</h3>
+      <p>Ask each major cloud &ldquo;what did this cost, and in what currency?&rdquo; and you get a different column name every time. FOCUS gives all three the same pair.</p>
+      <div class="bf-table-wrap"><table class="bf-table bf-table--zebra">
+        <caption>Native column names for cost and currency, and the nearest FOCUS columns</caption>
+        <thead><tr><th scope="col">Vendor</th><th scope="col" class="bf-mono">Cost</th><th scope="col" class="bf-mono">Currency</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">AWS (CUR 2.0)</th><td class="bf-mono">line_item_unblended_cost</td><td class="bf-mono">line_item_currency_code</td></tr>
+          <tr><th scope="row">Microsoft Azure (cost details)</th><td class="bf-mono">CostInBillingCurrency</td><td class="bf-mono">BillingCurrency</td></tr>
+          <tr><th scope="row">Google Cloud (BigQuery export)</th><td class="bf-mono">cost</td><td class="bf-mono">currency</td></tr>
+          <tr><th scope="row">FOCUS, every vendor</th><td class="bf-mono">BilledCost</td><td class="bf-mono">BillingCurrency</td></tr>
+        </tbody>
+      </table></div>
+      <p class="fine">Native names checked against each vendor&rsquo;s public documentation. The match to FOCUS is approximate: vendors differ on credits and taxes, so conversion rules, not renaming, decide the final value.</p>
     </section>
 
     <section class="bf-block" id="what">
