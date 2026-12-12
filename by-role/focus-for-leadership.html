@@ -1,232 +1,156 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FOCUS for Leadership</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOCUS for Leadership | focus-explainers (unofficial)</title>
 <meta name="description" content="A beginner guide to FOCUS for leaders: one trustworthy, consistent view of technology spend across every vendor to steer the business with.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --f2-dark:#2B3F50; --f2-navy:#1A2B3C; --f2-white:#FFFFFF;
-    --focus-purple:#BD3BFD; --focus-purple-dk:#9b2fd6; --focus-purple-tint:#f3e8ff;
-    --focus-green:#1fa382;
-    --ink:rgba(0,0,0,.92); --ink-2:rgba(0,0,0,.72); --ink-3:rgba(0,0,0,.56);
-    --line:rgba(0,0,0,.12); --line-soft:rgba(0,0,0,.08);
-    --bg:#fff; --bg-tint:rgba(0,0,0,.02); --panel:#f9fafa;
-    --shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
-    --maxw:920px;
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0; font-family:"IBM Plex Sans",sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; -webkit-font-smoothing:antialiased}
-  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px}
-  .mono{font-family:"IBM Plex Mono",monospace}
-  .nav{position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between; padding:14px 24px; background:rgba(26,43,60,.72); backdrop-filter:blur(10px); transition:background .25s ease}
-  .nav .brand{display:flex; align-items:center; gap:12px}
-  .nav .brand svg{height:26px; width:auto}
-  .nav .tag{color:#fff; font-size:.72rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; padding:4px 9px; border-radius:999px; background:rgba(189,59,253,.22); border:1px solid rgba(189,59,253,.5)}
-  .nav .cta{color:#fff; text-decoration:none; font-weight:600; font-size:.9rem; padding:8px 16px; border-radius:8px; background:var(--focus-purple)}
-  .nav .cta:hover{background:var(--focus-purple-dk)}
-  .hero{background:linear-gradient(160deg,#1A2B3C 0%,#2B3F50 100%); color:#fff; padding:70px 0 58px}
-  .hero .back{display:inline-block; color:rgba(255,255,255,.7); font-size:.84rem; font-weight:600; margin-bottom:14px; text-decoration:none}
-  .hero .back:hover{color:#fff}
-  .hero .kicker{color:var(--focus-purple); font-weight:600; letter-spacing:.08em; text-transform:uppercase; font-size:.8rem; margin:0 0 12px}
-  .hero h1{font-size:2.6rem; line-height:1.12; margin:0 0 16px; font-weight:700}
-  .hero p{font-size:1.16rem; color:rgba(255,255,255,.82); max-width:660px; margin:0}
-  section{padding:50px 0}
-  section.tint{background:var(--bg-tint)}
-  h2{font-size:1.5rem; margin:0 0 8px; font-weight:700}
-  .lede{font-size:1.08rem; color:var(--ink-2); max-width:680px; margin:0 0 22px}
-  p{margin:0 0 16px}
-  a{color:var(--focus-purple-dk); text-decoration:none; font-weight:500}
-  a:hover{color:var(--focus-purple)}
-  .cares{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:6px}
-  .care{display:flex; gap:12px; align-items:flex-start; border:1px solid var(--line-soft); border-radius:12px; padding:16px 18px; background:#fff; box-shadow:var(--shadow)}
-  .care .ic{flex:none; width:24px; height:24px; color:var(--focus-purple-dk); margin-top:2px}
-  .care h3{margin:0 0 3px; font-size:1rem}
-  .care p{margin:0; font-size:.92rem; color:var(--ink-2)}
-  .map{display:flex; flex-direction:column; gap:12px; margin-top:6px}
-  .row{display:grid; grid-template-columns:1fr auto 1fr; gap:14px; align-items:center}
-  .row .pain{background:var(--panel); border:1px solid var(--line-soft); border-radius:10px; padding:13px 16px; font-size:.95rem; color:var(--ink-2)}
-  .row .arrow{color:var(--focus-purple); font-weight:700}
-  .row .gain{background:var(--focus-purple-tint); border:1px solid rgba(189,59,253,.3); border-radius:10px; padding:13px 16px; font-size:.95rem; color:var(--ink)}
-  .row .gain b{color:var(--focus-purple-dk)}
-  .cols{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:6px}
-  .colcard{border:1px solid var(--line-soft); border-radius:10px; padding:16px 18px; background:#fff; box-shadow:var(--shadow)}
-  .colcard .name{font-family:"IBM Plex Mono",monospace; font-weight:600; color:var(--focus-purple-dk); font-size:.92rem}
-  .colcard p{margin:5px 0 0; font-size:.92rem; color:var(--ink-2)}
-  .steps{counter-reset:s; margin-top:6px}
-  .stepi{display:grid; grid-template-columns:40px 1fr; gap:16px; padding:16px 0; border-top:1px solid var(--line-soft)}
-  .stepi:first-child{border-top:none}
-  .stepi .n{counter-increment:s; width:34px; height:34px; border-radius:50%; background:var(--focus-purple); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center}
-  .stepi .n::before{content:counter(s)}
-  .stepi h3{margin:2px 0 5px; font-size:1.05rem}
-  .stepi p{margin:0; font-size:.96rem; color:var(--ink-2)}
-  .ctas{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:8px}
-  .ctas a{display:inline-block; padding:11px 20px; border-radius:8px; font-weight:600; text-decoration:none}
-  .ctas a.primary{background:var(--focus-purple); color:#fff}
-  .ctas a.primary:hover{background:var(--focus-purple-dk)}
-  .ctas a.ghost{border:1px solid var(--line); color:var(--ink)}
-  .ctas a.ghost:hover{border-color:var(--focus-purple); color:var(--focus-purple-dk)}
-  .reveal{opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease}
-  .reveal.in{opacity:1; transform:none}
-  @media print{.reveal{opacity:1; transform:none}}
-  footer{background:var(--f2-dark); color:rgba(255,255,255,.86); padding:48px 24px 40px; text-align:center; font-size:.92rem}
-  footer .wrap{max-width:760px}
-  footer a{color:#fff}
-  footer .fine{font-size:.78rem; color:rgba(255,255,255,.5); margin-top:14px}
-  @media (max-width:1023px){ .hero h1{font-size:2.2rem} .cares,.cols{grid-template-columns:1fr} }
-  @media (max-width:767px){ html{font-size:12px} .nav .cta{display:none} .row{grid-template-columns:1fr} .row .arrow{transform:rotate(90deg)} }
-</style>
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23c5f24a'/%3E%3Crect x='6' y='6' width='3' height='12' rx='1.5' fill='%230a0a0b'/%3E%3Crect x='10.5' y='9' width='3' height='9' rx='1.5' fill='%230a0a0b'/%3E%3Crect x='15' y='12' width='3' height='6' rx='1.5' fill='%230a0a0b'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('bf-js')</script>
+<link rel="stylesheet" href="../design/bf.css">
 <link rel="stylesheet" href="../assets/site.css">
+<style>
+/* Page-local: role icons in cards, and the call-to-action row. */
+.bf-card .ic{display:inline-block;width:22px;height:22px;margin:0 8px -4px 0;color:var(--bf-accent-fg)}
+.bf-card .ic svg{width:100%;height:100%}
+.bf-card p{margin:0}
+.bf-split{margin:0 0 16px}
+.bf-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.bf-note{margin:0;color:var(--bf-fg-2);font-size:.875rem}
+</style>
+<script src="../design/bf.js" defer></script>
 </head>
 <body>
-<header class="site-header">
-  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
-  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
-  <span class="hspace"></span>
-  <a class="hlink" href="../index.html">All pages</a>
-</header>
-<div class="site-scrim"></div>
-<div class="site-layout">
-  <nav class="site-leftnav" id="leftnav"></nav>
-  <main class="site-content">
-<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
-<div class="wrap">
-<p style="margin:0 0 12px"><a href="focus-by-role.html">← FOCUS by role</a></p><p class="doc-eyebrow">For leaders</p>
-<h1 class="doc-title">FOCUS for Leadership</h1>
-<p class="doc-lede">You are asked what technology costs, whether it is under control, and what it returns. FOCUS makes every vendor's spend speak the same language, so the answer is one consistent view instead of a stack of incompatible dashboards.</p>
-</div>
+<a class="bf-skip" href="#main">Skip to content</a>
 
-
-<section>
-  <div class="wrap reveal">
-    <h2>What you care about</h2>
-    <p class="lede">The questions that land on your desk, and that FOCUS is built to make answerable.</p>
-    <div class="cares">
-      <div class="care">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-        <div><h3>One number, all vendors</h3><p>A single, trustworthy total across cloud, SaaS, and AI spend.</p></div>
-      </div>
-      <div class="care">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-        <div><h3>Trend &amp; surprises</h3><p>Knowing where spend is heading, and being warned before overruns.</p></div>
-      </div>
-      <div class="care">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M5 5h9a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h10"/></svg>
-        <div><h3>Efficiency &amp; ROI</h3><p>Whether the money is well spent, not just how much is spent.</p></div>
-      </div>
-      <div class="care">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-        <div><h3>Confident decisions</h3><p>Comparable data you can plan headcount, budgets, and bets against.</p></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="tint">
-  <div class="wrap reveal">
-    <h2>How FOCUS changes the conversation</h2>
-    <p class="lede">The recurring frustration at your level, and what the standard does about each.</p>
-    <div class="map">
-      <div class="row">
-        <div class="pain">Every vendor and tool reports spend differently, so the "total" is an estimate.</div>
-        <div class="arrow" aria-hidden="true">→</div>
-        <div class="gain">One consistent <b>BilledCost</b> across vendors makes the total defensible.</div>
-      </div>
-      <div class="row">
-        <div class="pain">You cannot compare this quarter to last, or one business unit to another.</div>
-        <div class="arrow" aria-hidden="true">→</div>
-        <div class="gain">Standard periods and account fields make trend and unit comparisons apples-to-apples.</div>
-      </div>
-      <div class="row">
-        <div class="pain">"Are we efficient?" gets a different answer from every team.</div>
-        <div class="arrow" aria-hidden="true">→</div>
-        <div class="gain">A shared <b>EffectiveCost</b> basis lets you measure savings rate consistently.</div>
-      </div>
-      <div class="row">
-        <div class="pain">Onboarding a new vendor means a new reporting project.</div>
-        <div class="arrow" aria-hidden="true">→</div>
-        <div class="gain">A vendor that supports FOCUS slots into the reports you already trust.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap reveal">
-    <h2>The fields behind your dashboards</h2>
-    <p class="lede">You will not query these yourself, but knowing the few that anchor the numbers helps you ask sharper questions.</p>
-    <div class="cols">
-      <div class="colcard"><div class="name">BilledCost</div><p>The cash spend that ties to invoices. The basis for the headline total.</p></div>
-      <div class="colcard"><div class="name">EffectiveCost</div><p>Cost after spreading prepayments, for fair period-over-period trends.</p></div>
-      <div class="colcard"><div class="name">ServiceCategory</div><p>High-level grouping (compute, storage, AI, and so on) for portfolio views.</p></div>
-      <div class="colcard"><div class="name">BillingAccountId / SubAccountId</div><p>Maps spend to business units and teams for accountability.</p></div>
-      <div class="colcard"><div class="name">BillingPeriodStart / End</div><p>The period a charge belongs to, so quarter-on-quarter is clean.</p></div>
-      <div class="colcard"><div class="name">ChargeCategory</div><p>Separates usage, purchases, taxes, and credits in the totals.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="tint">
-  <div class="wrap reveal">
-    <h2>Your first move</h2>
-    <p class="lede">No SQL required. Start with the framing, then ask your team for the view.</p>
-    <div class="steps">
-      <div class="stepi"><div class="n"></div><div>
-        <h3>See the business case in five questions</h3>
-        <p>Read <a href="../intro/focus-5-questions.html">5 Questions FOCUS Answers</a> to frame the value in outcomes.</p>
-      </div></div>
-      <div class="stepi"><div class="n"></div><div>
-        <h3>Ask for a portfolio view</h3>
-        <p>Have your team build the <a href="https://focus.finops.org/use-cases/#report-costs-by-service-category" target="_blank" rel="noopener">cost by service category</a> report across vendors.</p>
-      </div></div>
-      <div class="stepi"><div class="n"></div><div>
-        <h3>Make efficiency measurable</h3>
-        <p>Ask for the <a href="https://focus.finops.org/use-cases/#determine-effective-savings-rate" target="_blank" rel="noopener">effective savings rate</a> as a standing metric.</p>
-      </div></div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap reveal" style="text-align:center">
-    <h2>Keep going</h2>
-    <p class="lede" style="margin:0 auto 18px">Short reads that build on this one.</p>
-    <div class="ctas">
-      <a class="primary" href="../intro/focus-5-questions.html">5 Questions FOCUS Answers</a>
-      <a class="ghost" href="../intro/focus-why-a-standard.html">Why a billing standard?</a>
-      <a class="ghost" href="../intro/focus-in-5-minutes.html">FOCUS in 5 Minutes</a>
-      <a class="ghost" href="focus-by-role.html">Other roles</a>
-    </div>
-  </div>
-</section>
-<aside class="unofficial-footer">
-  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
-  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
-  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
-  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
+<aside class="bf-notice" role="note" aria-label="Unofficial project notice">
+  <b>Unofficial community project.</b> A personal and community project by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If a tool and the specification disagree, the specification is right.
 </aside>
 
+<header class="bf-nav bf-nav--compact">
+  <nav class="bf-wrap bf-nav__in" aria-label="Main">
+    <a class="bf-wordmark" href="../index.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#c5f24a"/><rect x="6" y="6" width="3" height="12" rx="1.5" fill="#0a0a0b"/><rect x="10.5" y="9" width="3" height="9" rx="1.5" fill="#0a0a0b"/><rect x="15" y="12" width="3" height="6" rx="1.5" fill="#0a0a0b"/></svg>
+      <span class="bf-wordmark__name">focus-explainers</span> <span>unofficial</span>
+    </a>
+    <span class="bf-nav__title">Leadership</span>
+    <ul class="bf-nav__links">
+      <li class="bf-keep"><a href="../index.html">All explainers</a></li>
+      <li><a href="https://focus.finops.org">Specification</a></li>
+      <li><a href="https://github.com/beau-finopsorg/focus-explainers">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
 
+<div class="bf-light">
+<div class="bf-doc">
+
+  <details class="bf-sidenav" open>
+    <summary>Contents</summary>
+    <div class="bf-sidenav__body" id="leftnav"><ul><li><a href="../index.html">All explainers</a></li></ul></div>
+  </details>
+
+  <main id="main" class="bf-doc__main">
+    <header class="bf-doc__head">
+      <nav class="bf-crumbs" aria-label="Breadcrumb" data-auto>
+        <ol><li><a href="../index.html">Explainers</a></li><li><a href="../index.html#byrole">FOCUS by role</a></li><li aria-current="page">FOCUS for Leadership</li></ol>
+      </nav>
+      <span class="bf-eyebrow">For leaders</span>
+      <h1 class="bf-doc__title">FOCUS for Leadership</h1>
+      <p class="bf-lede">You are asked what technology costs, whether it is under control, and what it returns. FOCUS makes every vendor's spend speak the same language, so the answer is one consistent view instead of a stack of incompatible dashboards.</p>
+    </header>
+
+    <section class="bf-block">
+    <h2>What you care about</h2>
+    <p class="bf-block__lede">The questions that land on your desk, and that FOCUS is built to make answerable.</p>
+    <ul class="bf-cards">
+      <li><div class="bf-card"><b><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>One number, all vendors</b><span>A single, trustworthy total across cloud, SaaS, and AI spend.</span></div></li>
+      <li><div class="bf-card"><b><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>Trend &amp; surprises</b><span>Knowing where spend is heading, and being warned before overruns.</span></div></li>
+      <li><div class="bf-card"><b><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M5 5h9a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h10"/></svg></span>Efficiency &amp; ROI</b><span>Whether the money is well spent, not just how much is spent.</span></div></li>
+      <li><div class="bf-card"><b><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>Confident decisions</b><span>Comparable data you can plan headcount, budgets, and bets against.</span></div></li>
+    </ul>
+    </section>
+
+    <section class="bf-block">
+    <h2>How FOCUS changes the conversation</h2>
+    <p class="bf-block__lede">The recurring frustration at your level, and what the standard does about each.</p>
+    <div class="bf-split">
+      <div class="bf-callout bf-callout--bad"><div class="bf-callout__body"><b class="bf-callout__title">Today</b><p>Every vendor and tool reports spend differently, so the "total" is an estimate.</p></div></div>
+      <div class="bf-callout bf-callout--ok"><div class="bf-callout__body"><b class="bf-callout__title">With FOCUS</b><p>One consistent <b>BilledCost</b> across vendors makes the total defensible.</p></div></div>
+    </div>
+    <div class="bf-split">
+      <div class="bf-callout bf-callout--bad"><div class="bf-callout__body"><b class="bf-callout__title">Today</b><p>You cannot compare this quarter to last, or one business unit to another.</p></div></div>
+      <div class="bf-callout bf-callout--ok"><div class="bf-callout__body"><b class="bf-callout__title">With FOCUS</b><p>Standard periods and account fields make trend and unit comparisons apples-to-apples.</p></div></div>
+    </div>
+    <div class="bf-split">
+      <div class="bf-callout bf-callout--bad"><div class="bf-callout__body"><b class="bf-callout__title">Today</b><p>"Are we efficient?" gets a different answer from every team.</p></div></div>
+      <div class="bf-callout bf-callout--ok"><div class="bf-callout__body"><b class="bf-callout__title">With FOCUS</b><p>A shared <b>EffectiveCost</b> basis lets you measure savings rate consistently.</p></div></div>
+    </div>
+    <div class="bf-split">
+      <div class="bf-callout bf-callout--bad"><div class="bf-callout__body"><b class="bf-callout__title">Today</b><p>Onboarding a new vendor means a new reporting project.</p></div></div>
+      <div class="bf-callout bf-callout--ok"><div class="bf-callout__body"><b class="bf-callout__title">With FOCUS</b><p>A vendor that supports FOCUS slots into the reports you already trust.</p></div></div>
+    </div>
+    </section>
+
+    <section class="bf-block">
+    <h2>The fields behind your dashboards</h2>
+    <p class="bf-block__lede">You will not query these yourself, but knowing the few that anchor the numbers helps you ask sharper questions.</p>
+    <ul class="bf-cards">
+      <li><div class="bf-card"><b class="bf-mono">BilledCost</b><span>The cash spend that ties to invoices. The basis for the headline total.</span></div></li>
+      <li><div class="bf-card"><b class="bf-mono">EffectiveCost</b><span>Cost after spreading prepayments, for fair period-over-period trends.</span></div></li>
+      <li><div class="bf-card"><b class="bf-mono">ServiceCategory</b><span>High-level grouping (compute, storage, AI, and so on) for portfolio views.</span></div></li>
+      <li><div class="bf-card"><b class="bf-mono">BillingAccountId / SubAccountId</b><span>Maps spend to business units and teams for accountability.</span></div></li>
+      <li><div class="bf-card"><b class="bf-mono">BillingPeriodStart / End</b><span>The period a charge belongs to, so quarter-on-quarter is clean.</span></div></li>
+      <li><div class="bf-card"><b class="bf-mono">ChargeCategory</b><span>Separates usage, purchases, taxes, and credits in the totals.</span></div></li>
+    </ul>
+    </section>
+
+    <section class="bf-block">
+    <h2>Your first move</h2>
+    <p class="bf-block__lede">No SQL required. Start with the framing, then ask your team for the view.</p>
+    <ol class="bf-steps">
+      <li><b>See the business case in five questions.</b> Read <a href="../intro/focus-5-questions.html">5 Questions FOCUS Answers</a> to frame the value in outcomes.</li>
+      <li><b>Ask for a portfolio view.</b> Have your team build the <a href="https://focus.finops.org/use-cases/#report-costs-by-service-category" target="_blank" rel="noopener">cost by service category</a> report across vendors.</li>
+      <li><b>Make efficiency measurable.</b> Ask for the <a href="https://focus.finops.org/use-cases/#determine-effective-savings-rate" target="_blank" rel="noopener">effective savings rate</a> as a standing metric.</li>
+    </ol>
+    </section>
+
+    <section class="bf-block">
+    <h2>Keep going</h2>
+    <p class="bf-block__lede">Short reads that build on this one.</p>
+    <div class="bf-ctas">
+      <a class="bf-btn" href="../intro/focus-5-questions.html">5 Questions FOCUS Answers</a>
+      <a class="bf-btn bf-btn--ghost" href="../intro/focus-why-a-standard.html">Why a billing standard?</a>
+      <a class="bf-btn bf-btn--ghost" href="../intro/focus-in-5-minutes.html">FOCUS in 5 Minutes</a>
+      <a class="bf-btn bf-btn--ghost" href="focus-by-role.html">Other roles</a>
+    </div>
+    </section>
+
+    <p class="bf-note">Column descriptions are simplified for newcomers; see the Column Library and Specification for normative definitions.</p>
+
+    <nav class="bf-pager" aria-label="Previous and next" data-auto>
+      <a class="bf-pager__next" href="focus-by-role.html" rel="next"><small>Next</small><b>FOCUS by role</b></a>
+    </nav>
   </main>
-  <aside class="site-toc" id="toc"></aside>
+  <nav class="bf-toc" id="toc" aria-label="On this page" hidden></nav>
+
 </div>
-<footer>
-  <div class="wrap">
-    <p>A role-based beginner guide for <strong>FOCUS</strong>, the FinOps Open Cost and Usage Specification.</p>
-    <p style="margin-top:14px">Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. </p>
-    <p class="fine">Column descriptions are simplified for newcomers; see the Column Library and Specification for normative definitions.</p>
+</div>
+
+<footer class="bf-footer">
+  <div class="bf-wrap">
+    <p>Unofficial community project by Beau Nelford, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. The published specification at <a href="https://focus.finops.org">focus.finops.org</a> is authoritative.</p>
+    <p>Code, HTML, and JavaScript are licensed under MIT. Written documentation is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+    <div class="bf-footer__row">
+      <a href="../index.html">All explainers</a>
+      <a href="https://github.com/beau-finopsorg/focus-explainers">Source and issues</a>
+      <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Report a correction</a>
+      <a href="https://focus.finops.org/feedback/">Specification feedback</a>
+    </div>
   </div>
 </footer>
 
-<script>
-  const obs=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}});},{threshold:0.12,rootMargin:"0px 0px -6% 0px"});
-  document.querySelectorAll('.reveal:not(.in)').forEach(el=>obs.observe(el));
-</script>
 <script>window.SITE_BASE="../";</script>
 <script src="../assets/nav.js"></script>
 <script src="../assets/site.js"></script>

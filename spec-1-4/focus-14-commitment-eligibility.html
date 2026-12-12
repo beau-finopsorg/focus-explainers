@@ -1,305 +1,160 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Commitment Program Eligibility Details — FOCUS 1.4</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --focus-purple:#bd3bfd;
-    --focus-purple-tint:#f3e8ff;
-    --focus-green:#1fa382;
-    --focus-green-ring:#009e76;
-    --focus-dark:#2B3F50;
-    --ink-92: rgba(0,0,0,.92);
-    --ink-72: rgba(0,0,0,.72);
-    --ink-56: rgba(0,0,0,.56);
-    --line-08: rgba(0,0,0,.08);
-    --line-12: rgba(0,0,0,.12);
-    --line-24: rgba(0,0,0,.24);
-    --bg-tint: rgba(0,0,0,.02);
-    --bg-panel:#f9fafa;
-    --bg-table-head:#f5f5f5;
-    --border-table:#e0e0e0;
-    --row-even:#f9f9f9;
-    --series-a:#2a78d6;
-    --series-b:#eb6834;
-    --series-c:#1baf7a;
-    --series-d:#8a5cd6;
-    --series-muted:#a9a79f;
-    --chart-surface:#fcfcfb;
-  }
-
-  *{box-sizing:border-box;}
-  html{font-size:16px;}
-  body{
-    margin:0;
-    font-family:"IBM Plex Sans", sans-serif;
-    color:var(--ink-92);
-    background:#fff;
-    line-height:1.6;
-  }
-  .font-mono{font-family:"IBM Plex Mono", monospace;}
-  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
-  code{font-size:.9em;}
-
-  .site-content a{color:var(--focus-purple);}
-  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
-  h2{font-size:1.6rem; letter-spacing:-.01em;}
-  h3{font-size:1.1rem; margin-bottom:.4em;}
-  p{margin:0 0 1em;}
-  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
-  section{padding:56px 0;}
-  section + section{border-top:1px solid var(--line-08);}
-  section[id]{scroll-margin-top:70px;}
-  h2,h3{scroll-margin-top:70px;}
-  .eyebrow{
-    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
-    color:var(--focus-purple); margin-bottom:.6em;
-  }
-
-  /* ---------- doc header ---------- */
-  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
-  .doc-lede strong{color:var(--ink-92); font-weight:600;}
-  .doc-lede code{background:var(--focus-purple-tint); color:var(--focus-purple);
-    padding:1px 5px; border-radius:4px; font-size:.9em;}
-  .status-strip{
-    display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;
-  }
-  .status-chip{
-    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
-    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
-  }
-  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
-  .status-chip.draft{border-color:var(--focus-purple); color:#9b2fd6; background:var(--focus-purple-tint);}
-  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
-
-  /* ---------- generic components ---------- */
-  .callout{
-    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
-    padding:20px 24px; margin:20px 0;
-  }
-  .callout.rules{border-left:3px solid var(--focus-purple);}
-  .callout.warn{border-left:3px solid #eb6834;}
-  .callout.good{border-left:3px solid var(--focus-green);}
-  .callout ul{margin:0; padding-left:1.1em;}
-  .callout li{margin-bottom:.5em;}
-  .callout li:last-child{margin-bottom:0;}
-  .callout p:last-child{margin-bottom:0;}
-
-  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
-  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
-  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
-  thead th{background:var(--bg-table-head); font-weight:600;}
-  tbody tr:nth-child(even){background:var(--row-even);}
-  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
-
-  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
-  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
-  table.data-table th, table.data-table td{
-    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
-    border:1px solid var(--border-table); border-top:none; border-left:none;
-  }
-  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
-  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
-  table.data-table tr:last-child td{border-bottom:none;}
-  table.data-table tbody tr:nth-child(even){background:var(--row-even);}
-  .nullval{color:var(--ink-56); font-style:italic;}
-
-  .col-card{
-    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
-    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
-  }
-  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
-  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
-  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
-  .tag{
-    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
-    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
-  }
-  .tag.grey{background:rgba(0,0,0,.05); color:var(--ink-56);}
-  .tag.green{background:rgba(31,163,130,.12); color:#14795f;}
-
-  pre.jsonblock{
-    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
-    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
-    white-space:pre;
-  }
-  .jsonblock .k{color:#8a3d99;}
-  .jsonblock .v-num{color:#0d6b3c;}
-  .jsonblock .v-str{color:#1c5cab;}
-  .jsonblock .cmt{color:var(--ink-56); font-style:italic;}
-  .jsonblock .hl{background:var(--focus-purple-tint); border-radius:3px; padding:1px 2px;}
-
-  /* ---------- diagrams ---------- */
-  .diagram{margin:28px 0;}
-  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
-  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
-
-  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
-  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
-  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
-  .legend-item .stat{color:var(--ink-56);}
-  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
-
-  .tooltip{
-    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
-    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
-    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:250px;
-  }
-  .tooltip.show{opacity:1;}
-  .tooltip .t-em{color:#ffd7a8;}
-
-  /* ---------- interactive toy chrome ---------- */
-  .toy{
-    border:1px solid var(--line-12); border-radius:10px; background:var(--chart-surface);
-    padding:0; margin:28px 0; overflow:hidden;
-    box-shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
-  }
-  .toy-head{
-    padding:12px 18px; border-bottom:1px solid var(--line-08); background:#fff;
-    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
-  }
-  .toy-title{font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56);}
-  .toy-body{padding:20px 18px;}
-  .toy-foot{
-    padding:12px 18px; border-top:1px solid var(--line-08); background:#fff;
-    font-size:.84rem; color:var(--ink-72);
-  }
-
-  .seg{display:inline-flex; border:1px solid var(--line-12); border-radius:8px; overflow:hidden; background:#fff; flex-wrap:wrap;}
-  .seg button{
-    font-family:inherit; font-size:.85rem; font-weight:500; padding:7px 14px; border:none;
-    background:#fff; color:var(--ink-72); cursor:pointer; border-right:1px solid var(--line-08);
-    transition:background .12s ease, color .12s ease;
-  }
-  .seg button:last-child{border-right:none;}
-  .seg button:hover{background:var(--bg-tint);}
-  .seg button[aria-pressed="true"]{background:var(--focus-purple-tint); color:var(--focus-purple); font-weight:600;}
-  .seg button:focus-visible{outline:2px solid var(--focus-green-ring); outline-offset:-2px;}
-
-  .switch-list{display:grid; gap:2px;}
-  .switch{
-    display:flex; align-items:flex-start; gap:12px; padding:10px 12px; border-radius:8px;
-    cursor:pointer; border:1px solid transparent; transition:background .12s ease;
-  }
-  .switch:hover{background:var(--bg-tint);}
-  .switch input{position:absolute; opacity:0; width:0; height:0;}
-  .switch .track{
-    flex:none; width:38px; height:21px; border-radius:999px; background:rgba(0,0,0,.16);
-    position:relative; transition:background .15s ease; margin-top:2px;
-  }
-  .switch .track::after{
-    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
-    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s ease;
-  }
-  .switch input:checked + .track{background:var(--focus-purple);}
-  .switch input:checked + .track::after{transform:translateX(17px);}
-  .switch input:focus-visible + .track{outline:2px solid var(--focus-green-ring); outline-offset:2px;}
-  .switch .sw-label{font-size:.9rem; line-height:1.4;}
-  .switch .sw-label .sw-id{font-family:"IBM Plex Mono", monospace; font-size:.84rem; font-weight:500;}
-  .switch .sw-label .sw-desc{display:block; color:var(--ink-56); font-size:.82rem; margin-top:1px;}
-
-  .slider-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
-  .slider-row label{font-size:.88rem; font-weight:500; min-width:190px;}
-  .slider-row input[type=range]{
-    flex:1; min-width:160px; accent-color:var(--focus-purple); height:4px;
-  }
-  .slider-row .val{
-    font-family:"IBM Plex Mono", monospace; font-size:.88rem; font-weight:600;
-    min-width:72px; text-align:right; color:var(--focus-purple);
-  }
-
-  .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;}
-  .kpi{
-    flex:1 1 150px; border:1px solid var(--line-12); border-radius:8px; padding:12px 14px; background:#fff;
-  }
-  .kpi .kpi-label{font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-56); margin-bottom:4px;}
-  .kpi .kpi-val{font-family:"IBM Plex Mono", monospace; font-size:1.28rem; font-weight:600; line-height:1.2;}
-  .kpi .kpi-sub{font-size:.78rem; color:var(--ink-56); margin-top:3px;}
-  .kpi.accent .kpi-val{color:var(--focus-purple);}
-  .kpi.good .kpi-val{color:#14795f;}
-  .kpi.bad .kpi-val{color:#c14a1c;}
-
-  .pill-list{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0;}
-  .pill{
-    font-size:.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line-12);
-    background:#fff; color:var(--ink-72); font-family:"IBM Plex Mono", monospace;
-  }
-  .pill.on{background:var(--focus-purple-tint); border-color:var(--focus-purple); color:var(--focus-purple); font-weight:600;}
-  .pill.off{opacity:.4; text-decoration:line-through;}
-  .pill.new{background:rgba(31,163,130,.1); border-color:var(--focus-green); color:#14795f; font-weight:600;}
-
-  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0;}
-  .panel{
-    border:1px solid var(--line-12); border-radius:8px; background:#fff; padding:16px 18px;
-  }
-  .panel h4{margin:0 0 .5em; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); font-weight:600;}
-  .panel.bad{border-top:3px solid #eb6834;}
-  .panel.good{border-top:3px solid var(--focus-green);}
-
-  .steps{counter-reset:step; margin:20px 0; padding:0; list-style:none;}
-  .steps li{
-    counter-increment:step; position:relative; padding-left:40px; margin-bottom:16px;
-  }
-  .steps li::before{
-    content:counter(step); position:absolute; left:0; top:1px;
-    width:26px; height:26px; border-radius:50%; background:var(--focus-purple-tint);
-    color:var(--focus-purple); font-weight:700; font-size:.82rem;
-    display:flex; align-items:center; justify-content:center;
-  }
-
-  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
-
-  footer.doc-footer{padding:30px 0 0; font-size:.84rem; color:var(--ink-56); border-top:1px solid var(--line-08);}
-  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
-  footer.doc-footer .attn{color:var(--ink-72);}
-  footer.doc-footer .draft-note{
-    border-left:3px solid var(--focus-purple); padding:2px 0 2px 14px; margin-bottom:16px; color:var(--ink-72);
-  }
-
-  @media (max-width: 1023px){
-    .two-col{grid-template-columns:1fr;}
-  }
-  @media (max-width: 767px){
-    html{font-size:12px;}
-    table{font-size:1rem;}
-    .slider-row label{min-width:100%;}
-    /* prose tables scroll rather than pushing the page wide */
-    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
-    .seg{max-width:100%;}
-    .seg button{padding:7px 10px;}
-  }
-#c-table{min-width:0;} #c-table th,#c-table td{padding:8px 10px; font-size:.76rem;}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commitment Program Eligibility Details | focus-explainers (unofficial)</title>
+<meta name="description" content="One JSON column added in FOCUS 1.4 supplies the pool of spend that was actually eligible for a commitment, and changes the coverage answer.">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23c5f24a'/%3E%3Crect x='6' y='6' width='3' height='12' rx='1.5' fill='%230a0a0b'/%3E%3Crect x='10.5' y='9' width='3' height='9' rx='1.5' fill='%230a0a0b'/%3E%3Crect x='15' y='12' width='3' height='6' rx='1.5' fill='%230a0a0b'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('bf-js')</script>
+<link rel="stylesheet" href="../design/bf.css">
 <link rel="stylesheet" href="../assets/site.css">
+<style>
+/* Page-local: FOCUS 1.4 explainer toys and column cards. Chrome, type, panels,
+   callouts, tables and colors come from ../design/bf.css and ../assets/site.css. */
+.bf-status-row{display:flex;flex-wrap:wrap;gap:8px 10px;margin:20px 0 0}
+.bf-doc__main{font-variant-numeric:tabular-nums}
+.bf-callout__body{min-width:0}
+.bf-callout__body > :where(p, ul) + :where(p, ul){margin-top:.7em}
+.bf-callout ul{margin:0;padding-left:1.1em}
+.bf-callout li + li{margin-top:.4em}
+.bf-table-wrap caption{padding:10px 14px;text-align:left;font-size:.8125rem;color:var(--bf-fg-2);caption-side:top}
+.bf-prose figure.diagram{margin:20px 0}
+.bf-prose h3 + .bf-table-wrap{margin-top:.5em}
+.nullval{color:var(--bf-fg-2);font-style:italic}
+
+/* column cards */
+.col-card{margin:0 0 12px;padding:16px 18px;border-radius:var(--bf-r-sm);background:var(--bf-card);box-shadow:inset 0 0 0 1px var(--bf-line)}
+.col-card .id{font:500 .875rem var(--bf-mono);color:var(--bf-accent-fg);overflow-wrap:anywhere}
+.col-card .bf-status{margin-left:8px;vertical-align:middle}
+.col-card .desc{margin:.5em 0 0;font-size:.9375rem;color:var(--bf-fg-2)}
+
+/* toy controls and readouts */
+.bf-panel__head .bf-seg{max-width:100%}
+.slider-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px}
+.slider-row label{min-width:190px;font-size:.9375rem;font-weight:500}
+.slider-row input[type=range]{flex:1;min-width:160px;height:4px;accent-color:var(--bf-accent-fg)}
+.slider-row .val{min-width:72px;text-align:right;font:600 .875rem var(--bf-mono);color:var(--bf-accent-fg)}
+.bf-panel .bf-kpis{margin:18px 0 0}
+.bf-kpis b{font-family:var(--bf-mono);font-size:1.28rem;letter-spacing:-.02em;overflow-wrap:anywhere}
+.bf-kpis > li + li{margin-top:0}
+.bf-table .is-warn{color:var(--bf-warn-fg);font-weight:600}
+.bf-panel .bf-table td.wrap-ok{white-space:normal}
+.bf-panel .pill-list{margin:0}
+.pill-list .bf-status{white-space:normal;overflow-wrap:anywhere}
+.tbl-label{margin:16px 0 6px;font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;color:var(--bf-fg-2)}
+.diff-row{display:flex;align-items:flex-start;gap:12px;padding:9px 4px;border-bottom:1px solid var(--bf-line)}
+.diff-row .bf-status{flex:none;min-width:62px;justify-content:center;font-size:.6875rem;letter-spacing:.05em}
+.diff-row .nm{font:600 .875rem var(--bf-mono);overflow-wrap:anywhere}
+.diff-row .ds{display:block;margin-top:1px;font-size:.875rem;color:var(--bf-fg-2)}
+.mapper{margin:0 0 16px}
+.mapper .bf-panel__body{font:.875rem var(--bf-mono)}
+.kv-row{padding:5px 0;border-bottom:1px solid var(--bf-line)}
+.kv-row .k{display:block;font-size:.8rem;color:var(--bf-fg-2)}
+.kv-row .v{font-weight:600;overflow-wrap:anywhere}
+.kv-row .v.is-null{font-weight:400;font-style:italic;color:var(--bf-fg-2)}
+.kv-row .v.is-hot{color:var(--bf-accent-fg)}
+.bf-kpis .k-bad b{color:var(--bf-bad-fg)}
+.bf-kpis .k-good b{color:var(--bf-ok-fg)}
+.bf-kpis .k-accent b{color:var(--bf-accent-fg)}
+.bf-panel .bf-table td{font-family:var(--bf-mono);font-size:.78rem}
+.bf-panel .bf-table th{font-family:var(--bf-mono);font-size:.75rem}
+.bf-panel .bf-table td,.bf-panel .bf-table th{white-space:nowrap}
+.bf-table tr.is-off > *{opacity:.6}
+.bf-table .is-bad{color:var(--bf-bad-fg);font-weight:700}
+.bf-table .is-ok{color:var(--bf-ok-fg);font-weight:700}
+.bf-table .is-hot{color:var(--bf-accent-fg);font-weight:600}
+.bf-table .is-dim{color:var(--bf-fg-2)}
+.bf-table .is-strong{font-weight:600}
+.bf-table td.bf-cell--bad{color:var(--bf-bad-fg)}
+.bf-table tr.is-settle > *{background:var(--bf-ok-bg)}
+.pill-list{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+.pill-list .bf-status{font-family:var(--bf-mono);font-weight:500}
+.bf-status.is-off{text-decoration:line-through;color:var(--bf-fg-2)}
+.tick-row{display:flex;align-items:flex-start;gap:12px;padding:8px 4px;border-bottom:1px solid var(--bf-line)}
+.tick-row .mk{flex:none;width:20px;text-align:center;font-weight:700;color:var(--bf-fg-2)}
+.tick-row .mk.is-ok{color:var(--bf-ok-fg)}
+.tick-row .tx{font-size:.9375rem}
+.tick-row .tx.is-dim{color:var(--bf-fg-2)}
+.pt-bad{color:var(--bf-bad-fg);font-weight:600}
+.pt-ok{color:var(--bf-ok-fg);font-weight:600}
+.pt-ok-b{color:var(--bf-ok-fg);font-weight:700}
+.pt-bad-b{color:var(--bf-bad-fg);font-weight:700}
+
+/* diagrams: drawn in a fixed 900-wide viewBox, so they scroll sideways on phones
+   instead of shrinking the text */
+.diagram{margin:20px 0;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:760px;height:auto}
+.diagram-caption{margin:8px 0 0;font-size:.8125rem;color:var(--bf-fg-2)}
+svg text{font-family:var(--bf-sans)}
+svg .mono{font-family:var(--bf-mono)}
+.bf-key{margin-top:14px}
+
+/* tooltip: bf.css styles .bf-tooltip; the page positions it with the pointer */
+#tip{position:fixed;max-width:min(280px,calc(100vw - 16px))}
+#tip .t-em{color:var(--bf-signal)}
+
+@media (max-width:767px){
+  .slider-row label{min-width:100%}
+}
+.jsonblock{margin:0 0 16px}
+.jsonblock .k{color:var(--bf-accent-fg)}
+.jsonblock .v-num{color:var(--bf-ok-fg)}
+.jsonblock .v-str{color:var(--bf-info-fg)}
+</style>
+<script src="../design/bf.js" defer></script>
 </head>
 <body>
-<header class="site-header">
-  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
-  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
-  <span class="hspace"></span>
-  <a class="hlink" href="../index.html">All pages</a>
+<a class="bf-skip" href="#main">Skip to content</a>
+
+<aside class="bf-notice" role="note" aria-label="Unofficial project notice">
+  <b>Unofficial community project.</b> A personal and community project by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If a tool and the specification disagree, the specification is right.
+</aside>
+
+<header class="bf-nav bf-nav--compact">
+  <nav class="bf-wrap bf-nav__in" aria-label="Main">
+    <a class="bf-wordmark" href="../index.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#c5f24a"/><rect x="6" y="6" width="3" height="12" rx="1.5" fill="#0a0a0b"/><rect x="10.5" y="9" width="3" height="9" rx="1.5" fill="#0a0a0b"/><rect x="15" y="12" width="3" height="6" rx="1.5" fill="#0a0a0b"/></svg>
+      <span class="bf-wordmark__name">focus-explainers</span> <span>unofficial</span>
+    </a>
+    <span class="bf-nav__title">Commitment eligibility</span>
+    <ul class="bf-nav__links">
+      <li class="bf-keep"><a href="../index.html">All explainers</a></li>
+      <li><a href="https://focus.finops.org">Specification</a></li>
+      <li><a href="https://github.com/beau-finopsorg/focus-explainers">GitHub</a></li>
+    </ul>
+  </nav>
 </header>
-<div class="site-scrim"></div>
-<div class="site-layout">
-  <nav class="site-leftnav" id="leftnav"></nav>
-  <main class="site-content">
-<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
 
-<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.4 <span class="sep">/</span> Commitment eligibility</p>
-<h1 class="doc-title">The denominator nobody had</h1>
-<p class="doc-lede">Commitment coverage is a fraction, and the industry has been computing it against the wrong bottom half. One JSON column added in v1.4 supplies the <strong>pool of spend that was actually eligible</strong> &mdash; and changes the answer.</p>
-<div class="status-strip"><span class="status-chip live">Ratified · FOCUS v1.4</span><span class="status-chip ">1 JSON column</span><span class="status-chip ">Cost and Usage · Conditional</span><span class="status-chip ">§2.5 supported feature</span></div>
-<hr class="doc-rule">
+<div class="bf-light">
+<div class="bf-doc">
 
+  <details class="bf-sidenav" open>
+    <summary>Contents</summary>
+    <div class="bf-sidenav__body" id="leftnav"><ul><li><a href="../index.html">All explainers</a></li></ul></div>
+  </details>
 
-<section id="problem">
-  <div class="wrap">
-    <div class="eyebrow">The problem</div>
-    <h2>Your commitment coverage number is probably wrong</h2>
+  <main id="main" class="bf-doc__main">
+    <header class="bf-doc__head">
+      <nav class="bf-crumbs" aria-label="Breadcrumb" data-auto>
+        <ol><li><a href="../index.html">Explainers</a></li><li><a href="../index.html#spec14">FOCUS 1.4 concepts</a></li><li aria-current="page">Commitment Program Eligibility Details</li></ol>
+      </nav>
+      <span class="bf-eyebrow">FOCUS 1.4</span>
+      <h1 class="bf-doc__title">The denominator nobody had</h1>
+      <p class="bf-lede">Commitment coverage is a fraction, and the industry has been computing it against the wrong bottom half. One JSON column added in v1.4 supplies the <strong>pool of spend that was actually eligible</strong>, and changes the answer.</p>
+      <div class="bf-status-row">
+        <span class="bf-status bf-status--ok bf-status--dot">Ratified · FOCUS v1.4</span>
+        <span class="bf-status bf-status--neutral">1 JSON column</span>
+        <span class="bf-status bf-status--neutral">Cost and Usage · Conditional</span>
+        <span class="bf-status bf-status--neutral">§2.5 supported feature</span>
+      </div>
+    </header>
+
+<noscript><div class="bf-callout bf-callout--note"><div class="bf-callout__body"><b class="bf-callout__title">JavaScript is off.</b><p>The text and tables on this page still read. The interactive widgets and diagrams need JavaScript.</p></div></div></noscript>
+
+<article class="bf-prose">
+<h2 id="problem">Your commitment coverage number is probably wrong</h2>
 
     <p>Coverage is a fraction. Committed spend over&hellip; what, exactly? Almost everyone uses total spend,
     because total spend is the number you have. And almost everyone is therefore understating their coverage,
@@ -307,78 +162,71 @@
 
     <p>Some of your spend was never eligible for a commitment in the first place. Support fees. Certain
     storage classes. Marketplace purchases. Taxes. Putting them in the denominator is like measuring your
-    savings rate against gross revenue instead of take-home pay &mdash; the arithmetic is fine and the number
+    savings rate against gross revenue instead of take-home pay; the arithmetic is fine and the number
     is meaningless.</p>
 
     <p>FOCUS v1.4 adds one JSON column that fixes it. Its stated purpose says so directly:</p>
 
-    <div class="callout rules">
-      <p><em>&ldquo;By distinguishing the pool of spend that was eligible to be covered, Commitment Program
+    <div class="bf-callout bf-callout--note"><div class="bf-callout__body">
+<p><em>&ldquo;By distinguishing the pool of spend that was eligible to be covered, Commitment Program
       Eligibility Details provides the fundamental denominator for calculating precise commitment coverage
       metrics. This allows FinOps practitioners to accurately size the pool of uncovered spend that could
       realistically be covered by a future commitment.&rdquo;</em></p>
-      <p style="margin-top:.7em; font-size:.86rem; color:var(--ink-56);">&mdash; FOCUS v1.4 &sect;3.1.29</p>
-    </div>
+      <p>: FOCUS v1.4 &sect;3.1.29</p>
+</div></div>
 
     <p><strong>The fundamental denominator.</strong> That is the whole idea, and it is a bigger deal than a
     single column usually is.</p>
-  </div>
-</section>
+</article>
 
-<section id="denominator">
-  <div class="wrap">
-    <div class="eyebrow">The mechanic</div>
-    <h2>Same spend, same commitments, two coverage rates</h2>
+<article class="bf-prose">
+<h2 id="denominator">Same spend, same commitments, two coverage rates</h2>
 
     <p>This worked example follows the spec's own, in Appendix &sect;8.8.2.5. Four charges, one of which
     could never have been covered by anything. Switch the denominator and watch the headline number move.</p>
 
-    <div class="toy">
-      <div class="toy-head">
-        <span class="toy-title">Coverage rate</span>
-        <div class="seg" id="c-seg">
+    <div class="bf-panel">
+      <div class="bf-panel__head">
+        <span class="bf-panel__title">Coverage rate</span>
+        <div class="bf-seg" role="group" aria-label="Coverage rate" id="c-seg">
           <button data-seg="total">Denominator = total spend</button>
           <button data-seg="eligible">Denominator = eligible spend</button>
         </div>
       </div>
-      <div class="toy-body">
-        <div class="table-scroll" style="margin:0;">
-          <table class="data-table" id="c-table">
+      <div class="bf-panel__body">
+        <div class="bf-table-wrap"><table class="bf-table bf-table--compact bf-table--zebra" id="c-table">
             <thead><tr>
               <th>ServiceName</th><th>EffectiveCost</th><th>CommitmentDiscountId</th>
               <th>CommitmentProgramEligibilityDetails</th><th>In denominator?</th>
             </tr></thead>
             <tbody></tbody>
-          </table>
-        </div>
-        <div class="kpi-row" id="c-kpi" style="margin-top:18px;"></div>
+          </table></div>
+        <ul class="bf-kpis" id="c-kpi"></ul>
       </div>
-      <div class="toy-foot" id="c-foot"></div>
+      <div class="bf-panel__foot" id="c-foot" aria-live="polite"></div>
     </div>
 
-    <div class="callout good">
-      <p><strong>The filter is a null check.</strong> That is the entire implementation:
+    <div class="bf-callout bf-callout--ok"><div class="bf-callout__body">
+<b class="bf-callout__title">The filter is a null check.</b>
+<p>That is the entire implementation:
       <code class="font-mono">WHERE CommitmentProgramEligibilityDetails IS NOT NULL</code>. Structurally
       ineligible spend drops out of the denominator, and your coverage rate becomes a number you can defend
       in a meeting.</p>
-    </div>
+</div></div>
 
     <p>The nullability rule is what makes the check reliable, and it is carefully worded:
     <em>&ldquo;MUST NOT be null when a charge is eligible for a commitment program, <strong>regardless of
     whether a commitment was actually applied to the charge</strong>.&rdquo;</em> Eligibility is a property of
     the charge, not a record of what happened to it. A row that could have been covered but was not is
     exactly the row you are hunting for.</p>
-  </div>
-</section>
+</article>
 
-<section id="shape">
-  <div class="wrap">
-    <div class="eyebrow">The shape</div>
-    <h2>A deliberately minimal JSON object</h2>
+<article class="bf-prose">
+<h2 id="shape">A deliberately minimal JSON object</h2>
 
-    <table>
+    <div class="bf-table-wrap"><table class="bf-table bf-table--zebra">
       <caption><code class="font-mono">CommitmentProgramEligibilityDetails</code>, &sect;3.1.29</caption>
-      <thead><tr><th style="width:30%">Property</th><th>Value</th></tr></thead>
+      <thead><tr><th>Property</th><th>Value</th></tr></thead>
       <tbody>
         <tr><td>Dataset</td><td>Cost and Usage</td></tr>
         <tr><td>Feature Level</td><td><strong>Conditional</strong></td></tr>
@@ -386,7 +234,7 @@
         <tr><td>Data type</td><td>JSON &middot; nullable</td></tr>
         <tr><td>Version introduced</td><td>1.4</td></tr>
       </tbody>
-    </table>
+    </table></div>
 
     <p>The object has exactly one required top-level key and one required property per element:</p>
 
@@ -405,10 +253,11 @@
     <code class="font-mono">ProgramType</code> string. Custom keys are permitted at both levels with the usual
     <code class="font-mono">x_</code> PascalCase prefix. Nothing else is allowed.</p>
 
-    <div class="callout warn">
-      <p><strong>What the spec forbids putting in here.</strong> Two requirements keep the column clean, and
+    <div class="bf-callout bf-callout--warn"><div class="bf-callout__body">
+<b class="bf-callout__title">What the spec forbids putting in here.</b>
+<p>Two requirements keep the column clean, and
       both are easy to violate by accident:</p>
-      <ul style="margin-top:.6em;">
+      <ul>
         <li><em>&ldquo;MUST NOT include data related to commitment periods or payment options.&rdquo;</em>
         The naming guidance is explicit: use <code class="font-mono">"Flexible Spend Plan"</code>, not
         <code class="font-mono">"1 Year Flexible Spend Plan No Upfront"</code>. Term and payment structure
@@ -418,98 +267,91 @@
         about <em>structural</em> eligibility. A quota you could raise with a support ticket does not make
         the charge ineligible.</li>
       </ul>
-    </div>
+</div></div>
 
     <p>And one requirement that ties it back to what actually happened:
     <em>&ldquo;ProgramType MUST match CommitmentDiscountType for one object in
     CommitmentProgramEligibilityDetailsObject.CommitmentPrograms when CommitmentDiscountType is not
-    null.&rdquo;</em> If a commitment was applied, its type must appear in the eligibility list &mdash; you
+    null.&rdquo;</em> If a commitment was applied, its type must appear in the eligibility list: you
     cannot be covered by a program you were not eligible for. That is a free integrity check on any
     provider's data.</p>
-  </div>
-</section>
+</article>
 
-<section id="opportunity">
-  <div class="wrap">
-    <div class="eyebrow">The second use</div>
-    <h2>Ranking what to buy next &mdash; and the trap in doing so</h2>
+<article class="bf-prose">
+<h2 id="opportunity">Ranking what to buy next, and the trap in doing so</h2>
 
     <p>Because the column is an array, uncovered spend can be eligible for several programs at once. Unnest
     it and you can rank purchase opportunities by program type. The spec ships an example query for exactly
     this, and attaches a warning that is worth taking seriously.</p>
 
-    <div class="toy">
-      <div class="toy-head">
-        <span class="toy-title">Uncovered spend, by eligible program</span>
-        <div class="seg" id="o-seg">
+    <div class="bf-panel">
+      <div class="bf-panel__head">
+        <span class="bf-panel__title">Uncovered spend, by eligible program</span>
+        <div class="bf-seg" role="group" aria-label="Uncovered spend, by eligible program" id="o-seg">
           <button data-seg="naive">Sum the unnested rows</button>
           <button data-seg="right">Deduplicate first</button>
         </div>
       </div>
-      <div class="toy-body">
-        <div class="diagram" id="o-bar" style="margin:0;"></div>
-        <div class="kpi-row" id="o-kpi" style="margin-top:18px;"></div>
+      <div class="bf-panel__body">
+        <div class="diagram" id="o-bar" tabindex="0"></div>
+        <ul class="bf-kpis" id="o-kpi"></ul>
       </div>
-      <div class="toy-foot" id="o-foot"></div>
+      <div class="bf-panel__foot" id="o-foot" aria-live="polite"></div>
     </div>
 
-    <div class="callout warn">
-      <p><strong>The same dollar appears under every program it qualifies for.</strong> Unnesting an array of
+    <div class="bf-callout bf-callout--warn"><div class="bf-callout__body">
+<b class="bf-callout__title">The same dollar appears under every program it qualifies for.</b>
+<p>Unnesting an array of
       three program types turns one $500 charge into three $500 rows. Summing them gives $1,500 of
       "opportunity" that does not exist. The spec puts it plainly: the same $500 under two ProgramTypes is
       <em>one</em> opportunity, not two.</p>
-      <p style="margin-top:.7em;">Per-program totals are still the right way to see which program addresses
+      <p>Per-program totals are still the right way to see which program addresses
       the most spend. What you must not do is add them up.</p>
-    </div>
-  </div>
-</section>
+</div></div>
+</article>
 
-<section id="versus">
-  <div class="wrap">
-    <div class="eyebrow">Where it fits</div>
-    <h2>Three constructs, three tenses</h2>
+<article class="bf-prose">
+<h2 id="versus">Three constructs, three tenses</h2>
 
     <p>FOCUS now has three different ways of talking about commitments, and they are easy to conflate. The
     cleanest way to keep them apart is by tense.</p>
 
-    <table>
+    <div class="bf-table-wrap"><table class="bf-table bf-table--zebra">
       <caption>What each construct describes</caption>
-      <thead><tr><th style="width:26%">Construct</th><th style="width:14%">Tense</th><th>Answers</th></tr></thead>
+      <thead><tr><th>Construct</th><th>Tense</th><th>Answers</th></tr></thead>
       <tbody>
-        <tr><td class="mono">CommitmentDiscount*</td><td><strong>Past</strong></td>
+        <tr><td class="bf-mono">CommitmentDiscount*</td><td><strong>Past</strong></td>
             <td>What <em>was applied</em> to this row. The instrument that actually covered the charge.</td></tr>
         <tr><td>Contract Commitment dataset</td><td><strong>Present</strong></td>
             <td>What you <em>hold</em>. The terms, scope and value of commitments you have signed.</td></tr>
-        <tr><td class="mono">CommitmentProgramEligibilityDetails</td><td><strong>Conditional</strong></td>
+        <tr><td class="bf-mono">CommitmentProgramEligibilityDetails</td><td><strong>Conditional</strong></td>
             <td>What <em>could have</em> applied. The programs this charge qualifies for, bought or not.</td></tr>
       </tbody>
-    </table>
+    </table></div>
 
     <p>Only the third can size an opportunity, because the first two describe instruments that exist. You
     cannot find unexploited savings by querying things you already bought.</p>
 
-    <div class="callout">
-      <p><strong>Two coverage gaps it closes that the discount columns cannot.</strong> Capacity reservations
+    <div class="bf-callout bf-callout--note"><div class="bf-callout__body">
+<b class="bf-callout__title">Two coverage gaps it closes that the discount columns cannot.</b>
+<p>Capacity reservations
       are tracked through <code class="font-mono">CapacityReservationId</code> and
       <code class="font-mono">CapacityReservationStatus</code>, not
-      <code class="font-mono">CommitmentDiscount*</code> &mdash; yet both appear in the same
+      <code class="font-mono">CommitmentDiscount*</code>, yet both appear in the same
       <code class="font-mono">CommitmentPrograms</code> array, so one query covers both kinds of commitment.
       And SaaS providers that never populate <code class="font-mono">CommitmentDiscountType</code> at row
       level can still express eligibility here, which brings SaaS spend into commitment analysis for the
       first time.</p>
-    </div>
+</div></div>
 
     <p>There is a matching supported feature, &sect;2.5 Commitment Program Eligibility Details, introduced in
     v1.4, with four example queries.</p>
-  </div>
-</section>
+</article>
 
-<section id="practice">
-  <div class="wrap">
-    <div class="eyebrow">In practice</div>
-    <h2>Three things to change</h2>
+<article class="bf-prose">
+<h2 id="practice">Three things to change</h2>
 
-    <ol class="steps">
+    <ol class="bf-steps">
       <li><strong>Change your coverage denominator.</strong> One WHERE clause. Then re-baseline every
       coverage target you have set, because they were all calibrated against the wrong number and your
       historical trend line will step.</li>
@@ -521,43 +363,47 @@
       provider-side conformance failure, and worth reporting.</li>
     </ol>
 
-    <div class="callout good">
-      <p><strong>Why one column earns a page.</strong> Coverage and utilisation are the two numbers every
+    <div class="bf-callout bf-callout--ok"><div class="bf-callout__body">
+<b class="bf-callout__title">Why one column earns a page.</b>
+<p>Coverage and utilisation are the two numbers every
       commitment conversation runs on, and one of them has been quietly mis-measured across the industry for
-      years &mdash; not through carelessness, but because the data needed to measure it properly did not
+      years: not through carelessness, but because the data needed to measure it properly did not
       exist. This column is the smallest possible fix for a genuinely widespread error.</p>
-    </div>
-  </div>
-</section>
+</div></div>
+</article>
 
-
-<footer class="doc-footer">
-  <div class="wrap">
-
-    <p class="attn"><code class="font-mono">CommitmentProgramEligibilityDetails</code> shipped in
+<footer class="bf-footnotes">
+  <p><code class="font-mono">CommitmentProgramEligibilityDetails</code> shipped in
     <strong>FOCUS v1.4</strong>, ratified 4 June 2026, on the Cost and Usage dataset. It is Conditional,
     required when the service provider supports at least one commitment program. The coverage worked example
     follows the spec's own in Appendix &sect;8.8.2.5. Every requirement, schema property and allowed shape on
     this page is read from the ratified specification; service names and identifiers are illustrative.</p>
-    <p>Source: <a href="https://focus.finops.org/focus-specification/v1-4/" target="_blank" rel="noopener">FOCUS Specification v1.4</a>,
+  <p>Source: <a href="https://focus.finops.org/focus-specification/v1-4/" target="_blank" rel="noopener">FOCUS Specification v1.4</a>,
     &sect;2.5 (Commitment Program Eligibility Details), &sect;3.1.29, &sect;6.2.2 (object schema), &sect;8.8.2 (examples).
-    Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under CC BY 4.0.</p>
+    Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+</footer>
 
+    <nav class="bf-pager" aria-label="Previous and next" data-auto>
+      <a class="bf-pager__next" href="../index.html#spec14" rel="next"><small>Next</small><b>All explainers</b></a>
+    </nav>
+  </main>
+  <nav class="bf-toc" id="toc" aria-label="On this page" hidden></nav>
+</div></div>
+
+<footer class="bf-footer">
+  <div class="bf-wrap">
+    <p>Unofficial community project by Beau Nelford, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. The published specification at <a href="https://focus.finops.org">focus.finops.org</a> is authoritative.</p>
+    <p>Code, HTML, and JavaScript are licensed under MIT. Written documentation is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+    <div class="bf-footer__row">
+      <a href="../index.html">All explainers</a>
+      <a href="https://github.com/beau-finopsorg/focus-explainers">Source and issues</a>
+      <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Report a correction</a>
+      <a href="https://focus.finops.org/feedback/">Specification feedback</a>
+    </div>
   </div>
 </footer>
-<aside class="unofficial-footer">
-  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
-  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
-  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
-  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
-</aside>
 
-
-  </main>
-  <aside class="site-toc" id="toc"></aside>
-</div>
-
-<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+<div id="tip" class="bf-tooltip" role="tooltip" aria-hidden="true"></div>
 
 <script>window.SITE_BASE="../";</script>
 <script src="../assets/nav.js"></script>
@@ -583,8 +429,8 @@ function money(n, dp){ dp = (dp===undefined)?2:dp;
 function num(n, dp){ dp = (dp===undefined)?0:dp;
   return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
 
-var TIP = document.getElementById('tooltip');
-function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('show'); tipMove(evt); }
+var TIP = document.getElementById('tip');
+function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('is-open'); TIP.setAttribute('aria-hidden','false'); tipMove(evt); }
 function tipMove(evt){
   if(!TIP) return;
   var x = (evt.clientX!==undefined) ? evt.clientX : 0, y = (evt.clientY!==undefined) ? evt.clientY : 0;
@@ -596,15 +442,18 @@ function tipMove(evt){
   var top  = Math.max(8, y - h - 12);
   TIP.style.left = left+'px'; TIP.style.top = top+'px';
 }
-function tipOff(){ if(TIP) TIP.classList.remove('show'); }
+function tipOff(){ if(TIP){ TIP.classList.remove('is-open'); TIP.setAttribute('aria-hidden','true'); } }
 function bindTip(node, htmlFn){
-  node.addEventListener('mouseenter', function(e){ tipOn(e, htmlFn()); });
-  node.addEventListener('mousemove', tipMove);
-  node.addEventListener('mouseleave', tipOff);
+  node.setAttribute('data-tip','');
+  node.addEventListener('pointerenter', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('pointermove', tipMove);
+  node.addEventListener('pointerdown', function(e){ tipOn(e, htmlFn()); });
+  node.addEventListener('pointerleave', function(e){ if(e.pointerType==='mouse') tipOff(); });
   node.addEventListener('focus', function(e){ tipOn(e, htmlFn()); });
   node.addEventListener('blur', tipOff);
   if(!node.hasAttribute('tabindex')) node.setAttribute('tabindex','0');
 }
+document.addEventListener('pointerdown', function(e){ if(!(e.target.closest && e.target.closest('[data-tip]'))) tipOff(); });
 /* segmented control: container with [data-seg] buttons */
 function segment(container, onChange){
   var btns = container.querySelectorAll('button');
@@ -640,35 +489,35 @@ var CHARGES=[
       if(r.disc) covered+=r.cost;
       var inDenom = (mode==='total') ? true : !!r.elig;
       var tr=el('tr',{},tbody);
-      if(!inDenom) tr.style.opacity='.5';
+      if(!inDenom) tr.className='is-off';
       el('td',{text:r.svc},tr);
-      var c=el('td',{text:r.cost.toFixed(2)},tr); c.style.fontWeight='600';
+      el('td',{class:'is-strong',text:r.cost.toFixed(2)},tr);
       var d=el('td',{},tr);
       if(r.disc) d.textContent=r.disc; else el('span',{class:'nullval',text:'null'},d);
       var e=el('td',{},tr);
       if(r.elig){ e.textContent='{'+r.elig.length+' program'+(r.elig.length>1?'s':'')+'}';
-        e.style.cssText='color:var(--focus-purple);'; }
+        e.className='is-hot'; }
       else el('span',{class:'nullval',text:'null'},e);
       var f=el('td',{},tr);
       f.innerHTML = inDenom
-        ? '<span style="color:var(--focus-green);font-weight:700;">✓</span> yes'
-        : '<span style="color:#c14a1c;font-weight:700;">✕</span> excluded';
+        ? '<span class="pt-ok-b">✓</span> yes'
+        : '<span class="pt-bad-b">✕</span> excluded';
     });
     var denom = (mode==='total') ? total : eligible;
     var rate = denom>0 ? covered/denom*100 : 0;
     kpi.innerHTML=
-      '<div class="kpi"><div class="kpi-label">Covered</div><div class="kpi-val">'+money(covered,0)+
-        '</div><div class="kpi-sub">numerator, unchanged</div></div>'+
-      '<div class="kpi"><div class="kpi-label">Denominator</div><div class="kpi-val">'+money(denom,0)+
-        '</div><div class="kpi-sub">'+(mode==='total'?'all spend':'eligible spend only')+'</div></div>'+
-      '<div class="kpi accent"><div class="kpi-label">Coverage rate</div><div class="kpi-val">'+
-        rate.toFixed(1)+'%</div><div class="kpi-sub">'+(mode==='total'?'understated':'defensible')+'</div></div>'+
-      '<div class="kpi"><div class="kpi-label">Excluded</div><div class="kpi-val">'+
-        money(mode==='total'?0:total-eligible,0)+'</div><div class="kpi-sub">structurally ineligible</div></div>';
+      '<li><span>Covered</span><b>'+money(covered,0)+
+        '</b><small>numerator, unchanged</small></li>'+
+      '<li><span>Denominator</span><b>'+money(denom,0)+
+        '</b><small>'+(mode==='total'?'all spend':'eligible spend only')+'</small></li>'+
+      '<li class="k-accent"><span>Coverage rate</span><b>'+
+        rate.toFixed(1)+'%</b><small>'+(mode==='total'?'understated':'defensible')+'</small></li>'+
+      '<li><span>Excluded</span><b>'+
+        money(mode==='total'?0:total-eligible,0)+'</b><small>structurally ineligible</small></li>';
     foot.innerHTML = mode==='total'
       ? 'The $50 support fee is in the denominator even though no commitment program on earth could have '+
         'covered it. Coverage reads <strong>37.5%</strong> and the team is chasing a gap that partly does not exist.'
-      : 'Support fee excluded on a null check. Coverage reads <strong>42.9%</strong> — the spec\'s own figure '+
+      : 'Support fee excluded on a null check. Coverage reads <strong>42.9%</strong>, the spec\'s own figure '+
         'for this example. Same commitments, same spend, a materially different conversation.';
   });
 })();
@@ -697,36 +546,36 @@ var CHARGES=[
     var x0=270, w=W-x0-120, max=Math.max.apply(null,keys.map(function(k){return byProg[k];}));
     keys.forEach(function(k,i){
       var y=10+i*rowH;
-      var t=el('text',{x:x0-12,y:y+22,'text-anchor':'end','font-size':12.5,fill:'var(--ink-72)'},svg);
+      var t=el('text',{x:x0-12,y:y+22,'text-anchor':'end','font-size':12.5,fill:'var(--bf-fg-2)'},svg);
       t.textContent=k;
-      el('rect',{x:x0,y:y+6,width:w,height:24,rx:4,fill:'rgba(0,0,0,.04)'},svg);
+      el('rect',{x:x0,y:y+6,width:w,height:24,rx:4,fill:'var(--bf-code-bg)'},svg);
       var bw=Math.max(3,w*byProg[k]/max);
-      el('rect',{x:x0,y:y+6,width:bw,height:24,rx:4,fill:'var(--series-a)'},svg);
-      var v=el('text',{x:x0+bw+10,y:y+23,'font-size':12.5,'font-weight':600},svg);
+      el('rect',{x:x0,y:y+6,width:bw,height:24,rx:4,fill:'var(--bf-cat-1)'},svg);
+      var v=el('text',{x:x0+bw+10,y:y+23,'font-size':12.5,'font-weight':600,fill:'var(--bf-fg)'},svg);
       v.textContent=money(byProg[k],0);
     });
-    var line=el('text',{x:x0,y:H-16,'font-size':11.5,fill:'var(--ink-56)','font-style':'italic'},svg);
-    line.textContent='Inference API\'s $50 appears under both programs — it is one opportunity, listed twice.';
+    var line=el('text',{x:x0,y:H-16,'font-size':11.5,fill:'var(--bf-fg-2)','font-style':'italic'},svg);
+    line.textContent='Inference API\'s $50 appears under both programs; it is one opportunity, listed twice.';
 
     var reported = (mode==='naive') ? unnestedTotal : trueTotal;
     kpi.innerHTML=
-      '<div class="kpi '+(mode==='naive'?'bad':'good')+'"><div class="kpi-label">Total opportunity, as reported</div>'+
-        '<div class="kpi-val">'+money(reported,0)+'</div><div class="kpi-sub">'+
-        (mode==='naive'?'SUM over unnested rows':'SUM over distinct charges')+'</div></div>'+
-      '<div class="kpi"><div class="kpi-label">Actual uncovered spend</div><div class="kpi-val">'+
-        money(trueTotal,0)+'</div><div class="kpi-sub">the truth, either way</div></div>'+
-      '<div class="kpi '+(mode==='naive'?'bad':'')+'"><div class="kpi-label">Overstated by</div><div class="kpi-val">'+
+      '<li class="k-'+(mode==='naive'?'bad':'good')+'"><span>Total opportunity, as reported</span>'+
+        '<b>'+money(reported,0)+'</b><small>'+
+        (mode==='naive'?'SUM over unnested rows':'SUM over distinct charges')+'</small></li>'+
+      '<li><span>Actual uncovered spend</span><b>'+
+        money(trueTotal,0)+'</b><small>the truth, either way</small></li>'+
+      '<li class="k-'+(mode==='naive'?'bad':'')+'"><span>Overstated by</span><b>'+
         (mode==='naive' ? ((unnestedTotal/trueTotal-1)*100).toFixed(0)+'%' : '0%')+
-        '</div><div class="kpi-sub">'+(mode==='naive'?'from double-counting':'nothing double-counted')+'</div></div>'+
-      '<div class="kpi"><div class="kpi-label">Programs listed</div><div class="kpi-val">'+keys.length+
-        '</div><div class="kpi-sub">bars above are correct either way</div></div>';
+        '</b><small>'+(mode==='naive'?'from double-counting':'nothing double-counted')+'</small></li>'+
+      '<li><span>Programs listed</span><b>'+keys.length+
+        '</b><small>bars above are correct either way</small></li>';
 
     foot.innerHTML = mode==='naive'
-      ? '<span style="color:#c14a1c;font-weight:600;">Adding the bars gives '+money(unnestedTotal,0)+
+      ? '<span class="pt-bad">Adding the bars gives '+money(unnestedTotal,0)+
         ' of "opportunity" against '+money(trueTotal,0)+' of actual uncovered spend.</span> With a realistic '+
         'estate where charges qualify for three or four programs each, this inflation is large enough to '+
         'drive a bad purchase decision.'
-      : '<span style="color:var(--focus-green);font-weight:600;">Per-program bars are correct and useful</span> — '+
+      : '<span class="pt-ok">Per-program bars are correct and useful</span>: '+
         'they tell you which program addresses the most spend. The total is computed separately, from distinct '+
         'charges, and comes to '+money(trueTotal,0)+'.';
   });
