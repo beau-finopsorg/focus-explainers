@@ -1,634 +1,622 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Why prices need their own dataset — FOCUS 1.5</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --focus-purple:#bd3bfd;
-    --focus-purple-tint:#f3e8ff;
-    --focus-green:#1fa382;
-    --focus-green-ring:#009e76;
-    --focus-dark:#2B3F50;
-    --ink-92: rgba(0,0,0,.92);
-    --ink-72: rgba(0,0,0,.72);
-    --ink-56: rgba(0,0,0,.56);
-    --line-08: rgba(0,0,0,.08);
-    --line-12: rgba(0,0,0,.12);
-    --line-24: rgba(0,0,0,.24);
-    --bg-tint: rgba(0,0,0,.02);
-    --bg-panel:#f9fafa;
-    --bg-table-head:#f5f5f5;
-    --border-table:#e0e0e0;
-    --row-even:#f9f9f9;
-    --series-a:#2a78d6;
-    --series-b:#eb6834;
-    --series-c:#1baf7a;
-    --series-d:#8a5cd6;
-    --series-muted:#a9a79f;
-    --chart-surface:#fcfcfb;
-  }
-
-  *{box-sizing:border-box;}
-  html{font-size:16px;}
-  body{
-    margin:0;
-    font-family:"IBM Plex Sans", sans-serif;
-    color:var(--ink-92);
-    background:#fff;
-    line-height:1.6;
-  }
-  .font-mono{font-family:"IBM Plex Mono", monospace;}
-  code, pre, .code-block{font-family:"Source Code Pro", monospace;}
-  code{font-size:.9em;}
-
-  .site-content a{color:var(--focus-purple);}
-  h1,h2,h3{font-weight:700; line-height:1.25; margin:0 0 .5em;}
-  h2{font-size:1.6rem; letter-spacing:-.01em;}
-  h3{font-size:1.1rem; margin-bottom:.4em;}
-  p{margin:0 0 1em;}
-  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
-  section{padding:56px 0;}
-  section + section{border-top:1px solid var(--line-08);}
-  section[id]{scroll-margin-top:70px;}
-  h2,h3{scroll-margin-top:70px;}
-  .eyebrow{
-    font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
-    color:var(--focus-purple); margin-bottom:.6em;
-  }
-
-  /* ---------- doc header ---------- */
-  .doc-eyebrow .sep{opacity:.45; margin:0 7px;}
-  .doc-lede strong{color:var(--ink-92); font-weight:600;}
-  .doc-lede code{background:var(--focus-purple-tint); color:var(--focus-purple);
-    padding:1px 5px; border-radius:4px; font-size:.9em;}
-  .status-strip{
-    display:flex; flex-wrap:wrap; gap:8px 10px; margin:0 auto; max-width:780px;
-  }
-  .status-chip{
-    font-size:.74rem; font-weight:600; letter-spacing:.02em; padding:3px 11px; border-radius:999px;
-    border:1px solid var(--line-12); color:var(--ink-72); background:#fff;
-  }
-  .status-chip.live{border-color:var(--focus-green); color:#14795f; background:rgba(31,163,130,.08);}
-  .status-chip.draft{border-color:var(--focus-purple); color:#9b2fd6; background:var(--focus-purple-tint);}
-  .doc-rule{border:0; border-top:1px solid var(--line-08); margin:26px auto 0; max-width:780px;}
-
-  /* ---------- generic components ---------- */
-  .callout{
-    background:var(--bg-tint); border:1px solid var(--line-08); border-radius:8px;
-    padding:20px 24px; margin:20px 0;
-  }
-  .callout.rules{border-left:3px solid var(--focus-purple);}
-  .callout.warn{border-left:3px solid #eb6834;}
-  .callout.good{border-left:3px solid var(--focus-green);}
-  .callout ul{margin:0; padding-left:1.1em;}
-  .callout li{margin-bottom:.5em;}
-  .callout li:last-child{margin-bottom:0;}
-  .callout p:last-child{margin-bottom:0;}
-
-  table{border-collapse:collapse; width:100%; margin:20px 0; font-size:.94rem;}
-  caption{text-align:left; font-size:.82rem; color:var(--ink-56); margin-bottom:6px;}
-  th, td{border:1px solid var(--border-table); padding:9px 12px; text-align:left; vertical-align:top;}
-  thead th{background:var(--bg-table-head); font-weight:600;}
-  tbody tr:nth-child(even){background:var(--row-even);}
-  td.mono, th.mono{font-family:"IBM Plex Mono", monospace; font-size:.86rem;}
-
-  .table-scroll{overflow-x:auto; margin:10px 0 22px; border:1px solid var(--border-table); border-radius:8px;}
-  table.data-table{border-collapse:collapse; width:100%; min-width:0; font-size:.78rem; margin:0;}
-  table.data-table th, table.data-table td{
-    font-family:"IBM Plex Mono", monospace; white-space:nowrap; padding:8px 12px;
-    border:1px solid var(--border-table); border-top:none; border-left:none;
-  }
-  table.data-table th{background:var(--bg-table-head); font-weight:600; border-top:none;}
-  table.data-table td:first-child, table.data-table th:first-child{border-left:none;}
-  table.data-table tr:last-child td{border-bottom:none;}
-  table.data-table tbody tr:nth-child(even){background:var(--row-even);}
-  .nullval{color:var(--ink-56); font-style:italic;}
-
-  .col-card{
-    border:1px solid var(--line-12); border-radius:8px; padding:16px 18px; margin-bottom:12px;
-    box-shadow:0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
-  }
-  .col-card .id{font-family:"IBM Plex Mono", monospace; font-size:.82rem; color:var(--focus-purple); font-weight:500;}
-  .col-card .name{font-weight:600; margin:.15em 0 .3em;}
-  .col-card .desc{color:var(--ink-72); font-size:.92rem; margin:0;}
-  .tag{
-    display:inline-block; font-size:.72rem; font-weight:600; padding:2px 9px; border-radius:999px;
-    background:var(--focus-purple-tint); color:var(--focus-purple); margin-left:8px; vertical-align:middle;
-  }
-  .tag.grey{background:rgba(0,0,0,.05); color:var(--ink-56);}
-  .tag.green{background:rgba(31,163,130,.12); color:#14795f;}
-
-  pre.jsonblock{
-    background:var(--bg-panel); border:1px solid var(--line-12); border-radius:8px;
-    padding:16px 18px; overflow-x:auto; font-size:.86rem; line-height:1.55; margin:16px 0;
-    white-space:pre;
-  }
-  .jsonblock .k{color:#8a3d99;}
-  .jsonblock .v-num{color:#0d6b3c;}
-  .jsonblock .v-str{color:#1c5cab;}
-  .jsonblock .cmt{color:var(--ink-56); font-style:italic;}
-  .jsonblock .hl{background:var(--focus-purple-tint); border-radius:3px; padding:1px 2px;}
-
-  /* ---------- diagrams ---------- */
-  .diagram{margin:28px 0;}
-  .diagram svg{width:100%; height:auto; display:block; font-family:"IBM Plex Sans", sans-serif;}
-  .diagram-caption{font-size:.82rem; color:var(--ink-56); margin-top:8px;}
-
-  .legend-row{display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px;}
-  .legend-item{display:flex; align-items:baseline; gap:8px; font-size:.88rem;}
-  .swatch{width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; transform:translateY(1px);}
-  .legend-item .stat{color:var(--ink-56);}
-  .legend-item .stat strong{color:var(--ink-92); font-weight:600;}
-
-  .tooltip{
-    position:fixed; pointer-events:none; z-index:50; background:var(--focus-dark); color:#fff;
-    font-size:.8rem; padding:7px 10px; border-radius:6px; line-height:1.4;
-    box-shadow:0 4px 14px rgba(0,0,0,.25); opacity:0; transition:opacity .1s ease; max-width:250px;
-  }
-  .tooltip.show{opacity:1;}
-  .tooltip .t-em{color:#ffd7a8;}
-
-  /* ---------- interactive toy chrome ---------- */
-  .toy{
-    border:1px solid var(--line-12); border-radius:10px; background:var(--chart-surface);
-    padding:0; margin:28px 0; overflow:hidden;
-    box-shadow:0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
-  }
-  .toy-head{
-    padding:12px 18px; border-bottom:1px solid var(--line-08); background:#fff;
-    display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
-  }
-  .toy-title{font-size:.82rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56);}
-  .toy-body{padding:20px 18px;}
-  .toy-foot{
-    padding:12px 18px; border-top:1px solid var(--line-08); background:#fff;
-    font-size:.84rem; color:var(--ink-72);
-  }
-
-  .seg{display:inline-flex; border:1px solid var(--line-12); border-radius:8px; overflow:hidden; background:#fff; flex-wrap:wrap;}
-  .seg button{
-    font-family:inherit; font-size:.85rem; font-weight:500; padding:7px 14px; border:none;
-    background:#fff; color:var(--ink-72); cursor:pointer; border-right:1px solid var(--line-08);
-    transition:background .12s ease, color .12s ease;
-  }
-  .seg button:last-child{border-right:none;}
-  .seg button:hover{background:var(--bg-tint);}
-  .seg button[aria-pressed="true"]{background:var(--focus-purple-tint); color:var(--focus-purple); font-weight:600;}
-  .seg button:focus-visible{outline:2px solid var(--focus-green-ring); outline-offset:-2px;}
-
-  .switch-list{display:grid; gap:2px;}
-  .switch{
-    display:flex; align-items:flex-start; gap:12px; padding:10px 12px; border-radius:8px;
-    cursor:pointer; border:1px solid transparent; transition:background .12s ease;
-  }
-  .switch:hover{background:var(--bg-tint);}
-  .switch input{position:absolute; opacity:0; width:0; height:0;}
-  .switch .track{
-    flex:none; width:38px; height:21px; border-radius:999px; background:rgba(0,0,0,.16);
-    position:relative; transition:background .15s ease; margin-top:2px;
-  }
-  .switch .track::after{
-    content:""; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%;
-    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:transform .15s ease;
-  }
-  .switch input:checked + .track{background:var(--focus-purple);}
-  .switch input:checked + .track::after{transform:translateX(17px);}
-  .switch input:focus-visible + .track{outline:2px solid var(--focus-green-ring); outline-offset:2px;}
-  .switch .sw-label{font-size:.9rem; line-height:1.4;}
-  .switch .sw-label .sw-id{font-family:"IBM Plex Mono", monospace; font-size:.84rem; font-weight:500;}
-  .switch .sw-label .sw-desc{display:block; color:var(--ink-56); font-size:.82rem; margin-top:1px;}
-
-  .slider-row{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
-  .slider-row label{font-size:.88rem; font-weight:500; min-width:190px;}
-  .slider-row input[type=range]{
-    flex:1; min-width:160px; accent-color:var(--focus-purple); height:4px;
-  }
-  .slider-row .val{
-    font-family:"IBM Plex Mono", monospace; font-size:.88rem; font-weight:600;
-    min-width:72px; text-align:right; color:var(--focus-purple);
-  }
-
-  .kpi-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;}
-  .kpi{
-    flex:1 1 150px; border:1px solid var(--line-12); border-radius:8px; padding:12px 14px; background:#fff;
-  }
-  .kpi .kpi-label{font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-56); margin-bottom:4px;}
-  .kpi .kpi-val{font-family:"IBM Plex Mono", monospace; font-size:1.28rem; font-weight:600; line-height:1.2;}
-  .kpi .kpi-sub{font-size:.78rem; color:var(--ink-56); margin-top:3px;}
-  .kpi.accent .kpi-val{color:var(--focus-purple);}
-  .kpi.good .kpi-val{color:#14795f;}
-  .kpi.bad .kpi-val{color:#c14a1c;}
-
-  .pill-list{display:flex; flex-wrap:wrap; gap:7px; margin:14px 0;}
-  .pill{
-    font-size:.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line-12);
-    background:#fff; color:var(--ink-72); font-family:"IBM Plex Mono", monospace;
-  }
-  .pill.on{background:var(--focus-purple-tint); border-color:var(--focus-purple); color:var(--focus-purple); font-weight:600;}
-  .pill.off{opacity:.4; text-decoration:line-through;}
-  .pill.new{background:rgba(31,163,130,.1); border-color:var(--focus-green); color:#14795f; font-weight:600;}
-
-  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:20px 0;}
-  .panel{
-    border:1px solid var(--line-12); border-radius:8px; background:#fff; padding:16px 18px;
-  }
-  .panel h4{margin:0 0 .5em; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-56); font-weight:600;}
-  .panel.bad{border-top:3px solid #eb6834;}
-  .panel.good{border-top:3px solid var(--focus-green);}
-
-  .steps{counter-reset:step; margin:20px 0; padding:0; list-style:none;}
-  .steps li{
-    counter-increment:step; position:relative; padding-left:40px; margin-bottom:16px;
-  }
-  .steps li::before{
-    content:counter(step); position:absolute; left:0; top:1px;
-    width:26px; height:26px; border-radius:50%; background:var(--focus-purple-tint);
-    color:var(--focus-purple); font-weight:700; font-size:.82rem;
-    display:flex; align-items:center; justify-content:center;
-  }
-
-  .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
-
-  footer.doc-footer{padding:30px 0 0; font-size:.84rem; color:var(--ink-56); border-top:1px solid var(--line-08);}
-  footer.doc-footer a{color:var(--ink-56); text-decoration:underline;}
-  footer.doc-footer .attn{color:var(--ink-72);}
-  footer.doc-footer .draft-note{
-    border-left:3px solid var(--focus-purple); padding:2px 0 2px 14px; margin-bottom:16px; color:var(--ink-72);
-  }
-
-  @media (max-width: 1023px){
-    .two-col{grid-template-columns:1fr;}
-  }
-  @media (max-width: 767px){
-    html{font-size:12px;}
-    table{font-size:1rem;}
-    .slider-row label{min-width:100%;}
-    /* prose tables scroll rather than pushing the page wide */
-    table:not(.data-table){display:block; overflow-x:auto; max-width:100%;}
-    .seg{max-width:100%;}
-    .seg button{padding:7px 10px;}
-  }
-#r-table{min-width:0;} #r-table th,#r-table td{padding:8px 10px; font-size:.76rem;} .toy .seg{max-width:100%;} @media (max-width:767px){.seg button{padding:7px 10px;}}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why prices need their own dataset | focus-explainers (unofficial)</title>
+<meta name="description" content="Cost and Usage tells you what you were charged. Through 1.4 it could not tell you what something costs before you buy it. FOCUS 1.5 adds the SKU Price dataset (§3.5) to publish prices on their own, and a Catalog Discovery and Price Estimation feature (§2.4) to use them. Both ship as a preview.">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23c5f24a'/%3E%3Crect x='6' y='6' width='3' height='12' rx='1.5' fill='%230a0a0b'/%3E%3Crect x='10.5' y='9' width='3' height='9' rx='1.5' fill='%230a0a0b'/%3E%3Crect x='15' y='12' width='3' height='6' rx='1.5' fill='%230a0a0b'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('bf-js')</script>
+<link rel="stylesheet" href="../design/bf.css">
 <link rel="stylesheet" href="../assets/site.css">
+<style>
+/* Page-local rules only. Chrome, type, tables, panels and callouts come from ../design/bf.css and ../assets/site.css. */
+.bf-status-row{display:flex;flex-wrap:wrap;gap:8px 10px;margin:20px 0 0}
+.bf-prose .bf-panel{margin:1.5em 0}
+.bf-prose .bf-panel__body > :last-child{margin-bottom:0}
+.bf-prose .bf-panel__head .bf-panel__title{font-size:.8125rem;letter-spacing:.04em;text-transform:uppercase;color:var(--bf-fg-2)}
+.bf-kpis .good b{color:var(--bf-ok-fg)} .bf-kpis .bad b{color:var(--bf-bad-fg)} .bf-kpis .accent b{color:var(--bf-accent-fg)}
+.bf-kpis b{font-size:1.35rem;overflow-wrap:anywhere}
+.bf-prose .bf-kpis{padding:0;margin:14px 0 0}
+.bf-prose .bf-seg{max-width:100%}
+.bf-panel__body > .bf-table-wrap:first-child{margin:0}
+/* tooltip: bf.css styles .bf-tooltip; the page positions it at the pointer */
+#tip{position:fixed;max-width:min(280px,calc(100vw - 16px))}
+#tip .t-em{color:var(--bf-signal)}
+/* diagrams */
+.diagram{margin:0 0 6px}
+.diagram svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--bf-sans)}
+.bf-prose .diagram + .bf-caption{margin-top:6px}
+.diagram .bf-key{margin-top:10px}
+.bf-prose .bf-caption{text-align:left}
+/* JSON samples */
+.jsonblock{white-space:pre;margin:16px 0}
+.jsonblock .k{color:var(--bf-accent-fg)}
+.jsonblock .v-num{color:var(--bf-ok-fg)}
+.jsonblock .v-str{color:var(--bf-info-fg)}
+.jsonblock .cmt{color:var(--bf-fg-2);font-style:italic}
+.jsonblock .hl{background:var(--bf-info-bg);border-radius:3px;padding:1px 2px}
+/* sliders */
+.slider-row{display:flex;align-items:center;gap:10px 14px;margin:0 0 14px;flex-wrap:wrap}
+.slider-row label{min-width:190px;font-size:.9375rem;font-weight:500}
+.slider-row input[type=range]{flex:1;min-width:160px;accent-color:var(--bf-accent-fg)}
+.slider-row--top{align-items:flex-start}
+.slider-row--top label{padding-top:6px}
+.slider-row .val{min-width:72px;text-align:right;font:600 .9375rem var(--bf-mono);color:var(--bf-accent-fg)}
+@media (max-width:600px){.slider-row label{min-width:100%}}
+.nullval{color:var(--bf-fg-2);font-style:italic}
+/* question list */
+.qrow{display:flex;gap:12px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--bf-line);font-size:.9375rem}
+.qrow:last-child{border-bottom:0}
+.qmark{flex:none;width:20px;text-align:center;font-weight:700;line-height:1.5}
+.qrow.is-yes .qmark{color:var(--bf-ok-fg)}
+.qrow.is-no,.qrow.is-no .qmark{color:var(--bf-fg-2)}
+.qsrc{font-size:.8125rem;color:var(--bf-fg-2)}
+/* resolver and column table */
+.bf-panel__body--flush{padding:0}
+.bf-panel__body--flush .bf-table-wrap{box-shadow:none;border-radius:0}
+.is-miss > *{color:var(--bf-fg-2)}
+.kpi-id{font-size:.95rem !important}
+.nullval{color:var(--bf-fg-2);font-style:italic}
+/* scroll wrapper for the schematic diagram */
+.diagram--scroll{overflow-x:auto}
+.diagram--scroll svg{min-width:720px}
+.diagram--scroll:focus-visible{outline:2px solid var(--bf-accent-fg);outline-offset:2px}
+/* reference tables: scroll sideways rather than squeeze */
+.bf-table--wide{min-width:560px}
+.bf-table caption{padding:10px 14px;text-align:left;font-size:.8125rem;color:var(--bf-fg-2);caption-side:top}
+</style>
+<script src="../design/bf.js" defer></script>
 </head>
 <body>
-<header class="site-header">
-  <button class="burger" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
-  <a class="hbrand" href="../index.html"><span class="hname">FOCUS explainers</span><span class="hlabel">Unofficial</span></a>
-  <span class="hspace"></span>
-  <a class="hlink" href="../index.html">All pages</a>
+<a class="bf-skip" href="#main">Skip to content</a>
+
+<aside class="bf-notice" role="note" aria-label="Unofficial project notice">
+  <b>Unofficial community project.</b> A personal and community project by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If a tool and the specification disagree, the specification is right.
+</aside>
+
+<header class="bf-nav bf-nav--compact">
+  <nav class="bf-wrap bf-nav__in" aria-label="Main">
+    <a class="bf-wordmark" href="../index.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#c5f24a"/><rect x="6" y="6" width="3" height="12" rx="1.5" fill="#0a0a0b"/><rect x="10.5" y="9" width="3" height="9" rx="1.5" fill="#0a0a0b"/><rect x="15" y="12" width="3" height="6" rx="1.5" fill="#0a0a0b"/></svg>
+      <span class="bf-wordmark__name">focus-explainers</span> <span>unofficial</span>
+    </a>
+    <span class="bf-nav__title">SKU Price</span>
+    <ul class="bf-nav__links">
+      <li class="bf-keep"><a href="../index.html">All explainers</a></li>
+      <li><a href="https://focus.finops.org">Specification</a></li>
+      <li><a href="https://github.com/beau-finopsorg/focus-explainers">GitHub</a></li>
+    </ul>
+  </nav>
 </header>
-<div class="site-scrim"></div>
-<div class="site-layout">
-  <nav class="site-leftnav" id="leftnav"></nav>
-  <main class="site-content">
-<aside class="unofficial-banner" role="note" aria-label="Unofficial project notice"><p><strong>Unofficial community project.</strong> Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is not an official FOCUS, FinOps Foundation, or Linux Foundation publication. If this page and the <a href="https://focus.finops.org">specification</a> disagree, the specification is right.</p></aside>
 
-<p class="doc-eyebrow">Explainers <span class="sep">/</span> FOCUS 1.5 <span class="sep">/</span> SKU Price</p>
-<h1 class="doc-title">Why prices need their own dataset</h1>
-<p class="doc-lede">FOCUS can tell you what you paid. It cannot tell you what anything costs. The <strong>SKU Price dataset</strong> proposed for FOCUS 1.5 is the fix, and it is the largest single piece of the release.</p>
-<div class="status-strip"><span class="status-chip live">Ratified · FOCUS 1.5</span><span class="status-chip draft">Preview dataset</span><span class="status-chip ">Not evaluated for conformance</span><span class="status-chip ">23 columns</span></div>
-<hr class="doc-rule">
-<aside class="ratified-note" role="note"><p><strong>What ratified in FOCUS 1.5 (December 3, 2026).</strong> This page was first written against the working draft in August and September 2026. The body below keeps that account, including FR and PR numbers, as history. Where it differs from this note, this note and the <a href="https://focus.finops.org/docs/specification/v1-5/">ratified specification</a> are right.</p><ul><li>SKU Price ratified as its own dataset (§3.5), marked <strong>Preview</strong>. Its requirements are not evaluated for conformance, and it may change in the next version without a deprecation notice (tracked in issue #2768).</li><li>It has 23 columns. Prices are carried as <code>UnitPrice</code> plus <code>UnitPriceType</code> (for example "List"), not as separate list and contracted price columns. Effective dating uses <code>SkuPriceEffectiveStart</code> and <code>SkuPriceEffectiveEnd</code>. Tiers use <code>QuantityTierMinimum</code> and <code>QuantityTierMaximum</code>. Eligibility uses <code>SkuPriceEligibility</code>.</li><li>Cost and Usage joins to it on <code>ServiceProviderName</code>, <code>SkuPriceId</code>, contract, pricing currency, unit price type, and effective period. It is delivered with the Overwrite mechanism.</li></ul></aside>
+<div class="bf-light">
+<div class="bf-doc">
 
+  <details class="bf-sidenav" open>
+    <summary>Contents</summary>
+    <div class="bf-sidenav__body" id="leftnav"><ul><li><a href="../index.html">All explainers</a></li></ul></div>
+  </details>
 
+  <main id="main" class="bf-doc__main">
+    <header class="bf-doc__head">
+      <nav class="bf-crumbs" aria-label="Breadcrumb" data-auto>
+        <ol><li><a href="../index.html">Explainers</a></li><li><a href="../index.html#spec15">FOCUS 1.5 concepts</a></li><li aria-current="page">SKU Price</li></ol>
+      </nav>
+      <span class="bf-eyebrow">FOCUS 1.5</span>
+      <h1 class="bf-doc__title">Why prices need their own dataset</h1>
+      <p class="bf-lede">Cost and Usage tells you what you were charged. Through 1.4 it could not tell you what something costs before you buy it. FOCUS 1.5 adds the <strong>SKU Price dataset</strong> (&sect;3.5) to publish prices on their own, and a <strong>Catalog Discovery and Price Estimation</strong> feature (&sect;2.4) to use them. Both ship as a <strong>preview</strong>.</p>
+      <div class="bf-status-row"><span class="bf-status bf-status--wrap bf-status--ok bf-status--dot">Ratified &middot; FOCUS 1.5</span><span class="bf-status bf-status--wrap bf-status--info">Preview dataset</span><span class="bf-status bf-status--wrap bf-status--neutral">Not evaluated for conformance</span><span class="bf-status bf-status--wrap bf-status--neutral">23 columns</span></div>
+    </header>
 
-<section id="problem">
-  <div class="wrap">
-    <div class="eyebrow">The problem</div>
+<article class="bf-prose" id="problem">
     <h2>A price you can only see after you've paid it</h2>
 
-    <p>Open any FOCUS Cost and Usage dataset and you will find prices in it. <code class="font-mono">ListUnitPrice</code>
-    is right there, next to <code class="font-mono">ContractedUnitPrice</code>, next to <code class="font-mono">PricingQuantity</code>.
-    So it feels like FOCUS already answers "what does this cost?"</p>
+    <p>Open a FOCUS Cost and Usage dataset and you will find prices in it. <code>ListUnitPrice</code>
+    sits next to <code>ContractedUnitPrice</code> and <code>PricingQuantity</code>,
+    so it feels as if FOCUS already answers "what does this cost?"</p>
 
-    <p>It doesn't, and the reason is structural rather than a missing column. In FOCUS v1.4 a price is an
-    <em>attribute of a charge</em>. The charge is the thing that exists; the price is a fact recorded about it.
-    That means a rate is only visible to you for a SKU you have already used, in a region you have already
-    deployed to, in a month that has already been billed. The FOCUS 1.5 working group put it plainly:</p>
+    <p>It does not, and the reason is structural. In Cost and Usage a price is an <em>attribute of a charge</em>.
+    Each price column is null when there is no <code>SkuPriceId</code> on the row (&sect;3.1.43,
+    &sect;3.1.35). A rate therefore appears only on a charge that has happened.</p>
 
-    <div class="callout rules">
-      <p><em>"Today a rate can only be reconstructed after an invoice arrives. There is no standard way to
-      publish what a SKU costs before anyone buys it, or to compare that rate across providers."</em></p>
-      <p style="margin-top:.7em; font-size:.86rem; color:var(--ink-56);">&mdash; FOCUS 1.5 release scope, 21 August 2026</p>
-    </div>
+    <p>Version 1.5 names the goal in the Catalog Discovery and Price Estimation feature (&sect;2.4.1):</p>
 
-    <p>Try it. Below are questions a FinOps practitioner is asked routinely. Flip the switch and see which of
-    them the FOCUS data model can actually answer.</p>
+    <div class="bf-callout bf-callout--note"><div class="bf-callout__body"><p><em>&ldquo;FOCUS helps a practitioner find the prices a service provider offers. It also helps estimate
+      what future consumption will cost. The SKU Price dataset holds these prices. It covers the full price list a
+      service provider publishes, not just the SKUs already in Cost and Usage data.&rdquo;</em></p></div></div>
 
-    <div class="toy">
-      <div class="toy-head">
-        <span class="toy-title">What can I answer?</span>
-        <div class="seg" id="q-seg">
-          <button data-seg="cu">Cost and Usage only (v1.4)</button>
-          <button data-seg="skp">+ SKU Price (1.5 draft)</button>
+    <p>Below are questions a practitioner is asked routinely. Switch modes to see which ones each data model can
+    answer. The section numbers point at the query in &sect;2.4.4 that answers each.</p>
+
+    <noscript><div class="bf-callout bf-callout--warn"><div class="bf-callout__body"><b class="bf-callout__title">JavaScript is off</b><p>The widget below needs JavaScript. The text around it carries the same points.</p></div></div></noscript>
+<div class="bf-panel">
+      <div class="bf-panel__head">
+        <span class="bf-panel__title">What can I answer?</span>
+        <div class="bf-seg" role="group" aria-label="What can I answer?" id="q-seg">
+          <button data-seg="cu">Cost and Usage only (1.4 shape)</button>
+          <button data-seg="skp">+ SKU Price (1.5 preview)</button>
         </div>
       </div>
-      <div class="toy-body"><div id="q-list"></div></div>
-      <div class="toy-foot" id="q-foot"></div>
+      <div class="bf-panel__body"><div id="q-list"></div></div>
+      <div class="bf-panel__foot" id="q-foot"></div>
     </div>
 
-    <p>The pattern is not subtle. Every question that looks <em>backward</em> at money already spent is
-    answerable today. Every question that looks <em>forward</em>, or <em>sideways</em> at a provider you don't
-    yet buy from, is not. Cost and Usage is a ledger, and a ledger cannot quote you a price.</p>
-  </div>
-</section>
+    <p>Questions that look <em>backward</em> at money already spent work on Cost and Usage. Questions that look
+    <em>forward</em>, or <em>sideways</em> at a provider you do not yet buy from, need a published price list.
+    A ledger cannot quote you a price.</p>
+  </article>
 
-<section id="trapped">
-  <div class="wrap">
-    <div class="eyebrow">Why not just widen the ledger</div>
-    <h2>The price columns you have are hostages, not a catalog</h2>
+<article class="bf-prose" id="trapped">
+    <h2>The price columns you have describe charges, not offers</h2>
 
-    <p>The obvious objection is: FOCUS has twelve price-adjacent columns already, so why not add a few more?
-    Because the ones that exist are all defined relative to a charge that happened.</p>
+    <p>Cost and Usage is already full of price-adjacent columns. Each is defined relative to a charge that
+    happened.</p>
 
-    <table>
-      <caption>The v1.4 price-adjacent columns, and the string attached to each</caption>
-      <thead><tr><th style="width:32%">Column</th><th>What it gives you</th><th style="width:34%">The catch</th></tr></thead>
+    <div class="bf-table-wrap"><table class="bf-table bf-table--zebra bf-table--wide">
+      <caption>Price-related Cost and Usage columns, and the string attached to each</caption>
+      <thead><tr><th>Column</th><th>What it gives you</th><th>The catch</th></tr></thead>
       <tbody>
-        <tr><td class="mono">ListUnitPrice</td><td>Provider-published unit price, exclusive of discounts</td>
-            <td>MUST be null when <code class="font-mono">SkuPriceId</code> is null. No charge, no price.</td></tr>
-        <tr><td class="mono">ContractedUnitPrice</td><td>Your negotiated rate, before commitment discounts</td>
-            <td>Same. It is the rate that <em>was applied</em>, not the rate on offer.</td></tr>
-        <tr><td class="mono">ListCost / ContractedCost</td><td>Unit price &times; <code class="font-mono">PricingQuantity</code></td>
-            <td>Derived from a quantity you already consumed.</td></tr>
-        <tr><td class="mono">SkuId / SkuPriceId</td><td>Stable identifiers for the thing and its price shape</td>
-            <td>Identifiers only. They point at a price record that FOCUS never publishes.</td></tr>
-        <tr><td class="mono">SkuPriceDetails</td><td>A JSON bag of SKU properties: core count, memory, GPU count, model identity</td>
-            <td><strong>Explicitly excludes price.</strong> See below.</td></tr>
+        <tr><td class="mono">ListUnitPrice</td><td>The list unit price of the charge, in the billing currency</td>
+            <td>MUST be null when <code>SkuPriceId</code> is null (&sect;3.1.43). No charge, no price.</td></tr>
+        <tr><td class="mono">ContractedUnitPrice</td><td>The negotiated unit price for the charge</td>
+            <td>Same null rule (&sect;3.1.35). It is the rate that <em>applied</em>, not a rate on offer.</td></tr>
+        <tr><td class="mono">SkuId / SkuPriceId</td><td>Identifiers for the SKU and for its price point</td>
+            <td><code>SkuPriceId</code> MUST reference a SKU Price in a service-provider-supplied
+            price list (&sect;3.1.65). Through 1.4, FOCUS gave that list no dataset.</td></tr>
+        <tr><td class="mono">SkuPriceDetails</td><td>Key-value properties of the SKU price, such as functionality and technical specifications</td>
+            <td><strong>Excludes price.</strong> See below (&sect;3.1.64).</td></tr>
       </tbody>
-    </table>
+    </table></div>
 
-    <p>That last row is the one worth sitting with. <code class="font-mono">SkuPriceDetails</code> is the richest
-    SKU column in FOCUS, and the specification defines it to carry
-    <em>"a set of properties of a SKU Price ID which are meaningful and common to all instances of that SKU Price
-    ID"</em> &mdash; while deliberately excluding unit price amounts, currency, effective dates, and
-    contract-specific factors. It describes the thing being priced in exhaustive detail and stops
-    precisely short of the number.</p>
+    <p>The last row is the one to sit with. The specification says SKU Price Details <em>&ldquo;exclude dynamic or
+    negotiable pricing elements such as unit price amounts, currency, foreign exchange rates, effective dates,
+    contract or account identifiers, and negotiated discounts.&rdquo;</em> It describes the thing being priced and
+    stops short of the number.</p>
 
-    <div class="callout warn">
-      <p><strong>This is not an oversight.</strong> Those exclusions are what make
-      <code class="font-mono">SkuPriceId</code> stable across billing periods and accounts. If price, currency
-      and effective dates lived inside the SKU record, every price change would fork the identifier, and
-      you could not group two months of the same SKU together. The v1.4 design is internally coherent. It just
-      has no room for a catalog.</p>
-    </div>
+    <div class="bf-callout bf-callout--note"><div class="bf-callout__body"><b class="bf-callout__title">This is deliberate</b><p>The same exclusions apply to <code>SkuPriceId</code>. The specification says they
+      ensure it <em>&ldquo;remains consistent across different billing periods and billing accounts within a service
+      provider&rdquo;</em> (&sect;3.1.65, &sect;3.5.20). Price therefore lives in a record that points at the identifier,
+      and 1.5 adds the SKU Price dataset to hold those records.</p></div></div>
+  </article>
 
-    <p>So the price is not missing because nobody added it. It is missing because the only place FOCUS
-    currently has to put it &mdash; a row about a charge &mdash; is the wrong shape. A price is not an event.
-    It is a standing offer that exists whether or not anyone takes it up.</p>
-  </div>
-</section>
-
-<section id="shape">
-  <div class="wrap">
-    <div class="eyebrow">The proposal</div>
+<article class="bf-prose" id="shape">
     <h2>A reference dataset that carries prices on their own</h2>
 
-    <p>FR 1057 adds a fifth dataset. The working draft describes it as a dataset that
-    <em>"reflects the prices a service provider offers, independent of whether a price was used, and is not
-    derived from Cost and Usage data."</em> Two clauses, both load-bearing: independent of use, and not derived.
-    It is a catalog, not a summary.</p>
+    <p>The dataset list in &sect;3 describes SKU Price as <em>&ldquo;the unit prices offered by a service
+    provider.&rdquo;</em> Section 3.5 adds that it <em>&ldquo;reflects the prices a service provider offers,
+    independent of whether a price was used, and is not derived from Cost and Usage data.&rdquo;</em> Two clauses,
+    both load-bearing: independent of use, and not derived. It is a catalog, not a summary.</p>
 
-    <div class="diagram" id="dg-datasets"></div>
-    <p class="diagram-caption">Where SKU Price sits. The two type labels are the spec's own; the groupings
-    below are how they are used in practice, not a definition the spec provides.</p>
+    <div class="diagram diagram--scroll" id="dg-datasets" role="region" aria-label="Dataset map, scrolls sideways on narrow screens" tabindex="0"></div>
+    <p class="bf-caption">The five datasets in 1.5. The two type labels come from the specification's dataset
+    list. The one-line glosses beside them are this page's reading, not a definition the specification gives.</p>
 
-    <table>
-      <caption>SKU Price, as drafted</caption>
-      <thead><tr><th style="width:32%">Property</th><th>Value</th></tr></thead>
+    <div class="bf-table-wrap"><table class="bf-table bf-table--zebra bf-table--wide">
+      <caption>SKU Price, as ratified (&sect;3 dataset list and &sect;3.5)</caption>
+      <thead><tr><th>Property</th><th>Value</th></tr></thead>
       <tbody>
         <tr><td>Dataset ID</td><td class="mono">SkuPrice</td></tr>
-        <tr><td>Display Name</td><td>SKU Price</td></tr>
-        <tr><td>Dataset Type</td><td><strong>Reference</strong> <span style="color:var(--ink-56);">&mdash; the spec assigns this type but never defines it; see the note below</span></td></tr>
-        <tr><td>Feature Level</td><td><strong>Conditional</strong> &mdash; required only when the condition below evaluates true</td></tr>
-        <tr><td>Condition</td><td class="mono">IncludesSkuPrices</td></tr>
-        <tr><td>Version Introduced</td><td>1.5</td></tr>
+        <tr><td>Display Name</td><td>SKU Price (the dataset list labels it &ldquo;SKU Price (preview)&rdquo;)</td></tr>
+        <tr><td>Description</td><td>&ldquo;Describes the catalog rates, internal multipliers, and negotiated unit prices for resources or services offered by a service provider.&rdquo;</td></tr>
+        <tr><td>Dataset Type</td><td><strong>Reference</strong></td></tr>
+        <tr><td>Feature Level</td><td><strong>Conditional</strong></td></tr>
+        <tr><td>Data Model rule</td><td>&ldquo;DataModel MUST include SkuPrice when the operating model includes unit pricing.&rdquo; This requirement is excluded from conformance while the dataset is a preview. Includes Unit Pricing is a 1.5 operating model condition (&sect;4.26).</td></tr>
+        <tr><td>Delivery</td><td>&ldquo;SkuPrice MUST use the Overwrite delivery mechanism.&rdquo;</td></tr>
+        <tr><td>Version Introduced</td><td>Preview: 1.5</td></tr>
+        <tr><td>Columns</td><td>23, in alphabetical order (&sect;3.5)</td></tr>
+        <tr><td>Coverage</td><td>&ldquo;SkuPrice SHOULD contain at least one record for every SkuPriceId referenced in the CostAndUsage dataset.&rdquo; It may hold more, because it is not limited to SKUs already in Cost and Usage.</td></tr>
       </tbody>
-    </table>
+    </table></div>
 
-    <div class="callout warn">
-      <p><strong>A caveat on &ldquo;Transaction&rdquo; and &ldquo;Reference&rdquo;.</strong> These two labels appear
-      in the v1.4 Dataset List table and <em>nowhere else</em> in the specification. There is no glossary entry
-      and no definition in &sect;3 or &sect;4 &mdash; the term <code class="font-mono">Dataset Type</code> occurs
-      exactly once in the whole document, as that table's column header. So the natural reading &mdash;
-      transaction datasets record events, reference datasets describe the standing facts those events point at
-      &mdash; is an inference from how the four datasets are assigned, not something FOCUS states. Useful as a
-      mental model; do not cite it as spec.</p>
+    <div class="bf-callout bf-callout--warn"><div class="bf-callout__body"><b class="bf-callout__title">A caveat on &ldquo;Transaction&rdquo; and &ldquo;Reference&rdquo;</b><p>These labels appear in the
+      dataset list and nowhere else in the specification. The phrase <code>Dataset Type</code>
+      occurs once, as that table's column header, and no glossary entry defines the two values. Reading transaction
+      datasets as events and reference datasets as the standing facts those events point at is an inference. It is
+      useful as a mental model. Do not cite it as specification.</p></div></div>
+
+    <p>The dataset describes the full price list, so it can be large. The specification lets a provider partition
+    delivery, <em>&ldquo;for example by region, service, or SKU category,&rdquo;</em> and encourages it where a single
+    delivery would be impractical (&sect;3.5).</p>
+  </article>
+
+<article class="bf-prose" id="preview">
+    <h2>Ratified, but not yet something you can fail</h2>
+
+    <p>FOCUS 1.5 ratified SKU Price as a <strong>preview</strong>. The specification text (&sect;3.5) says its
+    <em>&ldquo;columns, requirements, and relationships may change in the next version based on implementation
+    feedback,&rdquo;</em> and that its requirements <em>&ldquo;are not evaluated for conformance, whether or not the
+    dataset is provided.&rdquo;</em></p>
+
+    <div class="bf-callout bf-callout--note"><div class="bf-callout__body"><b class="bf-callout__title">What the preview covers</b><p>(&sect;3.5, &sect;4.18, &sect;4.19, &sect;7.3.1, issue
+      <a href="https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2768" target="_blank" rel="noopener">#2768</a>):</p>
+      <ul>
+        <li>All SKU Price dataset requirements.</li>
+        <li>Two requirements outside the dataset: the Data Model requirement to include SKU Price, and the requirement that the Cost and Usage <code>ChargeCategory</code> match the SKU Price <code>ChargeCategory</code> for the same <code>SkuPriceId</code> on Usage and Purchase charges (&sect;3.1.17).</li>
+        <li>Two operating model conditions that exist only for this dataset: <code>IncludesPurchases</code> and <code>IncludesQuantityTierPricing</code>. They may change <em>&ldquo;without a deprecation notice.&rdquo;</em></li>
+        <li>The SKU Price Eligibility Object Schema (&sect;7.3.1), under the same rule.</li>
+        <li>The Catalog Discovery and Price Estimation feature (&sect;2.4), which <em>&ldquo;depends on it and may change in the next version.&rdquo;</em></li>
+      </ul></div></div>
+
+    <p>The text says the requirements are not evaluated <em>&ldquo;whether or not the dataset is provided.&rdquo;</em>
+    So a provider that omits SKU Price is not out of conformance for it, and one that publishes it is not
+    evaluated either. Build on it, and keep your queries easy to change.</p>
+  </article>
+
+<article class="bf-prose" id="columns">
+    <h2>What a SKU Price record carries</h2>
+
+    <p>Seventeen columns are Mandatory and six are Conditional. The Conditional ones depend on operating model
+    conditions: whether the provider has regions, purchases, quantity tier pricing, or commitment discounts.
+    Filter the table to see each group.</p>
+
+    <noscript><div class="bf-callout bf-callout--warn"><div class="bf-callout__body"><b class="bf-callout__title">JavaScript is off</b><p>The widget below needs JavaScript. The text around it carries the same points.</p></div></div></noscript>
+<div class="bf-panel">
+      <div class="bf-panel__head">
+        <span class="bf-panel__title">SKU Price columns (&sect;3.5)</span>
+        <div class="bf-seg" role="group" aria-label="SKU Price columns (§3.5)" id="c-seg">
+          <button data-seg="all">All 23</button>
+          <button data-seg="Mandatory">Mandatory 17</button>
+          <button data-seg="Conditional">Conditional 6</button>
+        </div>
+      </div>
+      <div class="bf-panel__body bf-panel__body--flush">
+        <div class="bf-table-wrap">
+          <table class="bf-table bf-table--zebra bf-table--compact" id="c-table">
+            <thead><tr><th>Column</th><th>Level</th><th>Nulls</th><th>Type</th><th style="min-width:300px">What the spec says</th></tr></thead>
+            <tbody>
+              <tr data-level="Mandatory"><td>ChargeCategory</td><td>Mandatory</td><td>No</td><td>String</td><td>Usage, Purchase, or Credit. No Tax or Adjustment, because a catalog does not publish them. (&sect;3.5.1)</td></tr>
+              <tr data-level="Conditional"><td>CommitmentDiscountCategory</td><td>Conditional</td><td>Yes</td><td>String</td><td>Spend or Usage. Null unless the record is a commitment discount purchase or a usage rate under one. Needs Includes Commitment Discounts. (&sect;3.5.2)</td></tr>
+              <tr data-level="Mandatory"><td>ContractId</td><td>Mandatory</td><td>Yes</td><td>String</td><td>Null for a public list price. Not null for "Base" or "Contracted". (&sect;3.5.3)</td></tr>
+              <tr data-level="Mandatory"><td>PricingCurrency</td><td>Mandatory</td><td>No</td><td>String</td><td>National or consumption currency the rate is denominated in. (&sect;3.5.4)</td></tr>
+              <tr data-level="Mandatory"><td>PricingCurrencyCategory</td><td>Mandatory</td><td>No</td><td>String</td><td>"Payable" or "Consumable". A Consumable rate yields a balance, not money. (&sect;3.5.5)</td></tr>
+              <tr data-level="Conditional"><td>PricingRegionId</td><td>Conditional</td><td>Yes</td><td>String</td><td>Region where the price applies. Needs Includes Regions. May be null when the price is global. (&sect;3.5.6)</td></tr>
+              <tr data-level="Mandatory"><td>PricingServiceName</td><td>Mandatory</td><td>No</td><td>String</td><td>Service name as published in the provider's price list. (&sect;3.5.7)</td></tr>
+              <tr data-level="Mandatory"><td>PricingUnit</td><td>Mandatory</td><td>No</td><td>String</td><td>Measurement unit of the price, for example Hours, GB-Months, 1,000 Requests, 1,000,000 Tokens. (&sect;3.5.8)</td></tr>
+              <tr data-level="Conditional"><td>PurchaseDurationType</td><td>Conditional</td><td>Yes</td><td>String</td><td>Term of a purchase, such as "1 Year". Null for Usage and Credit. Needs Includes Purchases. (&sect;3.5.9)</td></tr>
+              <tr data-level="Conditional"><td>PurchasePaymentModel</td><td>Conditional</td><td>Yes</td><td>String</td><td>No Upfront, Partial Upfront, or All Upfront. Not null for Purchase, null otherwise. Needs Includes Purchases. (&sect;3.5.10)</td></tr>
+              <tr data-level="Conditional"><td>QuantityTierMaximum</td><td>Conditional</td><td>Yes</td><td>Decimal</td><td>Inclusive upper bound of a tier. Null for the highest tier. Needs Includes Quantity Tier Pricing. (&sect;3.5.11)</td></tr>
+              <tr data-level="Conditional"><td>QuantityTierMinimum</td><td>Conditional</td><td>No</td><td>Decimal</td><td>Exclusive lower bound of a tier. Typically zero for flat pricing. Needs Includes Quantity Tier Pricing. (&sect;3.5.12)</td></tr>
+              <tr data-level="Mandatory"><td>ServiceProviderName</td><td>Mandatory</td><td>No</td><td>String</td><td>The entity that provides the resources or services the price applies to. (&sect;3.5.13)</td></tr>
+              <tr data-level="Mandatory"><td>SkuId</td><td>Mandatory</td><td>No</td><td>String</td><td>Provider-specified identifier of the SKU. Consistent across every price variation. (&sect;3.5.14)</td></tr>
+              <tr data-level="Mandatory"><td>SkuPriceCreated</td><td>Mandatory</td><td>No</td><td>Date/Time</td><td>When the SKU Price record was first created. (&sect;3.5.15)</td></tr>
+              <tr data-level="Mandatory"><td>SkuPriceDescription</td><td>Mandatory</td><td>No</td><td>String</td><td>Self-contained summary of the price's purpose and offering. (&sect;3.5.16)</td></tr>
+              <tr data-level="Mandatory"><td>SkuPriceEffectiveEnd</td><td>Mandatory</td><td>Yes</td><td>Date/Time</td><td>Exclusive end of the validity window. Null means no upper bound. (&sect;3.5.17)</td></tr>
+              <tr data-level="Mandatory"><td>SkuPriceEffectiveStart</td><td>Mandatory</td><td>Yes</td><td>Date/Time</td><td>Inclusive start of the validity window. Null means no lower bound. (&sect;3.5.18)</td></tr>
+              <tr data-level="Mandatory"><td>SkuPriceEligibility</td><td>Mandatory</td><td>No</td><td>JSON</td><td>Inclusion and exclusion rules for which entities can get the price. Never null. (&sect;3.5.19)</td></tr>
+              <tr data-level="Mandatory"><td>SkuPriceId</td><td>Mandatory</td><td>No</td><td>String</td><td>Identifies a price point. One ID maps to several records (see Relationships). (&sect;3.5.20)</td></tr>
+              <tr data-level="Mandatory"><td>SkuPriceLastUpdated</td><td>Mandatory</td><td>No</td><td>Date/Time</td><td>When any value in the record last changed. Not less than SkuPriceCreated. (&sect;3.5.21)</td></tr>
+              <tr data-level="Mandatory"><td>UnitPrice</td><td>Mandatory</td><td>No</td><td>Decimal</td><td>Price of one Pricing Unit, in the Pricing Currency. Non-negative. Not for aggregation. (&sect;3.5.22)</td></tr>
+              <tr data-level="Mandatory"><td>UnitPriceType</td><td>Mandatory</td><td>No</td><td>String</td><td>Recommended values: "List", "Base", "Contracted". Provider-specific values allowed. (&sect;3.5.23)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="bf-panel__foot" id="c-foot"></div>
     </div>
 
-    <p>Conditional matters for a consumer. It means you should not expect this dataset from every provider,
-    and its absence is not a conformance failure &mdash; it is a documented statement that the provider's
-    operating model does not include publishable SKU prices. That is a real answer, and a better one than
-    silence.</p>
-  </div>
-</section>
+    <p>Two things stand out. <code>UnitPrice</code> is one number per record, and
+    <code>UnitPriceType</code> says what kind of number it is. There are no separate list and
+    contracted price columns. And <code>TokenDirection</code> and
+    <code>TokenCacheAction</code> do not appear here: they are properties inside Cost and Usage
+    <code>SkuPriceDetails</code> (&sect;3.1.64), and the SKU Price dataset has no such column.</p>
 
-<section id="resolve">
-  <div class="wrap">
-    <div class="eyebrow">The mechanic</div>
-    <h2>One SKU Price ID, many prices</h2>
+    <h3>Three price types, one column</h3>
+    <p>Section 2.4.1 explains <code>UnitPriceType</code> and
+    <code>ContractId</code> together. <code>UnitPrice</code> is the price of one Pricing Unit, in the Pricing Currency (&sect;3.5.22):</p>
+    <div class="bf-table-wrap"><table class="bf-table bf-table--zebra bf-table--wide">
+      <thead><tr><th>Unit Price Type</th><th>Meaning</th><th>Contract ID</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">"List"</td><td>The public list price.</td><td>Null (MUST be, &sect;3.5.3)</td></tr>
+        <tr><td class="mono">"Base"</td><td>A list price that a contract fixes, typically at the start of the contract.</td><td>Names the contract</td></tr>
+        <tr><td class="mono">"Contracted"</td><td>Any other price under a contract, such as a negotiated rate.</td><td>Names the contract</td></tr>
+      </tbody>
+    </table></div>
+    <p>These are recommended values (&sect;3.5.23.2). A provider may use values of its own. Unlike
+    &ldquo;List&rdquo;, a value of its own does not imply a null Contract ID (&sect;2.4.1.2).</p>
+  </article>
 
-    <p>Here is the part that trips people up, and the single most useful thing to internalise before this
-    dataset lands. <code class="font-mono">SkuPriceId</code> joins Cost and Usage to SKU Price, but it is
-    <strong>not a primary key</strong> on the SKU Price side. The relationship is one-to-many: one
-    <code class="font-mono">SkuPriceId</code> maps to several SKU Price records, because the same offer is
-    priced differently depending on when you buy, what contract you hold, how much you take, and which
-    currency you are quoted in.</p>
+<article class="bf-prose" id="resolve">
+    <h2>One SKU Price ID, many records</h2>
 
-    <p>Resolving a rate therefore takes five inputs, not one. Move the controls and watch which catalog row
-    actually applies.</p>
+    <p>Cost and Usage relates to SKU Price through <code>SkuPriceId</code>. The specification calls
+    this <em>&ldquo;a one-to-many relationship: a single SKU Price ID corresponds to multiple SKU Price records,
+    because a SKU's price varies by effective period, contract, pricing currency, and unit price type&rdquo;</em>
+    (&sect;3.5, Relationships). The ID alone does not pick a price. To resolve the record behind a charge, align it on:</p>
 
-    <div class="toy">
-      <div class="toy-head">
-        <span class="toy-title">Rate resolver &mdash; <span class="font-mono">sp-inference-pro-1m-in</span></span>
+    <div class="bf-callout bf-callout--note"><div class="bf-callout__body"><ul>
+        <li><strong>Service provider.</strong> <code>ServiceProviderName</code> matches.</li>
+        <li><strong>Effective period.</strong> The charge's <code>ChargePeriodStart</code> is on or after
+        <code>SkuPriceEffectiveStart</code> and before <code>SkuPriceEffectiveEnd</code>. A null start or end means no limit on that side.</li>
+        <li><strong>Contract.</strong> <code>ContractId</code> matches a value in the charge's <code>ContractApplied</code> array, or is null for a public list price.</li>
+        <li><strong>Pricing currency.</strong> Matches the charge's <code>PricingCurrency</code>, or its <code>BillingCurrency</code> when billing and pricing currencies do not differ.</li>
+        <li><strong>Unit price type.</strong> Filtered to a single value, such as &ldquo;List&rdquo;. One contract can carry a &ldquo;Base&rdquo; and a &ldquo;Contracted&rdquo; record for the same SKU Price ID, so the other criteria alone can match two rows.</li>
+      </ul></div></div>
+
+    <p>Quantity tiers are <em>not</em> on that list. The implementation guidance (&sect;3.5) says a SKU Price ID
+    <em>&ldquo;inherently defines the quantity tier for that price,&rdquo;</em> so a provider that shares one internal
+    ID across tiers must generate a distinct SKU Price ID for each tier on export. The same goes for commitment terms,
+    such as one year and three years. A price that differs only by contract keeps its SKU Price ID and is separated by
+    <code>ContractId</code>.</p>
+
+    <p>Move the controls below and watch which record applies. The rates and the single provider are fictional, and dates are simplified
+    to whole days.</p>
+
+    <noscript><div class="bf-callout bf-callout--warn"><div class="bf-callout__body"><b class="bf-callout__title">JavaScript is off</b><p>The widget below needs JavaScript. The text around it carries the same points.</p></div></div></noscript>
+<div class="bf-panel">
+      <div class="bf-panel__head">
+        <span class="bf-panel__title">Price resolver, <span class="font-mono">inf-pro-in</span> tiers</span>
       </div>
-      <div class="toy-body">
+      <div class="bf-panel__body">
         <div class="slider-row">
-          <label for="r-date">Effective date of your query</label>
+          <label for="r-date">Charge period start</label>
           <input type="range" id="r-date" min="0" max="3" step="1" value="2">
           <span class="val" id="r-date-v"></span>
         </div>
         <div class="slider-row">
-          <label for="r-qty">Monthly quantity (M tokens)</label>
+          <label for="r-qty">Planned quantity (M tokens)</label>
           <input type="range" id="r-qty" min="1" max="240" step="1" value="12">
           <span class="val" id="r-qty-v"></span>
         </div>
-        <div class="slider-row" style="align-items:flex-start;">
-          <label style="padding-top:6px;">Contract held</label>
-          <div class="seg" id="r-contract">
-            <button data-seg="none">No contract</button>
+        <div class="slider-row slider-row--top">
+          <label>Contract on the charge</label>
+          <div class="bf-seg" role="group" aria-label="Contract on the charge" id="r-contract">
+            <button data-seg="none">None</button>
             <button data-seg="ctr-9931">ctr-9931</button>
           </div>
         </div>
+        <div class="slider-row slider-row--top">
+          <label>Unit price type</label>
+          <div class="bf-seg" role="group" aria-label="Unit price type" id="r-type">
+            <button data-seg="List">List</button>
+            <button data-seg="Base">Base</button>
+            <button data-seg="Contracted">Contracted</button>
+          </div>
+        </div>
+        <div class="slider-row slider-row--top">
+          <label>Pricing currency</label>
+          <div class="bf-seg" role="group" aria-label="Pricing currency" id="r-cur">
+            <button data-seg="USD">USD</button>
+            <button data-seg="EUR">EUR</button>
+          </div>
+        </div>
 
-        <div class="table-scroll" style="margin-top:20px;">
-          <table class="data-table" id="r-table">
+        <div class="bf-table-wrap">
+          <table class="bf-table bf-table--zebra bf-table--compact" id="r-table">
             <thead><tr>
-              <th>…EffectiveStart</th><th>…EffectiveEnd</th>
-              <th>ContractId</th><th>…TierMin</th><th>…TierMax</th>
-              <th>ListUnitPrice</th><th>ContractedUnitPrice</th>
+              <th>SkuPriceId</th><th>…EffStart</th><th>…EffEnd</th>
+              <th>ContractId</th><th>Currency</th><th>UnitPriceType</th>
+              <th>…TierMin</th><th>…TierMax</th><th>UnitPrice</th>
             </tr></thead>
             <tbody></tbody>
           </table>
         </div>
 
-        <p style="font-size:.8rem; color:var(--ink-56); margin:-12px 0 16px;">Headers abbreviated:
-        <code class="font-mono">SkuPriceEffectiveStart</code>, <code class="font-mono">SkuPriceEffectiveEnd</code>,
-        <code class="font-mono">QuantityTierMinimum</code>, <code class="font-mono">QuantityTierMaximum</code>.
-        Every row shares one <code class="font-mono">SkuPriceId</code>
-        (<span class="font-mono">sp-inference-pro-1m-in</span>), one
-        <code class="font-mono">PricingCurrency</code> (USD) and one
-        <code class="font-mono">PricingUnit</code> (1000000 Tokens). The highlighted row is the only one that
-        applies to your query.</p>
+        <p class="bf-caption">Headers abbreviated:
+        <code>SkuPriceEffectiveStart</code>, <code>SkuPriceEffectiveEnd</code>,
+        <code>QuantityTierMinimum</code>, <code>QuantityTierMaximum</code>.
+        Every row has one <code>PricingUnit</code> (1,000,000 Tokens) and a
+        <code>PricingCurrencyCategory</code> of &ldquo;Payable&rdquo;. The toy lets the
+        planned quantity pick the tier, and the tier picks the <code>SkuPriceId</code>. In the specification's estimate
+        query the planned line names its <code>SkuPriceId</code> and a quantity that spans tiers is split into one
+        line per tier (&sect;2.4.4.2). The highlighted row is the only one that applies.</p>
 
-        <div class="kpi-row" id="r-kpi"></div>
+        <ul class="bf-kpis" id="r-kpi"></ul>
       </div>
-      <div class="toy-foot" id="r-foot"></div>
+      <div class="bf-panel__foot" id="r-foot"></div>
     </div>
 
-    <div class="callout rules">
-      <p style="margin-bottom:.6em;"><strong>The five-part resolution key.</strong> To get from a
-      <code class="font-mono">SkuPriceId</code> to a number you need:</p>
-      <ul>
-        <li><code class="font-mono">SkuPriceId</code> &mdash; which offer</li>
-        <li>a point in time, tested against <code class="font-mono">SkuPriceEffectiveStart</code> and <code class="font-mono">SkuPriceEffectiveEnd</code></li>
-        <li><code class="font-mono">ContractId</code> &mdash; or its absence, for public rates</li>
-        <li>a quantity, tested against <code class="font-mono">QuantityTierMinimum</code> and <code class="font-mono">QuantityTierMaximum</code></li>
-        <li><code class="font-mono">PricingCurrency</code> &mdash; the currency the offer is denominated in</li>
-      </ul>
-      <p style="margin-top:.7em;">Miss any one of them and you will silently pick the wrong row. This is the
-      most common way a price-lookup query goes wrong, and it is worth writing your join to fail loudly
-      rather than return an arbitrary match.</p>
-    </div>
+    <p>Tier bounds are half-open. A quantity is in a tier when it is strictly greater than
+    <code>QuantityTierMinimum</code> and less than or equal to
+    <code>QuantityTierMaximum</code> (&sect;3.5.11). Set the quantity to exactly 50 and see which tier
+    takes it. Whether that tier's rate then applies only to units inside the tier or to every unit is set by the
+    provider's pricing terms, not by the tier columns (&sect;2.4.4.2). The toy prices the whole quantity at one rate
+    for simplicity.</p>
 
-    <p>Note that both <code class="font-mono">ListUnitPrice</code> and <code class="font-mono">ContractedUnitPrice</code>
-    sit on the resolved row. Comparing your negotiated rate against the public one needs no second join, no
-    self-join, and no assumption about which row is the "list" version. That is a small design decision with
-    a large payoff for anyone who has written that query the hard way.</p>
+    <div class="bf-callout bf-callout--note"><div class="bf-callout__body"><b class="bf-callout__title">Uniqueness rules (&sect;3.5)</b><p>SkuPrice MUST NOT contain multiple records with identical values (nulls included)
+      across <code>ServiceProviderName</code>, <code>SkuPriceId</code>,
+      <code>ContractId</code>, <code>SkuPriceEffectiveStart</code>,
+      <code>PricingCurrency</code>, and <code>UnitPriceType</code>. It also MUST NOT contain records with overlapping
+      effective periods when they share identical values across <code>ServiceProviderName</code>,
+      <code>SkuPriceId</code>, <code>ContractId</code>, <code>PricingCurrency</code>, and
+      <code>UnitPriceType</code>. A null start means the earliest available time, and a null end the latest. With every
+      criterion above applied, these rules should leave one record in force at a point in time.</p></div></div>
 
-    <h3 style="margin-top:36px;">History is your job, not the provider's</h3>
-    <p>One more constraint to plan around. The working draft says the dataset
-    <em>"represents prices as of the date the dataset is captured."</em> It is a snapshot, not an archive. If
-    you want to know what a SKU cost last March, nobody hands you that &mdash; you reconstruct it by keeping
-    successive snapshots and comparing them on <code class="font-mono">SkuPriceEffectiveStart</code> and
-    <code class="font-mono">SkuPriceEffectiveEnd</code>.</p>
+    <p>Comparing a billed contracted rate with the public one means looking up the SKU Price record whose
+    <code>UnitPriceType</code> is &ldquo;List&rdquo;. The dataset can also join to Contract
+    Commitment on <code>ContractId</code>, to relate a contracted price to its agreement. Two notes from
+    &sect;3.5. Cost and Usage <code>ListUnitPrice</code> and <code>ContractedUnitPrice</code>
+    are in the billing currency, so comparing them with <code>UnitPrice</code> needs a conversion when billing
+    and pricing currencies differ. The Pricing Currency unit price columns compare directly. And
+    <code>ContractApplied</code> only resolves prices tied to contract commitments.</p>
 
-    <div class="callout">
-      <p><strong>Practical consequence:</strong> if price history matters to you, start retaining SKU Price
-      snapshots from the first day a provider publishes one. A snapshot you did not take is not recoverable
-      later, and the effective-date columns only tell you about the window a given record covers &mdash; not
-      about the record that preceded it.</p>
-    </div>
-  </div>
-</section>
+    <h3>Reading the effective dates</h3>
+    <p>Section 2.4.1.1 says the start and end <em>&ldquo;only make sense as a pair&rdquo;</em>. A query that tests one
+    without the other returns the wrong prices. The start is inclusive, the end is exclusive, and either may be null.</p>
+    <div class="bf-table-wrap"><table class="bf-table bf-table--zebra bf-table--wide">
+      <thead><tr><th>Populated</th><th>The price applies</th></tr></thead>
+      <tbody>
+        <tr><td>Neither</td><td>Across all time, in both directions.</td></tr>
+        <tr><td>Start only</td><td>From that date forward.</td></tr>
+        <tr><td>End only</td><td>From the earliest available time up to, but not including, that date.</td></tr>
+        <tr><td>Both</td><td>Within that finite window.</td></tr>
+      </tbody>
+    </table></div>
 
-<section id="unlocks">
-  <div class="wrap">
-    <div class="eyebrow">What it changes</div>
-    <h2>Three questions that stop needing a spreadsheet</h2>
+    <h3>History is your job, not the provider's</h3>
+    <p>Section 3.5 says the dataset <em>&ldquo;represents prices as of the date the dataset is captured,&rdquo;</em> and
+    that a provider <em>&ldquo;might not include historical prices in their delivery.&rdquo;</em> It must be delivered with
+    the Overwrite mechanism. If you want last March's price, <em>&ldquo;practitioners can reconstruct price history by
+    combining successive snapshots.&rdquo;</em> The specification is blunter about charges: <em>&ldquo;Practitioners must
+    retain historical SKU Price snapshots to reliably resolve older charges.&rdquo;</em></p>
 
-    <ol class="steps">
-      <li><strong>"What would this workload cost on a provider we don't use yet?"</strong> Today this is a
-      procurement exercise: pull a public pricing page, screen-scrape or hand-copy it, normalise the units,
-      and hope the page hasn't changed. With a SKU Price dataset it is a join between your existing usage
-      quantities and a second provider's catalog, in the schema you already query.</li>
+    <div class="bf-callout bf-callout--note"><div class="bf-callout__body"><b class="bf-callout__title">Practical consequence</b><p>Start keeping SKU Price snapshots from the first day a provider
+      publishes one. FOCUS defines no way to tell an instance that holds only today's prices from one that also holds
+      past and future prices (&sect;2.4.1.1), so write lookups that filter to a point in time instead of expecting one
+      row per SKU Price ID. The audit timestamps do not replace snapshots, because a correction can update a record
+      after its window has closed (&sect;3.5.21).</p></div></div>
+  </article>
 
-      <li><strong>"Is our negotiated rate actually good?"</strong> Both prices are on the same row.
-      <code class="font-mono">ContractedUnitPrice</code> against <code class="font-mono">ListUnitPrice</code>,
-      per SKU, per tier, per effective period. No inference from blended averages, and no argument about
-      what the baseline should be.</li>
+<article class="bf-prose" id="feature">
+    <h2>Catalog Discovery and Price Estimation</h2>
 
-      <li><strong>"What is the bill going to be if we do this?"</strong> Estimation before purchase, using
-      the same columns and the same joins as your actuals. Not a separate calculator, a separate tool, or a
-      separate mental model &mdash; the same dataset shape, queried forward instead of backward.</li>
+    <p>Section 2.4 is a supported feature that sits on top of the dataset. It is a preview too. It lists six
+    directly dependent columns (<code>ChargeCategory</code>, <code>ContractId</code>,
+    <code>PricingCurrencyCategory</code>, <code>SkuPriceEligibility</code>,
+    <code>UnitPrice</code>, <code>UnitPriceType</code>) and fifteen supporting columns, all
+    from the SkuPrice dataset. Its example SQL (&sect;2.4.4) answers six questions:</p>
+
+    <div class="bf-table-wrap"><table class="bf-table bf-table--zebra bf-table--wide">
+      <thead><tr><th>Section</th><th>Query</th><th>What it answers</th></tr></thead>
+      <tbody>
+        <tr><td>2.4.4.1</td><td>Find the List Prices in Force at a Point in Time</td><td>Which public usage rates apply to a service at a given moment.</td></tr>
+        <tr><td>2.4.4.2</td><td>Estimate the Cost of a Planned Workload</td><td>What planned lines cost at public rates, or at a contract's rates.</td></tr>
+        <tr><td>2.4.4.3</td><td>Identify the Prices a Billing Account is Eligible For</td><td>Which prices an account may receive, from <code>SkuPriceEligibility</code>.</td></tr>
+        <tr><td>2.4.4.4</td><td>Separate Usage Rates from Purchase Fees and Credit Values</td><td>How the catalog splits across Charge Category.</td></tr>
+        <tr><td>2.4.4.5</td><td>Find Announced Price Changes and Scheduled Retirements</td><td>Public prices that start or stop applying after a moment.</td></tr>
+        <tr><td>2.4.4.6</td><td>Compare List Prices Across Regions</td><td>How the public rate for each SKU varies by location.</td></tr>
+      </tbody>
+    </table></div>
+
+    <p>The first query shows the pattern. This is the specification's SQL, with <code>?</code> marking
+    each input:</p>
+<pre class="jsonblock">SELECT SkuId, SkuPriceId, SkuPriceDescription, CommitmentDiscountCategory,
+       PricingUnit, QuantityTierMinimum, QuantityTierMaximum,
+       PricingCurrency, PricingCurrencyCategory, UnitPrice
+FROM SkuPrice
+WHERE ServiceProviderName = ?
+  AND PricingServiceName = ?
+  AND ChargeCategory = 'Usage'
+  AND UnitPriceType = 'List'
+  AND (SkuPriceEffectiveStart IS NULL OR SkuPriceEffectiveStart &lt;= ?)
+  AND (SkuPriceEffectiveEnd IS NULL OR SkuPriceEffectiveEnd &gt; ?)
+ORDER BY SkuId, UnitPrice</pre>
+    <p class="bf-caption">&sect;2.4.4.1. Note the null tests on both date bounds. A price with no start or no end is
+    returned, not dropped. The specification adds that one SKU can still return the same public rate more than once,
+    because a provider may publish a separate usage record, with its own SKU Price ID, for consumption a commitment
+    discount covers. <code>SkuPriceDescription</code> and <code>CommitmentDiscountCategory</code> are returned so those rows
+    can be told apart.</p>
+
+    <h3>How an estimate works, and where it stops</h3>
+    <ol class="bf-steps">
+      <li><strong>Multiply planned quantity by <code>UnitPrice</code> on the &ldquo;List&rdquo; record.</strong>
+      The quantity is counted in the record's <code>PricingUnit</code>, so a rate quoted per 1K Requests takes a
+      quantity in thousands of requests (&sect;2.4.1, &sect;2.4.4.2).</li>
+      <li><strong>Do not add Payable and Consumable rates.</strong> A &ldquo;Consumable&rdquo; rate gives a balance in a
+      provider-issued consumption currency, not money. Rows in different pricing currencies cannot be summed without a
+      conversion, and the SKU Price dataset does not carry one.</li>
+      <li><strong>Keep usage rates apart from purchase fees.</strong> A forecast built only on &ldquo;Usage&rdquo; rates leaves
+      out any purchase fees the architecture also pays. &ldquo;Credit&rdquo; records hold the unit value of a granted credit.</li>
+      <li><strong>Check eligibility.</strong> A published catalog often includes prices an organization cannot get.
+      Checking <code>SkuPriceEligibility</code> separates an achievable estimate from a theoretical one.</li>
     </ol>
 
-    <p>None of these are new FinOps activities. Practitioners do all three today. They do them in
-    spreadsheets, against pricing pages, per provider, and the work is thrown away every time the prices
-    move. What changes is that the answer becomes reproducible.</p>
-  </div>
-</section>
+    <div class="bf-callout bf-callout--warn"><div class="bf-callout__body"><b class="bf-callout__title">An estimate from list prices leaves out commitment discounts</b><p>The specification says
+      <em>&ldquo;No rate in the SKU Price dataset shows the effect of a commitment discount applied to
+      consumption.&rdquo;</em> An organization with covering commitments pays less than the estimate. That difference is
+      measured from recorded consumption through the Cost Comparison feature (&sect;2.10), not from the price list.</p></div></div>
 
-<section id="caveats">
-  <div class="wrap">
-    <div class="eyebrow">Before you build on it</div>
-    <h2>What is settled, and what is very much not</h2>
+    <h3>When conditional columns are absent</h3>
+    <p>Section 2.4.1.2 says four operating model conditions change what applies. When a condition is false, the
+    matching column is absent:</p>
+    <ul>
+      <li><strong>No regions.</strong> <code>PricingRegionId</code> is absent, prices do not vary by location, and region comparison does not apply.</li>
+      <li><strong>No quantity tier pricing.</strong> The tier columns are absent and every price applies at any quantity.</li>
+      <li><strong>No purchases.</strong> The catalog has no purchase fees and no record has a Charge Category of &ldquo;Purchase&rdquo;.</li>
+      <li><strong>No commitment discounts.</strong> <code>CommitmentDiscountCategory</code> is absent and no price is for a commitment discount.</li>
+    </ul>
+    <p>Also note that &ldquo;List&rdquo; is a recommended value, not a required one. A provider that labels its public
+    prices with its own value needs an added filter for a null Contract ID, or the public-price queries return nothing.</p>
+  </article>
 
-    <div class="two-col">
-      <div class="panel good">
-        <h4>Reasonably firm</h4>
-        <ul style="margin:0; padding-left:1.1em;">
-          <li>SKU Price is a <strong>Reference</strong> dataset at <strong>Conditional</strong> feature level</li>
-          <li>The join is <code class="font-mono">Cost and Usage.SkuPriceId &rarr; SKU Price.SkuPriceId</code>, one-to-many</li>
-          <li>It is a point-in-time snapshot, not a price history</li>
-          <li>List and contracted prices both land on the resolved row</li>
-          <li><code class="font-mono">ContractId</code> optionally joins onward to Contract Commitment</li>
+<article class="bf-prose" id="practice">
+    <h2>What to do with a preview dataset</h2>
+
+    <ol class="bf-steps">
+      <li><strong>Ask each provider whether it publishes SKU Price.</strong> Nothing requires it yet, and a missing
+      dataset is not a conformance failure.</li>
+      <li><strong>Write joins that name every criterion.</strong> Provider, <code>SkuPriceId</code>,
+      period, contract, currency, and one <code>UnitPriceType</code>. A join that returns two rows is
+      wrong, not rich.</li>
+      <li><strong>Compare negotiated and public rates with two lookups.</strong> One &ldquo;Contracted&rdquo; record and one
+      &ldquo;List&rdquo; record share a <code>SkuPriceId</code>. Compare in the pricing currency.</li>
+      <li><strong>Retain snapshots.</strong> You cannot recover one you did not take.</li>
+      <li><strong>Expect list-price estimates to run high where commitments apply.</strong> The specification says an
+      organization with covering commitments pays less than the estimate shows. Check <code>SkuPriceEligibility</code> so the
+      estimate does not rest on prices your accounts cannot get.</li>
+    </ol>
+  </article>
+
+<article class="bf-prose" id="caveats">
+    <h2>What the text fixes, and what it leaves open</h2>
+
+    <div class="bf-split">
+      <div class="bf-callout bf-callout--ok"><div class="bf-callout__body"><b class="bf-callout__title">Fixed in the 1.5 text</b>
+        <ul>
+          <li>23 columns: 17 Mandatory, 6 Conditional</li>
+          <li>One price per record, typed by <code>UnitPriceType</code></li>
+          <li>One-to-many relationship from <code>SkuPriceId</code>, resolved on provider, period, contract, currency, and price type</li>
+          <li>Start inclusive, end exclusive; tier minimum exclusive, tier maximum inclusive</li>
+          <li>Overwrite delivery, as a point-in-time snapshot</li>
+          <li>Preview: requirements not evaluated for conformance</li>
         </ul>
-      </div>
-      <div class="panel bad">
-        <h4>Not settled &mdash; do not build against it</h4>
-        <ul style="margin:0; padding-left:1.1em;">
-          <li><strong>Column names.</strong> An earlier revision of the same draft used
-          <code class="font-mono">unitPrice</code>, <code class="font-mono">volumeTierMinimum</code>,
-          <code class="font-mono">chargeFrequency</code> and <code class="font-mono">pricingCategory</code>.
-          Every one has since been renamed or removed</li>
-          <li>Whether <code class="font-mono">PricingCategory</code> must agree between the two datasets for
-          the same <code class="font-mono">SkuPriceId</code></li>
-          <li>The exact scope of <code class="font-mono">PricingCurrencyCategory</code> and virtual currency</li>
-          <li>The column set itself &mdash; 22 as drafted, and still moving</li>
+      </div></div>
+      <div class="bf-callout bf-callout--bad"><div class="bf-callout__body"><b class="bf-callout__title">Left open</b>
+        <ul>
+          <li>Whether a provider publishes price history, and how to tell</li>
+          <li>Whether a tier's rate applies to units inside the tier only or to all units</li>
+          <li>How to convert a Consumable balance to money. The SKU Price dataset carries no such conversion (&sect;2.4.4.2)</li>
+          <li>Whether a null or &ldquo;global&rdquo; <code>PricingRegionId</code> means worldwide or non-regional (&sect;3.5.6)</li>
+          <li>Whether any of this survives unchanged into the next version</li>
         </ul>
-      </div>
+      </div></div>
     </div>
 
-    <p>The working group's own release page says it directly: <em>"Column naming is being settled in
-    parallel."</em> Treat the names on this page as illustrative of the <em>shape</em>, and go to the working
-    draft for anything you intend to write code against.</p>
+    <div class="bf-callout bf-callout--warn"><div class="bf-callout__body"><b class="bf-callout__title">Proposed but not ratified</b><p>Earlier working drafts described SKU Price rows that carried a list price
+      and a contracted price side by side, and a separate proposal described a <em>SKU Properties</em> dataset of
+      normalized technical attributes. Neither is in the ratified text. Version 1.5 has five datasets (&sect;3), none of them
+      SKU Properties, and SKU Price carries one <code>UnitPrice</code> per record, typed by <code>UnitPriceType</code> (&sect;3.5.22,
+      &sect;3.5.23).</p></div></div>
+  </article>
 
-    <div class="callout">
-      <p><strong>One thing not to conflate.</strong> A separate proposal, FR 1045, adds a <em>SKU Properties</em>
-      dataset carrying normalised technical attributes &mdash; vCPU count, memory, region &mdash; so that
-      "8 vCPU" means the same thing across providers. It is a different dataset solving a different problem,
-      it is in <em>champion</em> scope rather than core, and it is currently expected to carry to FOCUS 1.6.
-      SKU Price tells you the number. SKU Properties would tell you what you are buying.</p>
-    </div>
-  </div>
-</section>
+<aside class="bf-footnotes" aria-label="Basis and sources">
 
-
-<footer class="doc-footer">
-  <div class="wrap">
-
-    <p class="draft-note"><strong>Status as of 28 August 2026.</strong> FR 1057 is <em>core scope, in flight</em>
-    for FOCUS 1.5 &mdash; carried by open PR #2424 against the <code class="font-mono">working_draft</code>
-    branch, not yet merged. Column names, feature levels and the column count on this page reflect the branch
-    head at the time of writing and have already changed once. FOCUS 1.5 ratifies 3 December 2026. All rates,
-    identifiers and provider details in the examples are fictional.</p>
-    <p>Sources: <a href="https://focus.finops.org/focus-1-5-release-scope/" target="_blank" rel="noopener">FOCUS 1.5 release scope</a> &middot;
-    <a href="https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/1057" target="_blank" rel="noopener">FR 1057</a> &middot;
-    <a href="https://focus.finops.org/focus-specification/v1-4/" target="_blank" rel="noopener">FOCUS Specification v1.4</a>, &sect;3.1.40, &sect;3.1.41, &sect;3.1.58&ndash;3.1.61.
+    <p><strong>Based on the ratified FOCUS 1.5 specification</strong> (December 3, 2026):
+    &sect;2.4 Catalog Discovery and Price Estimation, the &sect;3 dataset list, &sect;3.5 SKU Price, &sect;4.18 and &sect;4.19
+    (the two operating model conditions), &sect;7.3.1 (Eligibility Object Schema), and &sect;9.17 (the SKU Price examples).
+    The SKU Price dataset is a preview, so details here may change in the next version. All rates, identifiers, and
+    provider details in the interactive examples are fictional.</p>
+    <p>Sources: <a href="https://focus.finops.org/docs/specification/v1-5/" target="_blank" rel="noopener">FOCUS Specification v1.5</a> &middot;
+    <a href="https://github.com/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/issues/2768" target="_blank" rel="noopener">Issue #2768 (preview tracking)</a>.
     Specification text is quoted or adapted from the FinOps Open Cost and Usage Specification (<a href="https://focus.finops.org">focus.finops.org</a>), licensed under CC BY 4.0.</p>
 
-  </div>
-</footer>
-<aside class="unofficial-footer">
-  <p>Written by Beau Nelford, FOCUS Technical Community Architect, acting in a personal and community capacity. This is an unofficial community explainer. It is not a FOCUS or FinOps Foundation deliverable.</p>
-  <p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
-  <p>The FinOps Open Cost and Usage Specification is published at <a href="https://focus.finops.org">https://focus.finops.org</a>. For feedback on the specification itself, use <a href="https://focus.finops.org/feedback/">focus.finops.org/feedback</a>.</p>
-  <p>Found something wrong? <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Open a correction issue</a> or a pull request.</p>
-</aside>
+  </aside>
 
-
+    <nav class="bf-pager" aria-label="Previous and next" data-auto>
+      <a class="bf-pager__next" href="../index.html"><small>Back to</small><b>All explainers</b></a>
+    </nav>
   </main>
-  <aside class="site-toc" id="toc"></aside>
+
+  <nav class="bf-toc" id="toc" aria-label="On this page" hidden></nav>
+</div>
 </div>
 
-<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+<footer class="bf-footer">
+  <div class="bf-wrap">
+    <p>Unofficial community project by Beau Nelford, acting in a personal and community capacity. Not an official FOCUS, FinOps Foundation, or Linux Foundation publication. The published specification at <a href="https://focus.finops.org">focus.finops.org</a> is authoritative.</p>
+    <p>Code, HTML, and JavaScript are licensed under MIT. Written documentation is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Product names and marks belong to their owners.</p>
+    <div class="bf-footer__row">
+      <a href="../index.html">All explainers</a>
+      <a href="https://github.com/beau-finopsorg/focus-explainers">Source and issues</a>
+      <a href="https://github.com/beau-finopsorg/focus-explainers/issues/new?template=correction.yml">Report a correction</a>
+      <a href="https://focus.finops.org/feedback/">Specification feedback</a>
+    </div>
+  </div>
+</footer>
+
+<div id="tip" class="bf-tooltip" role="tooltip" aria-hidden="true"></div>
 
 <script>window.SITE_BASE="../";</script>
 <script src="../assets/nav.js"></script>
@@ -636,7 +624,7 @@
 <script>
 (function(){
 
-/* ---- tiny helpers shared by every FOCUS explainer ---- */
+/* ---- tiny helpers ---- */
 var NS='http://www.w3.org/2000/svg';
 function el(tag, attrs, parent){
   var isSvg = ['svg','g','rect','text','line','path','circle','polygon','polyline','tspan','defs','marker','ellipse'].indexOf(tag)>-1;
@@ -650,32 +638,10 @@ function el(tag, attrs, parent){
   return n;
 }
 function money(n, dp){ dp = (dp===undefined)?2:dp;
-  return '$' + n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
+  return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
 function num(n, dp){ dp = (dp===undefined)?0:dp;
   return n.toLocaleString('en-US',{minimumFractionDigits:dp, maximumFractionDigits:dp}); }
 
-var TIP = document.getElementById('tooltip');
-function tipOn(evt, html){ if(!TIP) return; TIP.innerHTML = html; TIP.classList.add('show'); tipMove(evt); }
-function tipMove(evt){
-  if(!TIP) return;
-  var x = (evt.clientX!==undefined) ? evt.clientX : 0, y = (evt.clientY!==undefined) ? evt.clientY : 0;
-  if(evt.type==='focus' && evt.target.getBoundingClientRect){
-    var r = evt.target.getBoundingClientRect(); x = r.left + r.width/2; y = r.top;
-  }
-  var w = TIP.offsetWidth, h = TIP.offsetHeight;
-  var left = Math.min(Math.max(8, x + 14), window.innerWidth - w - 8);
-  var top  = Math.max(8, y - h - 12);
-  TIP.style.left = left+'px'; TIP.style.top = top+'px';
-}
-function tipOff(){ if(TIP) TIP.classList.remove('show'); }
-function bindTip(node, htmlFn){
-  node.addEventListener('mouseenter', function(e){ tipOn(e, htmlFn()); });
-  node.addEventListener('mousemove', tipMove);
-  node.addEventListener('mouseleave', tipOff);
-  node.addEventListener('focus', function(e){ tipOn(e, htmlFn()); });
-  node.addEventListener('blur', tipOff);
-  if(!node.hasAttribute('tabindex')) node.setAttribute('tabindex','0');
-}
 /* segmented control: container with [data-seg] buttons */
 function segment(container, onChange){
   var btns = container.querySelectorAll('button');
@@ -690,17 +656,16 @@ function segment(container, onChange){
   return set;
 }
 
-
-/* ---------------- Q1: what can I answer ---------------- */
+/* ---------------- what can I answer ---------------- */
 var QUESTIONS = [
-  {q:"What did we spend on inference last month?",                    cu:true,  skp:true},
-  {q:"Which SKU drove the biggest month-over-month increase?",        cu:true,  skp:true},
-  {q:"What unit rate did we actually pay for GPU hours in June?",     cu:true,  skp:true},
-  {q:"What would 40M tokens cost us next month at current rates?",    cu:false, skp:true},
-  {q:"Is our negotiated rate better than the public one?",            cu:false, skp:true},
-  {q:"What does this SKU cost from a provider we don't buy from?",    cu:false, skp:true},
-  {q:"Which region is cheapest for a workload we haven't deployed?",  cu:false, skp:true},
-  {q:"What price tier are we one step away from unlocking?",          cu:false, skp:true}
+  {q:"What did we spend on inference last month?",                              cu:true,  skp:true,  s:"Cost and Usage"},
+  {q:"What did we pay against list for SKUs we already used?",                  cu:true,  skp:true,  s:"ListUnitPrice, ContractedUnitPrice"},
+  {q:"What public rates apply to a service today, including SKUs we never used?", cu:false, skp:true, s:"§2.4.4.1"},
+  {q:"What would 40M tokens cost us next month at public rates?",               cu:false, skp:true,  s:"§2.4.4.2"},
+  {q:"Which prices could our billing account be eligible for?",                 cu:false, skp:true,  s:"§2.4.4.3"},
+  {q:"Which public prices change or retire after next month?",                  cu:false, skp:true,  s:"§2.4.4.5"},
+  {q:"Which region is cheapest for a workload we haven't deployed?",            cu:false, skp:true,  s:"§2.4.4.6, where the model has regions"},
+  {q:"What does this SKU cost from a provider we don't buy from?",              cu:false, skp:true,  s:"if that provider publishes SKU Price"}
 ];
 (function(){
   var list = document.getElementById('q-list'), foot = document.getElementById('q-foot');
@@ -710,21 +675,36 @@ var QUESTIONS = [
     QUESTIONS.forEach(function(item){
       var ok = item[mode];
       if(ok) yes++;
-      var row = el('div',{},list);
-      row.style.cssText='display:flex; gap:12px; align-items:flex-start; padding:9px 4px; border-bottom:1px solid var(--line-08);';
-      var mark = el('span',{},row);
-      mark.style.cssText='flex:none; width:20px; text-align:center; font-weight:700; font-size:1rem; line-height:1.5;'
-        + (ok ? 'color:var(--focus-green);' : 'color:rgba(0,0,0,.25);');
-      mark.textContent = ok ? '✓' : '✕';
-      var t = el('span',{text:item.q},row);
-      t.style.cssText='font-size:.95rem;' + (ok?'':'color:var(--ink-56);');
+      var row = el('div',{class:'qrow'+(ok?' is-yes':' is-no')},list);
+      el('span',{class:'qmark','aria-hidden':'true',text:ok ? '✓' : '✕'},row);
+      var t = el('span',{},row);
+      t.textContent = item.q;
+      var sr = el('span',{class:'bf-sr',text:ok ? ' (answerable)' : ' (not answerable)'},t);
+      if(mode==='skp' && !item.cu){
+        el('span',{class:'qsrc',text:' ('+item.s+')'},t);
+      }
     });
     foot.innerHTML = '<strong>' + yes + ' of ' + QUESTIONS.length + '</strong> answerable' +
       (mode==='cu'
-        ? ' &mdash; and every one of the five you cannot answer is a question about a price you have not yet paid.'
-        : ' &mdash; the difference is one reference dataset, joined on a column you already have.');
+        ? '. Every question you cannot answer is about a price you have not yet paid.'
+        : '. The extra answers need a provider that publishes the preview dataset, and an estimate leaves out commitment discounts.');
   }
   segment(document.getElementById('q-seg'), render);
+})();
+
+/* ---------------- column filter ---------------- */
+(function(){
+  var rows = document.querySelectorAll('#c-table tbody tr');
+  var foot = document.getElementById('c-foot');
+  segment(document.getElementById('c-seg'), function(v){
+    var n=0;
+    for(var i=0;i<rows.length;i++){
+      var show = (v==='all' || rows[i].getAttribute('data-level')===v);
+      rows[i].hidden = !show;
+      if(show) n++;
+    }
+    foot.textContent = 'Showing ' + n + ' of ' + rows.length + ' columns. Conditional columns depend on Includes Regions, Includes Purchases, Includes Quantity Tier Pricing, or Includes Commitment Discounts.';
+  });
 })();
 
 /* ---------------- dataset map ---------------- */
@@ -732,124 +712,147 @@ var QUESTIONS = [
   var host = document.getElementById('dg-datasets'); if(!host) return;
   var W=900,H=260;
   var svg = el('svg',{viewBox:'0 0 '+W+' '+H,role:'img',
-    'aria-label':'FOCUS datasets: Cost and Usage and Invoice Detail are transaction datasets; Billing Period, Contract Commitment and the proposed SKU Price are reference datasets.'},host);
-  el('rect',{x:0,y:0,width:W,height:H,fill:'var(--chart-surface)',rx:10},svg);
+    'aria-label':'FOCUS 1.5 datasets. Cost and Usage and Invoice Detail are listed as Transaction datasets. Billing Period, Contract Commitment and SKU Price (preview) are listed as Reference datasets.'},host);
+  el('rect',{x:0,y:0,width:W,height:H,fill:'var(--bf-card)',rx:10},svg);
 
   function lane(y, label, sub){
-    var t=el('text',{x:24,y:y,'font-size':12,'font-weight':600,fill:'var(--ink-56)','letter-spacing':'.06em'},svg);
+    var t=el('text',{x:24,y:y,'font-size':12,'font-weight':600,fill:'var(--bf-fg-2)','letter-spacing':'.06em'},svg);
     t.textContent=label.toUpperCase();
-    var s=el('text',{x:24,y:y+16,'font-size':11.5,fill:'var(--ink-56)'},svg); s.textContent=sub;
+    var s=el('text',{x:24,y:y+16,'font-size':12.5,fill:'var(--bf-fg-2)'},svg); s.textContent=sub;
   }
   function box(x,y,w,label,ver,style){
     var g=el('g',{},svg);
-    var fill = style==='new' ? '#f3e8ff' : '#fff';
-    var stroke = style==='new' ? 'var(--focus-purple)' : 'var(--line-24)';
+    var fill = style==='new' ? 'var(--bf-code-bg)' : 'var(--bf-card)';
+    var stroke = style==='new' ? 'var(--bf-accent-fg)' : 'var(--bf-line)';
     var dash = style==='new' ? '5 3' : '0';
     el('rect',{x:x,y:y,width:w,height:56,rx:8,fill:fill,stroke:stroke,'stroke-width':style==='new'?2:1,'stroke-dasharray':dash},g);
     var t=el('text',{x:x+w/2,y:y+25,'text-anchor':'middle','font-size':13.5,'font-weight':600,
-      fill: style==='new'?'var(--focus-purple)':'var(--ink-92)'},g);
+      fill: style==='new'?'var(--bf-accent-fg)':'var(--bf-fg)'},g);
     t.textContent=label;
-    var v=el('text',{x:x+w/2,y:y+42,'text-anchor':'middle','font-size':11,fill:'var(--ink-56)'},g);
+    var v=el('text',{x:x+w/2,y:y+42,'text-anchor':'middle','font-size':12,fill:'var(--bf-fg-2)'},g);
     v.textContent=ver;
     return g;
   }
-  lane(34,'Transaction datasets','what happened, and when');
-  box(210,20,190,'Cost and Usage','v1.0 · Mandatory');
+  lane(34,'Transaction','what happened, and when');
+  box(210,20,190,'Cost and Usage','v0.5 · Mandatory');
   box(420,20,190,'Invoice Detail','v1.4 · Conditional');
 
-  el('line',{x1:24,y1:118,x2:W-24,y2:118,stroke:'var(--line-08)','stroke-width':1},svg);
+  el('line',{x1:24,y1:118,x2:W-24,y2:118,stroke:'var(--bf-line)','stroke-width':1},svg);
 
-  lane(152,'Reference datasets','the standing facts events refer to');
+  lane(152,'Reference','the standing facts events refer to');
   box(210,138,190,'Billing Period','v1.4 · Conditional');
   box(420,138,190,'Contract Commitment','v1.3 · Conditional');
-  box(630,138,190,'SKU Price','1.5 draft · Conditional','new');
+  box(630,138,190,'SKU Price (preview)','Preview 1.5 · Conditional','new');
 
-  var n=el('text',{x:725,y:214,'text-anchor':'middle','font-size':11.5,fill:'var(--focus-purple)','font-style':'italic'},svg);
-  n.textContent='proposed — not yet merged';
+  var n=el('text',{x:725,y:214,'text-anchor':'middle','font-size':12.5,fill:'var(--bf-accent-fg)','font-style':'italic'},svg);
+  n.textContent='new in 1.5, as a preview';
 })();
 
-/* ---------------- rate resolver ---------------- */
+/* ---------------- price resolver ---------------- */
 (function(){
-  var DATES=['2026-01-15','2026-04-15','2026-08-28','2026-11-15'];
-  /* illustrative catalog. fictional provider, fictional rates. */
+  var DATES=['2026-03-31','2026-04-01','2026-09-15','2026-12-15'];
+  /* illustrative catalog. fictional provider, fictional rates.
+     one SkuPriceId per quantity tier; start inclusive, end exclusive; null bound = unbounded. */
+  var T1='inf-pro-in-0-50', T2='inf-pro-in-50-plus';
+  function R(id,s,e,c,cur,type,qmin,qmax,p){ return {id:id,s:s,e:e,c:c,cur:cur,type:type,qmin:qmin,qmax:qmax,p:p}; }
   var ROWS=[
-    {s:'2025-10-01',e:'2026-03-31',c:null,      qmin:0,   qmax:50,   cur:'USD', lup:3.00, cup:3.00},
-    {s:'2025-10-01',e:'2026-03-31',c:null,      qmin:50,  qmax:null, cur:'USD', lup:2.55, cup:2.55},
-    {s:'2026-04-01',e:null,        c:null,      qmin:0,   qmax:50,   cur:'USD', lup:2.80, cup:2.80},
-    {s:'2026-04-01',e:null,        c:null,      qmin:50,  qmax:null, cur:'USD', lup:2.38, cup:2.38},
-    {s:'2026-04-01',e:null,        c:'ctr-9931',qmin:0,   qmax:50,   cur:'USD', lup:2.80, cup:2.10},
-    {s:'2026-04-01',e:null,        c:'ctr-9931',qmin:50,  qmax:null, cur:'USD', lup:2.38, cup:1.62}
+    R(T1,null,'2026-04-01',null,'USD','List',0,50,3.00),
+    R(T1,'2026-04-01',null,null,'USD','List',0,50,2.80),
+    R(T1,'2026-04-01',null,null,'EUR','List',0,50,2.58),
+    R(T1,'2026-04-01',null,'ctr-9931','USD','Base',0,50,2.80),
+    R(T1,'2026-04-01',null,'ctr-9931','USD','Contracted',0,50,2.10),
+    R(T2,null,'2026-04-01',null,'USD','List',50,null,2.55),
+    R(T2,'2026-04-01',null,null,'USD','List',50,null,2.38),
+    R(T2,'2026-04-01',null,null,'EUR','List',50,null,2.19),
+    R(T2,'2026-04-01',null,'ctr-9931','USD','Base',50,null,2.38),
+    R(T2,'2026-04-01',null,'ctr-9931','USD','Contracted',50,null,1.62)
   ];
-  var state={date:2, qty:12, contract:'none'};
+  var state={date:2, qty:12, contract:'none', type:'List', cur:'USD'};
 
   var tbody=document.querySelector('#r-table tbody');
   var kpi=document.getElementById('r-kpi');
   var foot=document.getElementById('r-foot');
 
+  function tierId(){
+    /* tier minimum exclusive, tier maximum inclusive */
+    return (state.qty > 0 && state.qty <= 50) ? T1 : T2;
+  }
   function inWindow(r, d){
-    if(r.s && d < r.s) return false;
-    if(r.e && d > r.e) return false;
+    if(r.s !== null && d < r.s) return false;
+    if(r.e !== null && d >= r.e) return false;
     return true;
   }
-  function match(r){
+  function match(r, type){
     var d=DATES[state.date];
+    if(r.id !== tierId()) return false;
     if(!inWindow(r,d)) return false;
     var want = state.contract==='none' ? null : state.contract;
     if(r.c !== want) return false;
-    if(state.qty < r.qmin) return false;
-    if(r.qmax!==null && state.qty >= r.qmax) return false;
+    if(r.cur !== state.cur) return false;
+    if(r.type !== type) return false;
     return true;
   }
-  function cell(tr,v,hit,mono){
+  function cell(tr,v,hit){
     var td=el('td',{},tr);
     if(v===null||v===undefined){ el('span',{class:'nullval',text:'null'},td); }
     else td.textContent=v;
-    if(hit) td.style.cssText='background:#f3e8ff; font-weight:600;';
+    if(hit) td.className='bf-cell--info';
     return td;
+  }
+  function find(type){
+    for(var i=0;i<ROWS.length;i++){ if(match(ROWS[i],type)) return ROWS[i]; }
+    return null;
   }
   function render(){
     tbody.innerHTML='';
-    var hitRow=null;
+    var hitRow=find(state.type);
     ROWS.forEach(function(r){
-      var hit=match(r);
-      if(hit) hitRow=r;
+      var hit=(r===hitRow);
       var tr=el('tr',{},tbody);
-      if(!hit) tr.style.opacity='.45';
-      cell(tr,r.s,hit); cell(tr,r.e,hit); cell(tr,r.c,hit);
-      cell(tr,r.qmin+'M',hit); cell(tr,r.qmax===null?null:(r.qmax+'M'),hit);
-      cell(tr,r.lup.toFixed(2),hit); cell(tr,r.cup.toFixed(2),hit);
+      if(!hit) tr.className='is-miss';
+      cell(tr,r.id,hit); cell(tr,r.s,hit); cell(tr,r.e,hit); cell(tr,r.c,hit);
+      cell(tr,r.cur,hit); cell(tr,r.type,hit);
+      cell(tr,String(r.qmin),hit); cell(tr,r.qmax===null?null:String(r.qmax),hit);
+      cell(tr,r.p.toFixed(2),hit);
     });
 
     kpi.innerHTML='';
     if(hitRow){
-      var save = hitRow.lup>0 ? (1 - hitRow.cup/hitRow.lup)*100 : 0;
-      var monthly = hitRow.cup * state.qty;
-      var k1=el('div',{class:'kpi'},kpi);
-      k1.innerHTML='<div class="kpi-label">List unit price</div><div class="kpi-val">'+money(hitRow.lup)+
-        '</div><div class="kpi-sub">per 1M tokens</div>';
-      var k2=el('div',{class:'kpi accent'},kpi);
-      k2.innerHTML='<div class="kpi-label">Your unit price</div><div class="kpi-val">'+money(hitRow.cup)+
-        '</div><div class="kpi-sub">'+(hitRow.c?('under '+hitRow.c):'public rate, no contract')+'</div>';
-      var k3=el('div',{class:'kpi '+(save>0?'good':'')},kpi);
-      k3.innerHTML='<div class="kpi-label">Discount vs list</div><div class="kpi-val">'+save.toFixed(1)+
-        '%</div><div class="kpi-sub">'+(save>0?'negotiated':'none — you are on list')+'</div>';
-      var k4=el('div',{class:'kpi'},kpi);
-      k4.innerHTML='<div class="kpi-label">Est. monthly cost</div><div class="kpi-val">'+money(monthly,0)+
-        '</div><div class="kpi-sub">'+num(state.qty)+'M tokens</div>';
+      var k1=el('li',{},kpi);
+      k1.innerHTML='<span>SkuPriceId</span><b class="kpi-id">'+hitRow.id+
+        '</b><small>tier '+hitRow.qmin+(hitRow.qmax!==null?(' to '+hitRow.qmax):'+')+'M</small>';
+      var k2=el('li',{class:'accent'},kpi);
+      k2.innerHTML='<span>UnitPrice</span><b>'+money(hitRow.p)+
+        '</b><small>'+hitRow.cur+' per 1M tokens, "'+hitRow.type+'"</small>';
+      var k3=el('li',{},kpi);
+      var lst=null, cmp='';
+      if(hitRow.type!=='List'){
+        lst=find('List');
+        if(lst){
+          var save=(1-hitRow.p/lst.p)*100;
+          cmp='<span>Versus the "List" record</span><b>'+save.toFixed(1)+
+            '%</b><small>a second lookup, List at '+money(lst.p)+'</small>';
+        } else {
+          cmp='<span>Versus the "List" record</span><b>n/a</b><small>no List record found</small>';
+        }
+      } else {
+        cmp='<span>Versus the "List" record</span><b>0.0%</b><small>this is the List record</small>';
+      }
+      k3.innerHTML=cmp;
+      var k4=el('li',{},kpi);
+      k4.innerHTML='<span>Estimated cost</span><b>'+money(hitRow.p*state.qty,0)+
+        '</b><small>'+hitRow.cur+', '+num(state.qty)+'M tokens, one rate</small>';
 
-      var nextTier=null;
-      ROWS.forEach(function(r){
-        if(r.c===hitRow.c && r.s===hitRow.s && r.qmin>state.qty && (nextTier===null||r.qmin<nextTier.qmin)) nextTier=r;
-      });
-      foot.innerHTML = 'Resolved on <strong>4 dimensions at once</strong>: effective window '+
-        hitRow.s+' → '+(hitRow.e||'open')+', contract '+(hitRow.c||'none')+', quantity tier '+
-        hitRow.qmin+(hitRow.qmax!==null?('–'+hitRow.qmax):'+')+'M, currency USD.'+
-        (nextTier ? ' <span style="color:var(--focus-purple);">Next tier at '+nextTier.qmin+
-          'M would drop your rate to '+money(nextTier.cup)+'.</span>' : '');
+      foot.innerHTML = 'Resolved on <strong>provider, SkuPriceId, period, contract, currency, and price type</strong>: '+
+        (hitRow.s||'open')+' to '+(hitRow.e||'open')+', contract '+(hitRow.c||'null')+', '+hitRow.cur+
+        ', "'+hitRow.type+'". The tier chose the SkuPriceId.';
     } else {
-      foot.innerHTML='<strong style="color:#c14a1c;">No matching price record.</strong> '+
-        'On '+DATES[state.date]+' this provider published no rate for that combination — which is itself '+
-        'a finding, not an error. A query that quietly returned the nearest row would have hidden it.';
+      var why = (state.type!=='List' && state.contract==='none')
+        ? ' A "'+state.type+'" record always names a contract, so with no contract on the charge there is nothing to match.'
+        : (state.type==='List' && state.contract!=='none' ? '' : '');
+      foot.innerHTML='<span class="bf-status bf-status--bad">No matching record</span> '+
+        'On '+DATES[state.date]+' no record in this fictional catalog fits that combination.'+why+
+        ' That is a finding, not an error. A query that quietly returned the nearest row would hide it.';
     }
   }
 
@@ -859,6 +862,8 @@ var QUESTIONS = [
   dEl.addEventListener('input',function(){ state.date=+dEl.value; sync(); });
   qEl.addEventListener('input',function(){ state.qty=+qEl.value; sync(); });
   segment(document.getElementById('r-contract'), function(v){ state.contract=v; sync(); });
+  segment(document.getElementById('r-type'), function(v){ state.type=v; sync(); });
+  segment(document.getElementById('r-cur'), function(v){ state.cur=v; sync(); });
 })();
 
 })();

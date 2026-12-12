@@ -1,6 +1,10 @@
-/* Left nav for every explainer page. Paths are relative to the site root; site.js prefixes window.SITE_BASE. */
+/* Single source for the left nav, breadcrumbs and prev/next pager on every explainer page.
+   Paths are relative to the site root; site.js prefixes window.SITE_BASE ("" at root, "../" one level down).
+   Each group "id" matches the section id on index.html, so breadcrumbs can link to it.
+   Order here is reading order: the pager walks each group in this order. */
 window.SITE_NAV = [
   {
+    "id": "overview",
     "title": "Overview",
     "items": [
       {
@@ -10,6 +14,7 @@ window.SITE_NAV = [
     ]
   },
   {
+    "id": "intro",
     "title": "Start here",
     "items": [
       {
@@ -55,6 +60,7 @@ window.SITE_NAV = [
     ]
   },
   {
+    "id": "byrole",
     "title": "FOCUS by role",
     "items": [
       {
@@ -92,6 +98,7 @@ window.SITE_NAV = [
     ]
   },
   {
+    "id": "spec15",
     "title": "FOCUS 1.5 concepts",
     "items": [
       {
@@ -129,6 +136,7 @@ window.SITE_NAV = [
     ]
   },
   {
+    "id": "spec14",
     "title": "FOCUS 1.4 concepts",
     "items": [
       {
@@ -162,6 +170,7 @@ window.SITE_NAV = [
     ]
   },
   {
+    "id": "spec13",
     "title": "FOCUS 1.3 concepts",
     "items": [
       {
@@ -179,6 +188,7 @@ window.SITE_NAV = [
     ]
   },
   {
+    "id": "spec12",
     "title": "FOCUS 1.2 concepts",
     "items": [
       {
@@ -196,6 +206,7 @@ window.SITE_NAV = [
     ]
   },
   {
+    "id": "spec11",
     "title": "FOCUS 1.1 concepts",
     "items": [
       {
@@ -209,6 +220,7 @@ window.SITE_NAV = [
     ]
   },
   {
+    "id": "spec10",
     "title": "FOCUS 1.0 foundations",
     "items": [
       {
@@ -222,6 +234,7 @@ window.SITE_NAV = [
     ]
   },
   {
+    "id": "ecosystem",
     "title": "Tools and ecosystem",
     "items": [
       {
