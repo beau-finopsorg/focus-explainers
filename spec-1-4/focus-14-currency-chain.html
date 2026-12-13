@@ -362,6 +362,54 @@ svg .mono{font-family:var(--bf-mono)}
 </article>
 
 <article class="bf-prose">
+<h2 id="example">Worked example: 25 credits, priced in USD, billed in EUR</h2>
+
+    <p>A warehouse vendor meters in credits. The contract fixes a price of 2.70 USD per credit, and the
+    invoice arrives in euros. A charge for 25 credits lands like this, assuming on-demand usage with no
+    commitment, discount or tax, and a provider conversion rate of 1.008 EUR per USD.</p>
+
+    <div class="bf-table-wrap"><table class="bf-table bf-table--zebra">
+      <caption>One usage row, mapped to column names (illustrative values)</caption>
+      <thead><tr><th>Column</th><th class="bf-num">Value</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td class="bf-mono">PricingQuantity</td><td class="bf-num">25</td><td>Volume in the pricing unit.</td></tr>
+        <tr><td class="bf-mono">PricingUnit</td><td class="bf-num">Credits</td><td>The unit the rate is quoted per.</td></tr>
+        <tr><td class="bf-mono">ConsumedQuantity / ConsumedUnit</td><td class="bf-num">25 / Credits</td><td>What the workload burned. Often finer grained than the pricing quantity.</td></tr>
+        <tr><td class="bf-mono">PricingCurrency</td><td class="bf-num">USD</td><td>Currency the rate is denominated in.</td></tr>
+        <tr><td class="bf-mono">PricingCurrencyContractedUnitPrice</td><td class="bf-num">2.70</td><td>USD per credit, before any conversion.</td></tr>
+        <tr><td class="bf-mono">PricingCurrencyEffectiveCost</td><td class="bf-num">67.50</td><td>25 &times; 2.70, in USD.</td></tr>
+        <tr><td class="bf-mono">BillingCurrency</td><td class="bf-num">EUR</td><td>Currency on the invoice.</td></tr>
+        <tr><td class="bf-mono">BilledCost</td><td class="bf-num">68.04</td><td>67.50 &times; 1.008, in EUR.</td></tr>
+        <tr><td class="bf-mono">EffectiveCost</td><td class="bf-num">68.04</td><td>Equals BilledCost here because nothing is amortized.</td></tr>
+      </tbody>
+    </table></div>
+
+    <p>The arithmetic checks: 25 &times; 2.70 = 67.50 USD, and 67.50 &times; 1.008 = 68.04 EUR. No column
+    stores 1.008. Derive it as <code class="font-mono">EffectiveCost / PricingCurrencyEffectiveCost</code>, which is
+    rule 2 below. If the invoice were settled in a third currency, the v1.4 <code class="font-mono">PaymentCurrency</code>
+    columns would add a further link.</p>
+
+    <p>Credits here are a pricing <em>unit</em>, not the pricing currency, because the rate is quoted in
+    USD. A provider that quotes its rate in credits would instead put a credit denomination in
+    <code class="font-mono">PricingCurrency</code>, and the credit amount would live in
+    <code class="font-mono">PricingCurrencyEffectiveCost</code>. That is the case where the MUST in the presence
+    table above applies.</p>
+
+    <div class="bf-callout bf-callout--note"><div class="bf-callout__body">
+<b class="bf-callout__title">What FOCUS 1.5 changed.</b>
+<p>The mechanics are the same, but the vocabulary moved. In 1.5, <code class="font-mono">PricingCurrency</code>
+      is &ldquo;the national or consumption currency denomination&rdquo; (&sect;3.1.45), and a consumption currency is one
+      subtype of virtual currency. The presence rules are keyed to &ldquo;Includes Consumption Currency&rdquo; instead of
+      virtual currency, with the same MUST and SHOULD split.</p>
+      <p>1.5 also settles the ISO 4217 tension described above: CurrencyFormat (&sect;5.2) requires ISO 4217 codes only when the value
+      is a national currency, and forbids an ISO code for a value that is not. Finally, 1.5 adds a
+      <code class="font-mono">PricingCurrencyCategory</code> column ("Payable" or "Consumable") to the new SKU Price dataset,
+      so a rate in credits cannot be mistaken for money. Section numbers here are 1.5 numbers; the 1.4 equivalents sit two lower for the
+      pricing-currency columns.</p>
+</div></div>
+</article>
+
+<article class="bf-prose">
 <h2 id="practice">Four rules for multi-currency FOCUS data</h2>
 
     <ol class="bf-steps">

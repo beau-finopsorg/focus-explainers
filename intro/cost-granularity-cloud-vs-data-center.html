@@ -262,6 +262,27 @@ blockquote cite{display:block;margin-top:8px;font-size:.875rem;font-style:normal
   </div>
     </section>
 
+    <section class="bf-block" id="focus-view" aria-labelledby="h-focus">
+      <h2 id="h-focus">How the data center side looks in FOCUS</h2>
+      <p class="bf-block__lede">The accrued view above is what <code>EffectiveCost</code> produces. A data center has no invoice for a server bought years ago, so the purchase and its monthly cost have to be expressed as separate rows.</p>
+      <div class="bf-table-wrap"><table class="bf-table bf-table--zebra">
+        <caption>Illustrative: 200 servers, $1.2M, depreciated over 36 months</caption>
+        <thead><tr><th scope="col">Row</th><th scope="col" class="bf-mono">ChargeCategory</th><th scope="col" class="bf-mono bf-num">BilledCost</th><th scope="col" class="bf-mono bf-num">EffectiveCost</th></tr></thead>
+        <tbody>
+          <tr><td>Buy 200 servers, day one</td><td>Purchase</td><td class="bf-num">1,200,000</td><td class="bf-num">0</td></tr>
+          <tr><td>Compute usage, month 1</td><td>Usage</td><td class="bf-num">0</td><td class="bf-num">33,333</td></tr>
+          <tr><td>Compute usage, months 2 to 36</td><td>Usage</td><td class="bf-num">0</td><td class="bf-num">33,333 each</td></tr>
+        </tbody>
+      </table></div>
+      <p>$1,200,000 over 36 months is $33,333.33 a month, and the 36 usage rows sum back to the purchase. Cash leaves once, which is why the cash-out view spikes and the accrued view does not. FOCUS defines <code>EffectiveCost</code> on a purchase as excluding amounts recognized on related usage rows, and on usage rows as including them (FOCUS 1.5, <code>EffectiveCost</code>). The spec&rsquo;s worked examples apply this to commitments and prepayments. Applying it to depreciated hardware is a data center mapping convention, not a spec scenario.</p>
+      <div class="bf-callout bf-callout--note">
+        <div class="bf-callout__body">
+          <b class="bf-callout__title">Manufacture the meter</b>
+          <p>Servers emit no hourly usage records, so a data center generator creates them. Batch the depreciated asset into hourly or daily <code>ChargePeriodStart</code> and <code>ChargePeriodEnd</code> windows, and express <code>PricingQuantity</code> in units such as vCPU-hours. The result has the same shape as a cloud export even though the source never had one. Treating <code>RegionId</code> as a site is an interpretation, not canonical meaning.</p>
+        </div>
+      </div>
+    </section>
+
     <article class="bf-prose">
       <blockquote>
         &ldquo;Finance, technology, product, and leaders work together to manage each technology category at the speed and
