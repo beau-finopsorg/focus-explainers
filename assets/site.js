@@ -77,7 +77,8 @@
     var host = document.querySelector("nav.bf-crumbs[data-auto]");
     if (!host || !here) return;
     var grp = NAV[here.g], it = grp.items[here.i];
-    host.innerHTML = '<ol><li><a href="' + BASE + 'index.html">Explainers</a></li>' +
+    host.innerHTML = '<ol><li><a href="https://beau-finopsorg.github.io/">FOCUS community</a></li>' +
+      '<li><a href="' + BASE + 'index.html">Explainers</a></li>' +
       '<li><a href="' + BASE + "index.html#" + esc(grp.id) + '">' + esc(grp.title) + "</a></li>" +
       '<li aria-current="page">' + esc(it.label) + "</li></ol>";
   }
