@@ -1,4 +1,4 @@
-/* Single source for the left nav, breadcrumbs and prev/next pager on every explainer page.
+/* Single source for the breadcrumbs and prev/next pager on every explainer page.
    Paths are relative to the site root; site.js prefixes window.SITE_BASE ("" at root, "../" one level down).
    Each group "id" matches the section id on index.html, so breadcrumbs can link to it.
    Order here is reading order: the pager walks each group in this order. */
