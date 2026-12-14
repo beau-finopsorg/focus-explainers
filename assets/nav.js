@@ -18,43 +18,43 @@ window.SITE_NAV = [
     "title": "Start here",
     "items": [
       {
-        "label": "Start Here",
+        "label": "Start here",
         "path": "intro/focus-start-here.html"
       },
       {
-        "label": "FOCUS in 5 Minutes",
+        "label": "FOCUS in 5 minutes",
         "path": "intro/focus-in-5-minutes.html"
       },
       {
-        "label": "Why a Billing Standard?",
+        "label": "Why a billing standard?",
         "path": "intro/focus-why-a-standard.html"
       },
       {
-        "label": "Your First FOCUS Query",
+        "label": "Your first FOCUS query",
         "path": "intro/focus-first-query.html"
       },
       {
-        "label": "Anatomy of a FOCUS Dataset",
+        "label": "Anatomy of a FOCUS dataset",
         "path": "intro/focus-anatomy-of-a-dataset.html"
       },
       {
-        "label": "FOCUS Terms in Plain English",
+        "label": "FOCUS terms in plain English",
         "path": "intro/focus-glossary.html"
       },
       {
-        "label": "5 Questions FOCUS Answers",
+        "label": "5 questions FOCUS answers",
         "path": "intro/focus-5-questions.html"
       },
       {
-        "label": "From Zero to FOCUS in 30 Days",
+        "label": "From zero to FOCUS in 30 days",
         "path": "intro/focus-30-day-path.html"
       },
       {
-        "label": "Split Cost Allocation, Intuitively",
+        "label": "Split Cost Allocation, intuitively",
         "path": "intro/split-cost-allocation.html"
       },
       {
-        "label": "Cost Granularity: Cloud vs Data Center",
+        "label": "Cost granularity: cloud vs data center",
         "path": "intro/cost-granularity-cloud-vs-data-center.html"
       }
     ]
@@ -102,35 +102,35 @@ window.SITE_NAV = [
     "title": "FOCUS 1.5 concepts",
     "items": [
       {
-        "label": "Why Prices Need Their Own Dataset",
+        "label": "Why prices need their own dataset",
         "path": "spec-1-5/focus-15-sku-price-dataset.html"
       },
       {
-        "label": "Recommendations: Inputs, Not Advice",
+        "label": "Recommendations: inputs, not advice",
         "path": "spec-1-5/focus-15-recommendation-dataset.html"
       },
       {
-        "label": "AI Model Identity",
+        "label": "AI model identity",
         "path": "spec-1-5/focus-15-ai-model-identity.html"
       },
       {
-        "label": "Why That Column Is Empty",
+        "label": "Why that column is empty",
         "path": "spec-1-5/focus-15-conditions.html"
       },
       {
-        "label": "Who, or What, Actually Spent This",
+        "label": "Who, or what, actually spent this",
         "path": "spec-1-5/focus-15-actor-identity.html"
       },
       {
-        "label": "When Most of Your Spend Is “Other”",
+        "label": "When most of your spend is “Other”",
         "path": "spec-1-5/focus-15-service-category.html"
       },
       {
-        "label": "When “Savings” Is a Reporting Choice",
+        "label": "When “savings” is a reporting choice",
         "path": "spec-1-5/focus-15-pricing-columns.html"
       },
       {
-        "label": "A Token Is Not a Token",
+        "label": "A token is not a token",
         "path": "spec-1-5/focus-15-ai-pricing-dimensions.html"
       }
     ]
@@ -140,31 +140,31 @@ window.SITE_NAV = [
     "title": "FOCUS 1.4 concepts",
     "items": [
       {
-        "label": "Making the Bill and the Data Agree",
+        "label": "Making the bill and the data agree",
         "path": "spec-1-4/focus-14-invoice-detail.html"
       },
       {
-        "label": "Is This Month Finished?",
+        "label": "Is this month finished?",
         "path": "spec-1-4/focus-14-billing-period.html"
       },
       {
-        "label": "Priced, Billed, and Paid",
+        "label": "Priced, billed, and paid",
         "path": "spec-1-4/focus-14-currency-chain.html"
       },
       {
-        "label": "Contract Commitment, Deepened",
+        "label": "Contract Commitment, deepened",
         "path": "spec-1-4/focus-14-contract-commitment.html"
       },
       {
-        "label": "The Denominator Nobody Had",
+        "label": "The denominator nobody had",
         "path": "spec-1-4/focus-14-commitment-eligibility.html"
       },
       {
-        "label": "The Rules That Are Not Columns",
+        "label": "The rules that are not columns",
         "path": "spec-1-4/focus-14-attributes.html"
       },
       {
-        "label": "Provider and Publisher Are Gone",
+        "label": "Provider and Publisher are gone",
         "path": "spec-1-4/focus-14-provider-publisher.html"
       }
     ]
@@ -174,15 +174,15 @@ window.SITE_NAV = [
     "title": "FOCUS 1.3 concepts",
     "items": [
       {
-        "label": "When FOCUS Stopped Being One Table",
+        "label": "When FOCUS stopped being one table",
         "path": "spec-1-3/focus-13-datasets.html"
       },
       {
-        "label": "Knowing Without Downloading",
+        "label": "Knowing without downloading",
         "path": "spec-1-3/focus-13-recency.html"
       },
       {
-        "label": "When One Cell Holds a List",
+        "label": "When one cell holds a list",
         "path": "spec-1-3/focus-13-json-objects.html"
       }
     ]
@@ -192,15 +192,15 @@ window.SITE_NAV = [
     "title": "FOCUS 1.2 concepts",
     "items": [
       {
-        "label": "The Section That Requires Nothing",
+        "label": "The section that requires nothing",
         "path": "spec-1-2/focus-12-supported-features.html"
       },
       {
-        "label": "What Kind of Account Is This?",
+        "label": "What kind of account is this?",
         "path": "spec-1-2/focus-12-account-types.html"
       },
       {
-        "label": "Telling You a Column Is Going Away",
+        "label": "Telling you a column is going away",
         "path": "spec-1-2/focus-12-schema-change.html"
       }
     ]
@@ -210,11 +210,11 @@ window.SITE_NAV = [
     "title": "FOCUS 1.1 concepts",
     "items": [
       {
-        "label": "How Much of the Commitment Did You Use?",
+        "label": "How much of the commitment did you use?",
         "path": "spec-1-1/focus-11-commitment-quantity.html"
       },
       {
-        "label": "What a SKU Actually Costs",
+        "label": "What a SKU actually costs",
         "path": "spec-1-1/focus-11-sku-details.html"
       }
     ]
@@ -224,11 +224,11 @@ window.SITE_NAV = [
     "title": "FOCUS 1.0 foundations",
     "items": [
       {
-        "label": "Four Columns Called Cost",
+        "label": "Four columns called cost",
         "path": "spec-1-0/focus-10-four-costs.html"
       },
       {
-        "label": "Two Quantities, Two Units, Two Clocks",
+        "label": "Two quantities, two units, two clocks",
         "path": "spec-1-0/focus-10-quantities.html"
       }
     ]
@@ -238,11 +238,11 @@ window.SITE_NAV = [
     "title": "Tools and ecosystem",
     "items": [
       {
-        "label": "The MCP Server, Explained",
+        "label": "The MCP Server, explained",
         "path": "ecosystem/focus-mcp-explained.html"
       },
       {
-        "label": "The Validator, Explained",
+        "label": "The Validator, explained",
         "path": "ecosystem/focus-validator-explained.html"
       },
       {
@@ -250,7 +250,7 @@ window.SITE_NAV = [
         "path": "ecosystem/focus-data-model-explained.html"
       },
       {
-        "label": "Ways to Contribute",
+        "label": "Ways to contribute",
         "path": "ecosystem/focus-ways-to-contribute.html"
       }
     ]
