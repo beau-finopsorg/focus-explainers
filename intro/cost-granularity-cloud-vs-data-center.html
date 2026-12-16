@@ -42,6 +42,9 @@
 .grain[aria-checked="true"] .gsub{color:var(--bf-snow-2)}
 .grain[aria-checked="true"] .sp-d{stroke:var(--bf-snow-2)}
 .grain[aria-checked="true"] .sp-c{stroke:var(--bf-signal)}
+@media screen and (prefers-color-scheme:dark){:root:not([data-bf-theme="light"]) .grain[aria-checked="true"] :is(.gsub){color:var(--bf-btn-fg);opacity:.72}:root:not([data-bf-theme="light"]) .grain[aria-checked="true"] :is(.sp-c,.sp-d){stroke:var(--bf-btn-fg)}}
+:root[data-bf-theme="dark"] .grain[aria-checked="true"] .gsub{color:var(--bf-btn-fg);opacity:.72}
+:root[data-bf-theme="dark"] .grain[aria-checked="true"] :is(.sp-c,.sp-d){stroke:var(--bf-btn-fg)}
 
 /* panels */
 .panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:0 0 20px}
@@ -343,26 +346,26 @@ function mulberry32(a){return function(){a|=0;a=(a+0x6D2B79F5)|0;let t=Math.imul
    at a stated opacity, so the chart follows the theme. */
 const LAYERS={
   cloud:[
-    {k:'floor',    label:'Reserved and always-on floor',   c:'var(--bf-ink)', op:0.86, dem:false},
-    {k:'storage',  label:'Storage and snapshots',          c:'var(--bf-ink)', op:0.44, dem:false},
-    {k:'license',  label:'Marketplace and licences',       c:'var(--bf-ink)', op:0.24, dem:false},
+    {k:'floor',    label:'Reserved and always-on floor',   c:'var(--bf-fg)', op:0.86, dem:false},
+    {k:'storage',  label:'Storage and snapshots',          c:'var(--bf-fg)', op:0.44, dem:false},
+    {k:'license',  label:'Marketplace and licences',       c:'var(--bf-fg)', op:0.24, dem:false},
     {k:'scale',    label:'Autoscaled compute',             c:'var(--bf-cat-3)', op:0.95, dem:true },
     {k:'spot',     label:'Spot and batch compute',         c:'var(--bf-cat-7)', op:1.00, dem:true },
     {k:'metered',  label:'Metered transfer and services',  c:'var(--bf-cat-3)', op:0.55, dem:true }
   ],
   dcA:[
-    {k:'deprec',   label:'Hardware depreciation',          c:'var(--bf-ink)', op:0.92, dem:false},
-    {k:'space',    label:'Space, cooling, committed power', c:'var(--bf-ink)', op:0.70, dem:false},
-    {k:'network',  label:'Circuits and transit',           c:'var(--bf-ink)', op:0.52, dem:false},
-    {k:'software', label:'Software support',               c:'var(--bf-ink)', op:0.36, dem:false},
-    {k:'labor',    label:'Staff and operations',           c:'var(--bf-ink)', op:0.20, dem:false},
+    {k:'deprec',   label:'Hardware depreciation',          c:'var(--bf-fg)', op:0.92, dem:false},
+    {k:'space',    label:'Space, cooling, committed power', c:'var(--bf-fg)', op:0.70, dem:false},
+    {k:'network',  label:'Circuits and transit',           c:'var(--bf-fg)', op:0.52, dem:false},
+    {k:'software', label:'Software support',               c:'var(--bf-fg)', op:0.36, dem:false},
+    {k:'labor',    label:'Staff and operations',           c:'var(--bf-fg)', op:0.20, dem:false},
     {k:'power',    label:'Metered power following load',   c:'var(--bf-cat-3)', op:0.95, dem:true }
   ],
   dcC:[
-    {k:'colo',     label:'Colocation rent invoice',        c:'var(--bf-ink)', op:0.70, dem:false},
-    {k:'power',    label:'Power invoice',                  c:'var(--bf-ink)', op:0.52, dem:false},
-    {k:'circuits', label:'Carrier invoices',               c:'var(--bf-ink)', op:0.36, dem:false},
-    {k:'payroll',  label:'Payroll runs',                   c:'var(--bf-ink)', op:0.20, dem:false},
+    {k:'colo',     label:'Colocation rent invoice',        c:'var(--bf-fg)', op:0.70, dem:false},
+    {k:'power',    label:'Power invoice',                  c:'var(--bf-fg)', op:0.52, dem:false},
+    {k:'circuits', label:'Carrier invoices',               c:'var(--bf-fg)', op:0.36, dem:false},
+    {k:'payroll',  label:'Payroll runs',                   c:'var(--bf-fg)', op:0.20, dem:false},
     {k:'support',  label:'Annual support prepayment',      c:'var(--bf-cat-2)', op:0.55, dem:false},
     {k:'services', label:'Migration services',             c:'var(--bf-cat-2)', op:0.35, dem:false},
     {k:'capex',    label:'Hardware and build-out',         c:'var(--bf-cat-2)', op:0.95, dem:false}
